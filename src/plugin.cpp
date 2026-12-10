@@ -151,7 +151,7 @@ extern "C"
 	/* Plugin command keyword. Return NULL or "" if not used. */
 	const char* ts3plugin_commandKeyword()
 	{
-		return "rpsb";
+		return "retro";
 	}
 
 	/* Plugin processes console command. Return 0 if plugin handled the command, 1 if not handled. */
@@ -234,7 +234,7 @@ extern "C"
 	{
 		MENU_ID_SHOW_CONFIG = 1,
 		MENU_ID_SHOW_ABOUT,
-		MENU_ID_CHECK_FOR_UPDATES,
+		MENU_ID_YOUTUBE,
 		MENU_ID_RESET_FIRST_TIME_USAGE,
 	};
 
@@ -268,9 +268,9 @@ extern "C"
 #else
 		BEGIN_CREATE_MENUS(3); /* IMPORTANT: Number of menu items must be correct! */
 #endif
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG, "Open Soundboard", "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG, "Open Retro Soundboard", "rpmb_icon_16.png");
 		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_ABOUT, "About", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_CHECK_FOR_UPDATES, "Check for update", "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_YOUTUBE, "YouTube", "rpmb_icon_16.png");
 #ifdef RPSB_DEBUG
 		CREATE_MENU_ITEM(
 			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_RESET_FIRST_TIME_USAGE, "Reset first time usage (debug)", "rpmb_icon_16.png"
@@ -453,8 +453,8 @@ extern "C"
 			case MENU_ID_SHOW_ABOUT:
 				sb_openAbout();
 				break;
-			case MENU_ID_CHECK_FOR_UPDATES:
-				sb_checkForUpdates();
+			case MENU_ID_YOUTUBE:
+				sb_openYouTube();
 				break;
 			case MENU_ID_RESET_FIRST_TIME_USAGE:
 				sb_resetFirstTimeUsage();

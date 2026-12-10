@@ -32,6 +32,13 @@
 #include "ExpandableSection.h"
 #include "samples.h"
 #include "SoundButton.h"
+#include "YouTube.h"
+#include "YouTubeBrowser.h"
+
+#include <QApplication>
+#include <QClipboard>
+#include <QDesktopServices>
+#include <QInputDialog>
 
 #ifdef _WIN32
 #include "Windows.h"
@@ -40,11 +47,39 @@
 enum button_choices_e
 {
 	BC_CHOOSE = 0,
+	BC_YOUTUBE_SEARCH,
+	BC_YOUTUBE_LINK,
+	BC_YOUTUBE_OPEN,
 	BC_ADVANCED,
 	BC_SET_HOTKEY,
 	BC_SET_COLOR,
 	BC_DELETE,
 };
+
+
+/** Small red "play" logo for the YouTube button */
+static QPixmap makeYouTubePixmap(int size)
+{
+	const qreal dpr = 2.0;
+	QPixmap pixmap(static_cast<int>(size * dpr), static_cast<int>(size * dpr));
+	pixmap.setDevicePixelRatio(dpr);
+	pixmap.fill(Qt::transparent);
+
+	QPainter p(&pixmap);
+	p.setRenderHint(QPainter::Antialiasing);
+	QRectF body(0.5, size * 0.18, size - 1.0, size * 0.64);
+	QPainterPath rounded;
+	rounded.addRoundedRect(body, size * 0.18, size * 0.18);
+	p.fillPath(rounded, QColor(230, 33, 23));
+
+	QPainterPath tri;
+	tri.moveTo(size * 0.40, size * 0.34);
+	tri.lineTo(size * 0.68, size * 0.50);
+	tri.lineTo(size * 0.40, size * 0.66);
+	tri.closeSubpath();
+	p.fillPath(tri, Qt::white);
+	return pixmap;
+}
 
 
 static QPixmap recolorPixmapWhite(const QPixmap& source)
@@ -150,6 +185,43 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 
 	createConfigButtons();
 
+	/* YouTube: download progress + button that opens the YouTube window */
+	m_ytProgress = new QProgressBar(this);
+	m_ytProgress->setMaximumWidth(90);
+	m_ytProgress->setMaximumHeight(14);
+	m_ytProgress->setTextVisible(false);
+	m_ytProgress->setToolTip("Downloading from YouTube");
+	m_ytProgress->setStyleSheet("QProgressBar::chunk { background: #e62117; }");
+	m_ytProgress->hide();
+	ui->mainControlLineLayout->addWidget(m_ytProgress);
+
+	m_ytButton = new QPushButton("YouTube", this);
+	m_ytButton->setIcon(QIcon(makeYouTubePixmap(18)));
+	m_ytButton->setIconSize(QSize(18, 18));
+	m_ytButton->setMinimumHeight(28);
+	m_ytButton->setToolTip("Search YouTube, play videos directly and save them to buttons");
+	connect(m_ytButton, &QPushButton::clicked, this, [this]() { openYouTube(-1); });
+	ui->mainControlLineLayout->addWidget(m_ytButton);
+
+	m_statusResetTimer = new QTimer(this);
+	m_statusResetTimer->setSingleShot(true);
+	connect(
+		m_statusResetTimer, &QTimer::timeout, this,
+		[this]()
+		{
+			ui->labelStatus->setStyleSheet(QString());
+			ui->labelStatus->setText(QString("Configuration %1").arg(m_model->getConfiguration() + 1));
+		}
+	);
+
+	if (YouTubeManager* yt = YouTubeManager::instance())
+	{
+		connect(yt, &YouTubeManager::downloadStarted, this, &MainWindow::onYouTubeDownloadStarted);
+		connect(yt, &YouTubeManager::downloadProgress, this, &MainWindow::onYouTubeDownloadProgress);
+		connect(yt, &YouTubeManager::downloadFinished, this, &MainWindow::onYouTubeDownloadFinished);
+		connect(yt, &YouTubeManager::statusMessage, this, &MainWindow::onYouTubeStatusMessage);
+	}
+
 	m_themeButton = new QPushButton(this);
 	m_themeButton->setFixedSize(28, 28);
 	m_themeButton->setIconSize(QSize(20, 20));
@@ -168,6 +240,20 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	QAction* actChooseFile = new QAction("Choose File", this);
 	actChooseFile->setData((int)BC_CHOOSE);
 	m_buttonContextMenu.addAction(actChooseFile);
+
+	QAction* actYouTubeSearch = new QAction(QIcon(makeYouTubePixmap(16)), "Choose from YouTube...", this);
+	actYouTubeSearch->setData((int)BC_YOUTUBE_SEARCH);
+	m_buttonContextMenu.addAction(actYouTubeSearch);
+
+	QAction* actYouTubeLink = new QAction("Paste YouTube link...", this);
+	actYouTubeLink->setData((int)BC_YOUTUBE_LINK);
+	m_buttonContextMenu.addAction(actYouTubeLink);
+
+	actOpenYouTubeSource = new QAction("Open on YouTube", this);
+	actOpenYouTubeSource->setData((int)BC_YOUTUBE_OPEN);
+	m_buttonContextMenu.addAction(actOpenYouTubeSource);
+
+	m_buttonContextMenu.addSeparator();
 
 	QAction* actAdvancedOpts = new QAction("Advanced Options", this);
 	actAdvancedOpts->setData((int)BC_ADVANCED);
@@ -305,6 +391,10 @@ void MainWindow::onConfigHotkey()
 
 MainWindow::~MainWindow()
 {
+	// The YouTube window is a separate top level window (so it stays usable while we are disabled)
+	delete m_ytBrowser;
+	m_ytBrowser = nullptr;
+
 	m_model->remObserver(&m_modelObserver);
 	delete ui;
 }
@@ -469,6 +559,16 @@ void MainWindow::updateButtonText(int i)
 			text = unescapeCustomText(info->customText);
 		else
 			text = QFileInfo(info->filename).baseName();
+
+		// '&' would be swallowed as mnemonic marker (common in YouTube titles)
+		text.replace('&', "&&");
+
+		if (!info->sourceUrl.isEmpty() && !QFileInfo(info->filename).isFile())
+		{
+			YouTubeManager* yt = YouTubeManager::instance();
+			bool loading = yt && yt->isDownloading(YouTube::videoId(info->sourceUrl));
+			text += loading ? "\n[downloading...]" : "\n[YouTube]";
+		}
 	}
 	else
 		text = "(no file)";
@@ -495,6 +595,9 @@ void MainWindow::showButtonContextMenu(const QPoint& point)
 	QString hotkeyText = "Set hotkey (Current: " + (shortcutName.isEmpty() ? QString("None") : shortcutName) + ")";
 	actSetHotkey->setText(hotkeyText);
 
+	const SoundInfo* clickedInfo = m_model->getSoundInfo(buttonId);
+	actOpenYouTubeSource->setVisible(clickedInfo && !clickedInfo->sourceUrl.isEmpty());
+
 	QPoint globalPos = m_buttons[buttonId]->mapToGlobal(point);
 	QAction* action = m_buttonContextMenu.exec(globalPos);
 	if (action)
@@ -507,6 +610,15 @@ void MainWindow::showButtonContextMenu(const QPoint& point)
 			{
 			case BC_CHOOSE:
 				chooseFile(buttonId);
+				break;
+			case BC_YOUTUBE_SEARCH:
+				openYouTube((int)buttonId);
+				break;
+			case BC_YOUTUBE_LINK:
+				pasteYouTubeLink(buttonId);
+				break;
+			case BC_YOUTUBE_OPEN:
+				openYouTubeSource(buttonId);
 				break;
 			case BC_ADVANCED:
 				openAdvanced(buttonId);
@@ -585,7 +697,7 @@ void MainWindow::createBubbles()
 	m_notConnectedBubble->setClosable(false);
 	m_notConnectedBubble->setText(
 		"You are not connected to a server.\n"
-		"RP Soundboard is disabled until you are connected properly."
+		"Retro Soundboard is disabled until you are connected properly."
 	);
 	m_notConnectedBubble->attachTo(this);
 
@@ -835,6 +947,17 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 				break;
 		}
 
+		// Link dragged from the YouTube window or a web browser
+		if (!urls[i].isLocalFile() && !YouTube::videoId(urls[i].toString()).isEmpty())
+		{
+			if (YouTubeManager* yt = YouTubeManager::instance())
+			{
+				yt->saveUrlToButton(urls[i].toString(), buttonId + buttonNr);
+				++buttonNr;
+			}
+			continue;
+		}
+
 		if (urls[i].isLocalFile())
 		{
 			QFileInfo info(urls[i].toLocalFile());
@@ -851,6 +974,14 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 				);
 				msgBox.exec();
 			}
+		}
+		else if (buttonNr == 0)
+		{
+			QMessageBox msgBox(
+				QMessageBox::Icon::Critical, "Unsupported link",
+				"Only files and YouTube links can be dropped here.\n\n" + urls[i].toString(), QMessageBox::Ok, this
+			);
+			msgBox.exec();
 		}
 	}
 }
@@ -1007,6 +1138,114 @@ void MainWindow::onThemeButtonClicked()
 {
 	bool currentlyDark = themeIsDark(m_model->getThemeMode());
 	m_model->setThemeMode(currentlyDark ? ThemeMode::Light : ThemeMode::Dark);
+}
+
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* YouTube                                                                                                        */
+/* ------------------------------------------------------------------------------------------------------------ */
+
+void MainWindow::openYouTube(int targetButton)
+{
+	if (!YouTubeManager::instance())
+		return;
+
+	// No parent on purpose: a disabled main window (not connected) must not disable the YouTube window
+	if (!m_ytBrowser)
+		m_ytBrowser = new YouTubeBrowser(m_model, nullptr);
+
+	m_ytBrowser->setTargetButton(targetButton);
+	m_ytBrowser->showNormal();
+	m_ytBrowser->raise();
+	m_ytBrowser->activateWindow();
+	m_ytBrowser->focusSearch();
+}
+
+
+void MainWindow::pasteYouTubeLink(size_t buttonId)
+{
+	YouTubeManager* yt = YouTubeManager::instance();
+	if (!yt)
+		return;
+
+	QString clip = QApplication::clipboard()->text().trimmed();
+	QString preset = YouTube::videoId(clip).isEmpty() ? QString() : clip;
+
+	bool ok = false;
+	QString link = QInputDialog::getText(
+		this, QString("YouTube link for button %1").arg(buttonId + 1), "Paste a YouTube video link:",
+		QLineEdit::Normal, preset, &ok
+	);
+	if (!ok || link.trimmed().isEmpty())
+		return;
+
+	if (YouTube::videoId(link).isEmpty())
+	{
+		QMessageBox::warning(this, "Not a YouTube link", "That doesn't look like a YouTube video link.");
+		return;
+	}
+	yt->saveUrlToButton(link.trimmed(), (int)buttonId);
+}
+
+
+void MainWindow::openYouTubeSource(size_t buttonId)
+{
+	const SoundInfo* info = m_model->getSoundInfo(buttonId);
+	if (info && !info->sourceUrl.isEmpty())
+		QDesktopServices::openUrl(QUrl(info->sourceUrl));
+}
+
+
+void MainWindow::updateAllButtonTexts()
+{
+	for (size_t i = 0; i < m_buttons.size(); i++)
+		updateButtonText((int)i);
+}
+
+
+void MainWindow::onYouTubeDownloadStarted(QString id, QString title)
+{
+	Q_UNUSED(id)
+	m_ytProgress->setMaximum(100);
+	m_ytProgress->setValue(0);
+	m_ytProgress->setToolTip("Downloading \"" + title + "\" from YouTube");
+	m_ytProgress->show();
+	updateAllButtonTexts();
+}
+
+
+void MainWindow::onYouTubeDownloadProgress(QString id, int percent)
+{
+	Q_UNUSED(id)
+	if (percent >= 0)
+	{
+		m_ytProgress->setMaximum(100);
+		m_ytProgress->setValue(percent);
+	}
+	else
+		m_ytProgress->setMaximum(0);
+}
+
+
+void MainWindow::onYouTubeDownloadFinished(QString id, QString file, QString error)
+{
+	Q_UNUSED(id)
+	Q_UNUSED(file)
+	Q_UNUSED(error)
+	YouTubeManager* yt = YouTubeManager::instance();
+	if (!yt || yt->activeDownloads() == 0)
+		m_ytProgress->hide();
+	updateAllButtonTexts();
+}
+
+
+void MainWindow::onYouTubeStatusMessage(QString text, bool isError)
+{
+	QString shortText = text.length() > 70 ? text.left(67) + "..." : text;
+	ui->labelStatus->setStyleSheet(isError ? "color: #e0453a;" : QString());
+	ui->labelStatus->setText(shortText);
+	ui->labelStatus->setToolTip(text);
+	m_statusResetTimer->start(isError ? 8000 : 4000);
 }
 
 

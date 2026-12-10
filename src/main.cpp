@@ -30,7 +30,8 @@
 #include "MainWindow.h"
 #include "About.h"
 #include "ConfigModel.h"
-#include "UpdateChecker.h"
+#include "YouTube.h"
+#include <QFileInfo>
 #include "SoundInfo.h"
 #include "TalkStateManager.h"
 
@@ -52,7 +53,7 @@ TalkStateManager* tsMgr = nullptr;
 bool hotkeysTemporarilyDisabled = false;
 
 ModelObserver_Prog* modelObserver = nullptr;
-UpdateChecker* updateChecker = nullptr;
+YouTubeManager* ytManager = nullptr;
 std::map<uint64, int> connectionStatusMap;
 typedef std::lock_guard<std::mutex> Lock;
 
@@ -105,6 +106,16 @@ int sb_playFile(const SoundInfo& sound)
 {
 	if (activeServerId == 0)
 		return 2;
+
+	// Button that was filled from YouTube but whose file is gone (cache cleared, other PC, still downloading):
+	// fetch it again and play as soon as it is there.
+	if (ytManager && !sound.sourceUrl.isEmpty() && !QFileInfo(sound.filename).isFile())
+	{
+		SoundInfo copy = sound;
+		QMetaObject::invokeMethod(ytManager, [copy]() { if (ytManager) ytManager->playSoundInfo(copy, false); });
+		return 0;
+	}
+
 	return sampler->playFile(sound) ? 0 : 1;
 }
 
@@ -118,7 +129,7 @@ Sampler* sb_getSampler()
 void sb_init()
 {
 #ifdef _DEBUG
-	QMessageBox::information(nullptr, "", "rp soundboard plugin init, attach debugger now");
+	QMessageBox::information(nullptr, "", "retro soundboard plugin init, attach debugger now");
 #endif
 
 	QTimer::singleShot(
@@ -146,15 +157,14 @@ void sb_init()
 				sampler, &Sampler::onUnpausePlaying, tsMgr, &TalkStateManager::onUnpauseSound, Qt::QueuedConnection
 			);
 
+			ytManager = new YouTubeManager(configModel);
+
 			configDialog = new MainWindow(configModel);
 
 			modelObserver = new ModelObserver_Prog();
 			configModel->addObserver(modelObserver);
 
 			configModel->notifyAllEvents();
-
-			updateChecker = new UpdateChecker();
-			updateChecker->startCheck(false, configModel);
 		}
 	);
 }
@@ -174,6 +184,9 @@ void sb_kill()
 	delete configDialog;
 	configDialog = nullptr;
 
+	delete ytManager; // kills running yt-dlp processes
+	ytManager = nullptr;
+
 	configModel->writeConfig();
 	delete configModel;
 	configModel = nullptr;
@@ -184,9 +197,6 @@ void sb_kill()
 		delete aboutDialog;
 		aboutDialog = nullptr;
 	}
-
-	delete updateChecker;
-	updateChecker = nullptr;
 }
 
 
@@ -361,11 +371,11 @@ void sb_onHotkeyPressed(const char* keyword)
 }
 
 
-void sb_checkForUpdates()
+void sb_openYouTube()
 {
-	if (!updateChecker)
-		updateChecker = new UpdateChecker();
-	updateChecker->startCheck(true);
+	sb_openDialog();
+	if (configDialog)
+		configDialog->openYouTube(-1);
 }
 
 
@@ -377,7 +387,7 @@ void sb_resetFirstTimeUsage()
 	configModel->setBubbleStopBuild(0);
 	configModel->setBubbleColsBuild(0);
 	QMessageBox::information(
-		nullptr, "RP Soundboard", "First-time usage reset. Restart Teamspeak to see help stuff again."
+		nullptr, "Retro Soundboard", "First-time usage reset. Restart Teamspeak to see help stuff again."
 	);
 }
 

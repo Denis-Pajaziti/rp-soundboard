@@ -87,6 +87,8 @@ void SoundSettingsQt::initGui(const SoundInfo& sound)
 
 void SoundSettingsQt::fillFromGui(SoundInfo& sound)
 {
+	if (sound.filename != ui->filenameEdit->text())
+		sound.sourceUrl.clear(); // a different file was chosen, it no longer comes from YouTube
 	sound.filename = ui->filenameEdit->text();
 	sound.customText = ui->customTextEdit->text();
 	sound.volume = ui->soundVolumeSlider->value();

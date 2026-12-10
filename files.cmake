@@ -52,6 +52,8 @@ set(sources
 	src/Theme.h
 	src/ts3log.cpp
 	src/ts3log.h
-	src/UpdateChecker.cpp
-	src/UpdateChecker.h
+	src/YouTube.cpp
+	src/YouTube.h
+	src/YouTubeBrowser.cpp
+	src/YouTubeBrowser.h
 )

@@ -1,5 +1,5 @@
 ---
-# clang-format configuration for RP-Soundboard
+# clang-format configuration for Retro Soundboard
 # Applies to files in src/ directory only
 
 BasedOnStyle: LLVM

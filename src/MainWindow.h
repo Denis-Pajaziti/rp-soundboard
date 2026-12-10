@@ -19,6 +19,7 @@
 #include <QList>
 #include <QUrl>
 #include <QRadioButton>
+#include <QProgressBar>
 
 
 #include "ui_MainWindow.h"
@@ -28,6 +29,7 @@
 class SpeechBubble;
 class ExpandableSection;
 class SoundButton;
+class YouTubeBrowser;
 
 namespace Ui
 {
@@ -55,6 +57,9 @@ class MainWindow : public QWidget
 	bool hotkeysEnabled();
 
 	void setServerConnected(bool connected);
+
+	/** Open the YouTube window. targetButton >= 0 preselects the button "Save to button" writes to */
+	void openYouTube(int targetButton);
 
   protected:
 	virtual void closeEvent(QCloseEvent* evt) override;
@@ -92,6 +97,10 @@ class MainWindow : public QWidget
 	void onSaveModel();
 	void onLoadModel();
 	void onThemeButtonClicked();
+	void onYouTubeDownloadStarted(QString id, QString title);
+	void onYouTubeDownloadProgress(QString id, int percent);
+	void onYouTubeDownloadFinished(QString id, QString file, QString error);
+	void onYouTubeStatusMessage(QString text, bool isError);
 
   signals:
 	void hotkeyRecordedEvent(QString keyword, QString key);
@@ -101,6 +110,9 @@ class MainWindow : public QWidget
 	void setPlayingLabelIcon(int index);
 	void playSound(size_t buttonId);
 	void chooseFile(size_t buttonId);
+	void pasteYouTubeLink(size_t buttonId);
+	void openYouTubeSource(size_t buttonId);
+	void updateAllButtonTexts();
 
 	void setButtonFile(size_t buttonId, const QString& fn, bool askForDisablingCrop = true);
 
@@ -138,6 +150,11 @@ class MainWindow : public QWidget
 	QPointer<SpeechBubble> m_colsBubble;
 	QPointer<SpeechBubble> m_stopBubble;
 	QAction* actSetHotkey;
+	QAction* actOpenYouTubeSource;
+	QPushButton* m_ytButton;
+	QProgressBar* m_ytProgress;
+	QTimer* m_statusResetTimer;
+	YouTubeBrowser* m_ytBrowser = nullptr;
 	ExpandableSection* settingsSection;
 	ExpandableSection* configsSection;
 	QTimer* playingIconTimer;

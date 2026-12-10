@@ -1,11 +1,10 @@
-# RP Soundboard
-Easy to use soundboard for Teamspeak 3
+# Retro Soundboard
+Easy to use soundboard for Teamspeak 3 - with a built-in YouTube integration.
 
 A simple yet powerful soundboard that requires no complicated setup! Just install and it's ready to use. No extra tools, no fiddling with push-to-talk settings etc.
-It comes with a set of predefined sounds but of course you can choose your own.
+It comes with a set of predefined sounds but of course you can choose your own - or play anything straight from YouTube.
 
-# Download and Info
-- Manual downloads: https://github.com/MGraefe/RP-Soundboard/releases
+Retro Soundboard is a fork of [RP Soundboard](https://github.com/MGraefe/RP-Soundboard) by Marius Gräfe.
 
 # Features
 - Almost any file type (mp3, mp4, wav, flac, ogg, avi, mkv, ...) is supported
@@ -13,6 +12,38 @@ It comes with a set of predefined sounds but of course you can choose your own.
 - Crop sounds to play only your favorite portion of a sound
 - Adjust volume gain for each sound file
 - Set keyboard hotkeys for each of your buttons
+
+## YouTube integration
+Open it with the **YouTube** button in the soundboard window or via *Plugins → Retro Soundboard → YouTube*.
+
+- **Search** YouTube right inside Teamspeak (with thumbnails, channel, duration, views) or paste a video / playlist link
+- **Play directly** into your channel with a double-click - no need to download or save anything by hand
+- **Preview** a video only for yourself before you blast it to everyone
+- **Save to button**: put a video on the next free button, a specific button, or simply **drag a result onto a button**
+- **Drop YouTube links** from your web browser directly onto any button, or use *Paste YouTube link...* in the button menu
+- *Choose from YouTube...* in a button's context menu opens the search with that button preselected
+- **Recently played** list so you can replay things quickly
+- Buttons remember their YouTube link: if the audio file is missing (cache cleared, config copied to another PC) it is downloaded again automatically when you press the button
+- All of the usual button features (crop, volume, color, hotkeys) work for YouTube sounds too
+- Download cache with "delete unused files" cleanup
+
+The YouTube features use [yt-dlp](https://github.com/yt-dlp/yt-dlp). You don't have to install it yourself: the YouTube window
+offers to download the latest release for you (stored in `<Teamspeak config>/retro_soundboard/bin`). An existing yt-dlp in your
+`PATH` or a custom path (YouTube window → Settings) works too.
+
+If downloads suddenly stop working, YouTube changed something - click *Update yt-dlp* in the YouTube settings.
+For age restricted videos you can pass extra arguments to yt-dlp, e.g. `--cookies-from-browser firefox`.
+Newer yt-dlp versions work best with a JavaScript runtime such as [Deno](https://deno.com) installed (see the yt-dlp documentation).
+
+Downloaded audio is stored in `<Teamspeak config>/retro_soundboard/youtube`.
+
+## Chat command
+`/retro` opens the soundboard, `/retro stop` stops playback, `/retro <button number>` plays a button.
+
+## Coming from RP Soundboard
+Retro Soundboard is a separate plugin (`retro_soundboard`) and can be installed next to RP Soundboard.
+On first start it takes over your existing `rp_soundboard.ini` (buttons, configurations, settings) once.
+Hotkeys have to be set up again because Teamspeak stores them per plugin.
 
 # Installation
 ## On Windows
@@ -24,3 +55,8 @@ It comes with a set of predefined sounds but of course you can choose your own.
   LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH ./package_inst <path-to-download>
   ```
 * alternatively you can open the download with any archive manager (it's just a renamed zip file) and extract the contents of the `plugins` folder to `~/.ts3client/plugins/`
+
+# Building
+The GitHub Actions workflow (`.github/workflows/build-plugin.yml`) builds Windows x86/x64 and Linux x64 and packages the
+`.ts3_plugin` file. Push a tag like `v2.0.0` to create a release. Local builds need CMake, Qt 5.15, Python and the
+FFmpeg submodule (see `ffmpeg/build_ffmpeg.sh`).
