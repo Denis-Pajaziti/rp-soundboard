@@ -42,7 +42,7 @@ jobs:
         cache-name: cache-ffmpeg-build-win32
       with:
         path: ${{github.workspace}}/ffmpeg/build/x86
-        key: ${{env.cache-name}}-${{hashFiles('submodule_status', 'ffmpeg/build_ffmpeg.sh', '.github/workflows/build-plugin.yml')}}
+        key: ${{env.cache-name}}-${{hashFiles('submodule_status', 'ffmpeg/build_ffmpeg.sh')}}
     
     # 1. Setup MSVC environment variables (cl.exe, link.exe, etc.)
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
@@ -135,7 +135,7 @@ jobs:
         cache-name: cache-ffmpeg-build-win64
       with:
         path: ${{github.workspace}}/ffmpeg/build/x86_64
-        key: ${{env.cache-name}}-${{hashFiles('submodule_status', 'ffmpeg/build_ffmpeg.sh', '.github/workflows/build-plugin.yml')}}
+        key: ${{env.cache-name}}-${{hashFiles('submodule_status', 'ffmpeg/build_ffmpeg.sh')}}
     
     # 1. Setup MSVC environment variables (cl.exe, link.exe, etc.)
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
