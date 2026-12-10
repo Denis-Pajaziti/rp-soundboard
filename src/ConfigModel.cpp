@@ -10,12 +10,16 @@
 #include "common.h"
 
 #include <QSettings>
+#include <QFile>
+#include <QDir>
+#include <algorithm>
 
 #include "ConfigModel.h"
 #include "Theme.h"
 #include "main.h"
 #include "buildinfo.h"
 #include "plugin.h"
+#include "YouTube.h"
 
 
 ConfigModel::ConfigModel()
@@ -39,6 +43,7 @@ ConfigModel::ConfigModel()
 	m_activeConfig = 0;
 	m_nextUpdateCheck = 0;
 	m_themeMode = ThemeMode::System;
+	m_ytSearchResults = 20;
 }
 
 
@@ -78,6 +83,10 @@ void ConfigModel::readConfig(const QString& file)
 	m_hotkeysEnabled = settings.value("hotkeys_enabled", true).toBool();
 	m_nextUpdateCheck = settings.value("next_update_check", 0).toUInt();
 	m_themeMode = themeModeFromString(settings.value("theme_mode", "system").toString().toUtf8().constData());
+	m_ytDlpPath = settings.value("youtube/ytdlp_path", QString()).toString();
+	m_ytExtraArgs = settings.value("youtube/extra_args", QString()).toString();
+	m_ytSearchResults = settings.value("youtube/search_results", 20).toInt();
+	m_ytRecent = settings.value("youtube/recent", QByteArray()).toByteArray();
 
 	notifyAllEvents();
 }
@@ -106,6 +115,10 @@ void ConfigModel::writeConfig(const QString& file)
 	settings.setValue("hotkeys_enabled", m_hotkeysEnabled);
 	settings.setValue("next_update_check", m_nextUpdateCheck);
 	settings.setValue("theme_mode", themeModeToString(m_themeMode));
+	settings.setValue("youtube/ytdlp_path", m_ytDlpPath);
+	settings.setValue("youtube/extra_args", m_ytExtraArgs);
+	settings.setValue("youtube/search_results", m_ytSearchResults);
+	settings.setValue("youtube/recent", m_ytRecent);
 
 	for (int i = 0; i < NUM_CONFIGS; i++)
 		writeConfiguration(settings, i == 0 ? QString("files") : QString("files%1").arg(i + 1), m_sounds[i]);
@@ -177,6 +190,7 @@ void ConfigModel::setFileName(int itemId, const QString& fn)
 		if (itemId < 1000 && itemId >= numSounds())
 			sounds().resize(itemId + 1);
 		sounds()[itemId].filename = fn;
+		sounds()[itemId].sourceUrl.clear();
 		writeConfig();
 		notify(NOTIFY_SET_SOUND, itemId);
 	}
@@ -216,7 +230,13 @@ QString ConfigModel::GetFullConfigPath()
 	QChar last = fullPath[fullPath.count() - 1];
 	if (last != '/' && last != '\\')
 		fullPath.append('/');
-	fullPath.append("rp_soundboard.ini");
+	QString legacyPath = fullPath + "rp_soundboard.ini";
+	fullPath.append("retro_soundboard.ini");
+
+	// First start after switching from RP Soundboard: take over the old configuration once.
+	if (!QFile::exists(fullPath) && QFile::exists(legacyPath))
+		QFile::copy(legacyPath, fullPath);
+
 	return fullPath;
 }
 
@@ -348,7 +368,7 @@ std::vector<SoundInfo> ConfigModel::getInitialSounds()
 	QChar last = fullPath[fullPath.count() - 1];
 	if (last != '/' && last != '\\')
 		fullPath.append('/');
-	fullPath.append("rp_soundboard/");
+	fullPath.append("retro_soundboard/");
 
 	static const char* files[] = {
 		"Airhorn Sonata.mp3", "Airhorn.mp3", "Airporn.mp3", "Peter Griffin Laugh.mp3", "Spooky.mp3", nullptr,
@@ -399,4 +419,70 @@ void ConfigModel::setThemeMode(ThemeMode mode)
 	m_themeMode = mode;
 	writeConfig();
 	notify(NOTIFY_SET_THEME_MODE, static_cast<int>(mode));
+}
+
+
+void ConfigModel::setYtDlpPath(const QString& path)
+{
+	m_ytDlpPath = path;
+	writeConfig();
+}
+
+
+void ConfigModel::setYtExtraArgs(const QString& args)
+{
+	m_ytExtraArgs = args;
+	writeConfig();
+}
+
+
+void ConfigModel::setYtSearchResults(int count)
+{
+	m_ytSearchResults = std::max(5, std::min(count, 100));
+	writeConfig();
+}
+
+
+void ConfigModel::setYtRecent(const QByteArray& json)
+{
+	m_ytRecent = json;
+	writeConfig();
+}
+
+
+QSet<QString> ConfigModel::allFileNames() const
+{
+	QSet<QString> names;
+	for (const auto& cfg : m_sounds)
+		for (const SoundInfo& info : cfg)
+			if (!info.filename.isEmpty())
+				names.insert(QDir::cleanPath(info.filename));
+	return names;
+}
+
+
+int ConfigModel::relinkSource(const QString& videoId, const QString& path)
+{
+	if (videoId.isEmpty())
+		return 0;
+
+	int changed = 0;
+	for (int c = 0; c < NUM_CONFIGS; c++)
+	{
+		for (size_t i = 0; i < m_sounds[c].size(); i++)
+		{
+			SoundInfo& info = m_sounds[c][i];
+			if (info.sourceUrl.isEmpty() || info.filename == path)
+				continue;
+			if (YouTube::videoId(info.sourceUrl) != videoId)
+				continue;
+			info.filename = path;
+			++changed;
+			if (c == m_activeConfig)
+				notify(NOTIFY_SET_SOUND, (int)i);
+		}
+	}
+	if (changed > 0)
+		writeConfig();
+	return changed;
 }

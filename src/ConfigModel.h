@@ -14,6 +14,8 @@
 #include "SoundInfo.h"
 #include "Theme.h"
 #include <QString>
+#include <QSet>
+#include <QByteArray>
 #include <memory>
 #include <set>
 #include "common.h"
@@ -160,6 +162,38 @@ class ConfigModel
 	}
 	void setThemeMode(ThemeMode mode);
 
+	/* YouTube integration */
+	QString getYtDlpPath() const
+	{
+		return m_ytDlpPath;
+	}
+	void setYtDlpPath(const QString& path);
+
+	QString getYtExtraArgs() const
+	{
+		return m_ytExtraArgs;
+	}
+	void setYtExtraArgs(const QString& args);
+
+	int getYtSearchResults() const
+	{
+		return m_ytSearchResults;
+	}
+	void setYtSearchResults(int count);
+
+	QByteArray getYtRecent() const
+	{
+		return m_ytRecent;
+	}
+	void setYtRecent(const QByteArray& json);
+
+	/** All file names referenced by any button in any configuration */
+	QSet<QString> allFileNames() const;
+
+	/** Point every button (in all configurations) whose source is the given YouTube video to path.
+	 *  Returns the number of buttons that were updated. */
+	int relinkSource(const QString& videoId, const QString& path);
+
   private:
 	std::vector<SoundInfo>& sounds()
 	{
@@ -192,4 +226,9 @@ class ConfigModel
 
 	uint m_nextUpdateCheck;
 	ThemeMode m_themeMode;
+
+	QString m_ytDlpPath;
+	QString m_ytExtraArgs;
+	int m_ytSearchResults;
+	QByteArray m_ytRecent;
 };

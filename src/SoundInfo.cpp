@@ -19,6 +19,7 @@
 #define NAME_CROP_STOP_AFTER_AT "cropStopAfterAt"
 #define NAME_CROP_STOP_VALUE "cropStopValue"
 #define NAME_CROP_STOP_UNIT "cropStopUnit"
+#define NAME_SOURCE_URL "sourceUrl"
 
 #define DEFAULT_PATH ""
 #define DEFAULT_CUSTOM_TEXT ""
@@ -55,7 +56,8 @@ SoundInfo::SoundInfo() :
 	cropStartUnit(DEFAULT_CROP_START_UNIT),
 	cropStopAfterAt(DEFAULT_CROP_STOP_AFTER_AT),
 	cropStopValue(DEFAULT_CROP_STOP_VALUE),
-	cropStopUnit(DEFAULT_CROP_STOP_UNIT)
+	cropStopUnit(DEFAULT_CROP_STOP_UNIT),
+	sourceUrl()
 {
 }
 
@@ -72,6 +74,7 @@ void SoundInfo::readFromConfig(const QSettings& settings)
 	cropStopAfterAt = settings.value(NAME_CROP_STOP_AFTER_AT, DEFAULT_CROP_STOP_AFTER_AT).toInt();
 	cropStopValue = settings.value(NAME_CROP_STOP_VALUE, DEFAULT_CROP_STOP_VALUE).toInt();
 	cropStopUnit = settings.value(NAME_CROP_STOP_UNIT, DEFAULT_CROP_STOP_UNIT).toInt();
+	sourceUrl = settings.value(NAME_SOURCE_URL, QString()).toString();
 }
 
 
@@ -87,6 +90,10 @@ void SoundInfo::saveToConfig(QSettings& settings) const
 	settings.setValue(NAME_CROP_STOP_AFTER_AT, cropStopAfterAt);
 	settings.setValue(NAME_CROP_STOP_VALUE, cropStopValue);
 	settings.setValue(NAME_CROP_STOP_UNIT, cropStopUnit);
+	if (!sourceUrl.isEmpty())
+		settings.setValue(NAME_SOURCE_URL, sourceUrl);
+	else
+		settings.remove(NAME_SOURCE_URL);
 }
 
 
