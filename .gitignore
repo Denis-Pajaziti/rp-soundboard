@@ -10,3 +10,6 @@ src/version/version.h
 deploy/package.ini
 
 ffmpeg/build/
+
+# local development dependencies (Qt download etc.)
+.deps/
