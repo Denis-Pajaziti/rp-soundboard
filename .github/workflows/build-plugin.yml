@@ -23,7 +23,7 @@ jobs:
     runs-on: windows-2022
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         fetch-depth: 0
 
@@ -32,7 +32,7 @@ jobs:
 
     - name: Restore ffmpeg cache
       id: cache-ffmpeg-restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       env:
         cache-name: cache-ffmpeg-build-win32
       with:
@@ -42,14 +42,14 @@ jobs:
     # 1. Setup MSVC environment variables (cl.exe, link.exe, etc.)
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Setup MSVC
-      uses: ilammy/msvc-dev-cmd@v1
+      uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
       with:
         toolset: 14.2
         arch: x86
     
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Setup MSYS2
-      uses: msys2/setup-msys2@v2
+      uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
       id: setup-msys2
       with:
         msystem: MSYS
@@ -77,22 +77,18 @@ jobs:
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Save FFmpeg cache
       id: cache-ffmpeg-save
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: |
           ${{github.workspace}}/ffmpeg/build/x86
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '5.15.*'
-        host: 'windows'
-        target: 'desktop'
-        arch: 'win32_msvc2019'
-        install-deps: 'true'
-        cache: 'true'
-        cache-key-prefix: 'install-qt-action-win32'
+    - name: Install Qt (aqtinstall)
+      shell: pwsh
+      run: |
+        python -m pip install "aqtinstall>=3.1,<4"
+        python -m aqt install-qt windows desktop 5.15.2 win32_msvc2019 -O "${{ runner.temp }}\Qt"
+        "CMAKE_PREFIX_PATH=${{ runner.temp }}\Qt\5.15.2\msvc2019" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
     - name: Configure CMake
       run: >
@@ -108,7 +104,7 @@ jobs:
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}} --target INSTALL
 
     - name: Archive raw files
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: windows-x86
         path: ${{github.workspace}}/install/
@@ -120,7 +116,7 @@ jobs:
     runs-on: windows-2022
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         fetch-depth: 0
 
@@ -129,7 +125,7 @@ jobs:
 
     - name: Restore ffmpeg cache
       id: cache-ffmpeg-restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       env:
         cache-name: cache-ffmpeg-build-win64
       with:
@@ -139,14 +135,14 @@ jobs:
     # 1. Setup MSVC environment variables (cl.exe, link.exe, etc.)
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Setup MSVC
-      uses: ilammy/msvc-dev-cmd@v1
+      uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
       with:
         toolset: 14.2
         arch: x64
     
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Setup MSYS2
-      uses: msys2/setup-msys2@v2
+      uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
       id: setup-msys2
       with:
         msystem: MSYS
@@ -174,22 +170,18 @@ jobs:
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Save FFmpeg cache
       id: cache-ffmpeg-save
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: |
           ${{github.workspace}}/ffmpeg/build/x86_64
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '5.15.*'
-        host: 'windows'
-        target: 'desktop'
-        arch: 'win64_msvc2019_64'
-        install-deps: 'true'
-        cache: 'true'
-        cache-key-prefix: 'install-qt-action-win64'
+    - name: Install Qt (aqtinstall)
+      shell: pwsh
+      run: |
+        python -m pip install "aqtinstall>=3.1,<4"
+        python -m aqt install-qt windows desktop 5.15.2 win64_msvc2019_64 -O "${{ runner.temp }}\Qt"
+        "CMAKE_PREFIX_PATH=${{ runner.temp }}\Qt\5.15.2\msvc2019_64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
     - name: Configure CMake
       run: >
@@ -205,7 +197,7 @@ jobs:
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}} --target INSTALL
       
     - name: Archive raw files
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: windows-x64
         path: ${{github.workspace}}/install/
@@ -220,7 +212,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         fetch-depth: 0
 
@@ -229,7 +221,7 @@ jobs:
 
     - name: Restore ffmpeg cache
       id: cache-ffmpeg-restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       env:
         cache-name: cache-ffmpeg-build-linux64
       with:
@@ -249,22 +241,20 @@ jobs:
     - if: ${{ steps.cache-ffmpeg-restore.outputs.cache-hit != 'true' }}
       name: Save FFmpeg cache
       id: cache-ffmpeg-save
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: |
           ${{github.workspace}}/ffmpeg/build/x86_64
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '5.15.*'
-        host: 'linux'
-        target: 'desktop'
-        arch: 'gcc_64'
-        install-deps: 'true'
-        cache: 'true'
-        cache-key-prefix: 'install-qt-action-x64-linux'
+    - name: Install Qt (aqtinstall)
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev
+        python3 -m venv "${{ runner.temp }}/aqt-venv"
+        "${{ runner.temp }}/aqt-venv/bin/pip" install "aqtinstall>=3.1,<4"
+        "${{ runner.temp }}/aqt-venv/bin/aqt" install-qt linux desktop 5.15.2 gcc_64 -O "${{ runner.temp }}/Qt"
+        echo "CMAKE_PREFIX_PATH=${{ runner.temp }}/Qt/5.15.2/gcc_64" >> "$GITHUB_ENV"
 
     - name: Configure CMake
       run: >
@@ -280,7 +270,7 @@ jobs:
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}} --target install
 
     - name: Archive raw files
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: linux-x64
         path: ${{github.workspace}}/install/
@@ -298,24 +288,24 @@ jobs:
       - build-linux64
     steps:
   
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         fetch-depth: 0
 
     - name: Download Windows x86 artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       with:
         name: windows-x86
         path: ${{github.workspace}}/install
 
     - name: Download Windows x64 artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       with:
         name: windows-x64
         path: ${{github.workspace}}/install
 
     - name: Download Linux x64 artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       with:
         name: linux-x64
         path: ${{github.workspace}}/install
@@ -326,14 +316,14 @@ jobs:
         cmake -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install -DRPSB_PLUGINFILE_OUTPUT_DIR=${{github.workspace}}/release -P create-pluginfile.cmake
     
     - name: Archive
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: plugin-windows-linux
         path: ${{github.workspace}}/release/*.ts3_plugin
         if-no-files-found: error
 
     - name: Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
       if: startsWith(github.ref, 'refs/tags/')
       with:
         files: release/*.ts3_plugin
