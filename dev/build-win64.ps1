@@ -9,12 +9,19 @@
   One-time requirements (see README "Local development build"):
     - Visual Studio 2022 Build Tools with "Desktop development with C++"
     - CMake, Python 3, git
-    - FFmpeg libs in ffmpeg\build\x86_64 (download the "ffmpeg-win64" artifact
-      of any GitHub Actions run, or use -FFmpegZip)
-  Qt 5.15.2 (msvc2019_64) is downloaded automatically into .deps\ on first run.
+    - prebuilt FFmpeg libs: download the "ffmpeg-win64" artifact of any GitHub
+      Actions run and pass it with -FFmpegZip once
+  Qt 5.15.2 (msvc2019_64) is downloaded automatically on first run.
+  Qt, FFmpeg and the build directory live in %USERPROFILE%\RetroSoundboardDev
+  (a short path - Windows tools break on paths longer than 260 characters).
+
+  Install a released retro_soundboard .ts3_plugin once first: the script only copies into the
+  existing plugin folders (shells inside packaged apps get newly created AppData folders
+  redirected to a private location that TeamSpeak never sees).
 
 .PARAMETER FFmpegZip
-  Path to the downloaded "ffmpeg-win64" artifact zip; it is extracted to ffmpeg\build\x86_64.
+  Path to the downloaded "ffmpeg-win64" artifact zip; it is extracted to
+  %USERPROFILE%\RetroSoundboardDev\ffmpeg-win64.
 
 .PARAMETER Clean
   Delete the build directory first.
@@ -34,9 +41,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$deps = Join-Path $root '.deps'
-$buildDir = Join-Path $root 'build64'
-$ffmpegDir = Join-Path $root 'ffmpeg\build\x86_64'
+# Everything lives in a short path: Windows tools (pip, MSBuild, moc) break on paths > 260 characters.
+# Deliberately not under AppData: packaged apps (MSIX) get AppData writes redirected to a private folder.
+$deps = Join-Path $env:USERPROFILE 'RetroSoundboardDev'
+$buildDir = Join-Path $deps 'build64'
+$ffmpegDir = Join-Path $deps 'ffmpeg-win64'
 $qtDir = Join-Path $deps 'Qt\5.15.2\msvc2019_64'
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
@@ -106,6 +115,8 @@ if (-not (Test-Path (Join-Path $buildDir 'CMakeCache.txt'))) {
 		"-DCMAKE_PREFIX_PATH=$qtDir" `
 		"-DPython_EXECUTABLE=$python" `
 		'-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR' `
+		"-DffmpegIncludeDir=$ffmpegDir\include" `
+		"-DffmpegLibHint=$ffmpegDir\lib" `
 		'-DRPSB_MAKE_PLUGIN_FILE=OFF'
 	if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed' }
 }
@@ -122,9 +133,14 @@ Write-Host "Built: $($dll.FullName)" -ForegroundColor Green
 # ---------------------------------------------------------------- install into TeamSpeak
 if ($NoInstall) { return }
 
+# We only copy files into folders that already exist and never create folders under AppData:
+# shells inside packaged (MSIX) apps get *new folders* under AppData redirected to a private
+# location that TeamSpeak never sees. Files written into existing folders land in the real place.
 $pluginDir = Join-Path $env:APPDATA 'TS3Client\plugins'
-if (-not (Test-Path (Split-Path $pluginDir))) {
-	Write-Warning "TeamSpeak config folder not found ($pluginDir). Copy the DLL manually."
+$assetTarget = Join-Path $pluginDir 'retro_soundboard'
+if (-not (Test-Path $assetTarget)) {
+	Write-Warning ("$assetTarget does not exist yet. Install a released retro_soundboard .ts3_plugin once " +
+		"(it creates the folders), then run this script again. Built DLL: $($dll.FullName)")
 	return
 }
 
@@ -134,11 +150,8 @@ if (Get-Process -Name 'ts3client_win64', 'ts3client_win32' -ErrorAction Silently
 }
 
 Step "Installing into $pluginDir"
-New-Item -ItemType Directory -Force $pluginDir | Out-Null
 Copy-Item $dll.FullName -Destination $pluginDir -Force
 $assets = Join-Path $root 'deploy\plugins\retro_soundboard'
-$assetTarget = Join-Path $pluginDir 'retro_soundboard'
-New-Item -ItemType Directory -Force $assetTarget | Out-Null
-Copy-Item (Join-Path $assets '*') -Destination $assetTarget -Recurse -Force
+Copy-Item (Join-Path $assets '*') -Destination $assetTarget -Force
 
 Write-Host "`nDone. Start TeamSpeak and enable 'Retro Soundboard' under Tools > Options > Addons if needed." -ForegroundColor Green

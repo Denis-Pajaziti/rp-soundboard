@@ -1,0 +1,335 @@
+2026-12-11 00:56:19,396 - aqt.main - INFO - installer 12528 aqtinstall(aqt) v3.3.0 on Python 3.12.10 [CPython MSC v.1943 64 bit (AMD64)]
+2026-12-11 00:56:19,397 - aqt.helper - DEBUG - helper 12528 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/Updates.xml.sha256
+2026-12-11 00:56:21,767 - aqt.helper - DEBUG - helper 46636 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtbase-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:21,767 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtactiveqt-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:21,785 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qttranslations-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:21,811 - aqt.helper - DEBUG - helper 54812 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtsvg-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:22,279 - aqt.helper - INFO - helper 61024 Downloading qttranslations...
+2026-12-11 00:56:22,280 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qttranslations-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,290 - aqt.helper - INFO - helper 28604 Downloading qtactiveqt...
+2026-12-11 00:56:22,290 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtactiveqt-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,298 - aqt.helper - INFO - helper 46636 Downloading qtbase...
+2026-12-11 00:56:22,298 - aqt.installer - DEBUG - installer 46636 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtbase-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,339 - aqt.helper - INFO - helper 54812 Downloading qtsvg...
+2026-12-11 00:56:22,339 - aqt.installer - DEBUG - installer 54812 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtsvg-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,839 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qttranslations-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,840 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:22,846 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtactiveqt-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,846 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:22,867 - aqt.helper - DEBUG - helper 46636 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtbase-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,867 - aqt.helper - INFO - helper 46636 Redirected: ftp.fau.de
+2026-12-11 00:56:22,879 - aqt.helper - DEBUG - helper 54812 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtsvg-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:22,879 - aqt.helper - INFO - helper 54812 Redirected: ftp.fau.de
+2026-12-11 00:56:23,612 - aqt.installer - INFO - installer 54812 Finished installation of qtsvg-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.80362980
+2026-12-11 00:56:23,631 - aqt.helper - DEBUG - helper 54812 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtdeclarative-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:23,830 - aqt.installer - INFO - installer 28604 Finished installation of qtactiveqt-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.06525870
+2026-12-11 00:56:23,855 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtmultimedia-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:24,118 - aqt.helper - INFO - helper 54812 Downloading qtdeclarative...
+2026-12-11 00:56:24,118 - aqt.installer - DEBUG - installer 54812 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtdeclarative-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:24,398 - aqt.helper - INFO - helper 28604 Downloading qtmultimedia...
+2026-12-11 00:56:24,398 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtmultimedia-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:24,670 - aqt.helper - DEBUG - helper 54812 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtdeclarative-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:24,670 - aqt.helper - INFO - helper 54812 Redirected: ftp.fau.de
+2026-12-11 00:56:24,733 - aqt.installer - INFO - installer 61024 Finished installation of qttranslations-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.95106590
+2026-12-11 00:56:24,757 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtgraphicaleffects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:24,997 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtmultimedia-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:24,998 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:25,368 - aqt.helper - INFO - helper 61024 Downloading qtgraphicaleffects...
+2026-12-11 00:56:25,369 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtgraphicaleffects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:25,906 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtgraphicaleffects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:25,907 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:26,681 - aqt.installer - INFO - installer 61024 Finished installation of qtgraphicaleffects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.92729730
+2026-12-11 00:56:26,707 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwinextras-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:27,135 - aqt.installer - INFO - installer 28604 Finished installation of qtmultimedia-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 3.28648410
+2026-12-11 00:56:27,159 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qttools-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:27,231 - aqt.helper - INFO - helper 61024 Downloading qtwinextras...
+2026-12-11 00:56:27,232 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwinextras-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:27,738 - aqt.helper - INFO - helper 28604 Downloading qttools...
+2026-12-11 00:56:27,739 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qttools-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:27,802 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwinextras-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:27,802 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:28,340 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qttools-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:28,340 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:28,682 - aqt.installer - INFO - installer 61024 Finished installation of qtwinextras-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.97773380
+2026-12-11 00:56:28,710 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtimageformats-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:29,276 - aqt.helper - INFO - helper 61024 Downloading qtimageformats...
+2026-12-11 00:56:29,277 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtimageformats-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:29,803 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtimageformats-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:29,804 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:30,480 - aqt.installer - INFO - installer 61024 Finished installation of qtimageformats-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.77444990
+2026-12-11 00:56:30,503 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtsensors-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:31,042 - aqt.helper - INFO - helper 61024 Downloading qtsensors...
+2026-12-11 00:56:31,042 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtsensors-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:31,454 - aqt.installer - INFO - installer 54812 Finished installation of qtdeclarative-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 7.82465600
+2026-12-11 00:56:31,482 - aqt.helper - DEBUG - helper 54812 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebchannel-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:31,569 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtsensors-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:31,569 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:32,043 - aqt.helper - INFO - helper 54812 Downloading qtwebchannel...
+2026-12-11 00:56:32,043 - aqt.installer - DEBUG - installer 54812 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebchannel-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:32,643 - aqt.helper - DEBUG - helper 54812 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebchannel-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:32,643 - aqt.helper - INFO - helper 54812 Redirected: ftp.fau.de
+2026-12-11 00:56:32,958 - aqt.installer - INFO - installer 61024 Finished installation of qtsensors-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.45665920
+2026-12-11 00:56:33,034 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebsockets-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:33,483 - aqt.installer - INFO - installer 28604 Finished installation of qttools-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 6.32676170
+2026-12-11 00:56:33,504 - aqt.installer - INFO - installer 54812 Finished installation of qtwebchannel-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.02582170
+2026-12-11 00:56:33,512 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtxmlpatterns-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:33,529 - aqt.helper - DEBUG - helper 54812 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtlocation-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:33,720 - aqt.helper - INFO - helper 61024 Downloading qtwebsockets...
+2026-12-11 00:56:33,721 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebsockets-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:34,126 - aqt.helper - INFO - helper 54812 Downloading qtlocation...
+2026-12-11 00:56:34,127 - aqt.helper - INFO - helper 28604 Downloading qtxmlpatterns...
+2026-12-11 00:56:34,127 - aqt.installer - DEBUG - installer 54812 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtlocation-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:34,128 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtxmlpatterns-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:34,289 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebsockets-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:34,289 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:34,728 - aqt.helper - DEBUG - helper 54812 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtlocation-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:34,728 - aqt.helper - INFO - helper 54812 Redirected: ftp.fau.de
+2026-12-11 00:56:34,729 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtxmlpatterns-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:34,729 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:35,014 - aqt.installer - INFO - installer 61024 Finished installation of qtwebsockets-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.99548580
+2026-12-11 00:56:35,046 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtserialport-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:35,609 - aqt.helper - INFO - helper 61024 Downloading qtserialport...
+2026-12-11 00:56:35,609 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtserialport-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:36,183 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtserialport-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:36,183 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:36,799 - aqt.installer - INFO - installer 61024 Finished installation of qtserialport-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.75682100
+2026-12-11 00:56:36,844 - aqt.helper - DEBUG - helper 61024 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtquickcontrols-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:37,395 - aqt.helper - INFO - helper 61024 Downloading qtquickcontrols...
+2026-12-11 00:56:37,395 - aqt.installer - DEBUG - installer 61024 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtquickcontrols-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:37,534 - aqt.installer - INFO - installer 54812 Finished installation of qtlocation-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 4.01074200
+2026-12-11 00:56:37,562 - aqt.helper - DEBUG - helper 54812 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtquickcontrols2-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:37,783 - aqt.installer - INFO - installer 28604 Finished installation of qtxmlpatterns-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 4.27561130
+2026-12-11 00:56:37,809 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebview-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:38,010 - aqt.helper - DEBUG - helper 61024 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtquickcontrols-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:38,010 - aqt.helper - INFO - helper 61024 Redirected: ftp.fau.de
+2026-12-11 00:56:38,140 - aqt.helper - INFO - helper 54812 Downloading qtquickcontrols2...
+2026-12-11 00:56:38,140 - aqt.installer - DEBUG - installer 54812 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtquickcontrols2-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:38,368 - aqt.helper - INFO - helper 28604 Downloading qtwebview...
+2026-12-11 00:56:38,369 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebview-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:38,697 - aqt.helper - DEBUG - helper 54812 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtquickcontrols2-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:38,698 - aqt.helper - INFO - helper 54812 Redirected: ftp.fau.de
+2026-12-11 00:56:38,901 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtwebview-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:38,901 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:39,495 - aqt.installer - INFO - installer 28604 Finished installation of qtwebview-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.68943390
+2026-12-11 00:56:39,515 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtserialbus-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:39,954 - aqt.helper - INFO - helper 28604 Downloading qtserialbus...
+2026-12-11 00:56:39,954 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtserialbus-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:40,156 - aqt.installer - INFO - installer 61024 Finished installation of qtquickcontrols-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 3.32128360
+2026-12-11 00:56:40,459 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtserialbus-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:40,459 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:41,234 - aqt.installer - INFO - installer 28604 Finished installation of qtserialbus-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.72266450
+2026-12-11 00:56:41,268 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtspeech-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:41,334 - aqt.helper - DEBUG - helper 60920 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtscxml-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:41,672 - aqt.installer - INFO - installer 54812 Finished installation of qtquickcontrols2-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 4.11183110
+2026-12-11 00:56:41,696 - aqt.helper - DEBUG - helper 54812 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qt3d-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:41,810 - aqt.helper - INFO - helper 28604 Downloading qtspeech...
+2026-12-11 00:56:41,811 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtspeech-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:41,872 - aqt.helper - INFO - helper 60920 Downloading qtscxml...
+2026-12-11 00:56:41,872 - aqt.installer - DEBUG - installer 60920 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtscxml-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:42,238 - aqt.helper - INFO - helper 54812 Downloading qt3d...
+2026-12-11 00:56:42,238 - aqt.installer - DEBUG - installer 54812 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qt3d-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:42,410 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtspeech-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:42,410 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:42,417 - aqt.helper - DEBUG - helper 60920 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtscxml-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:42,417 - aqt.helper - INFO - helper 60920 Redirected: ftp.fau.de
+2026-12-11 00:56:42,919 - aqt.helper - DEBUG - helper 54812 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qt3d-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:42,920 - aqt.helper - INFO - helper 54812 Redirected: ftp.fau.de
+2026-12-11 00:56:43,152 - aqt.installer - INFO - installer 28604 Finished installation of qtspeech-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 1.88589750
+2026-12-11 00:56:43,176 - aqt.helper - DEBUG - helper 28604 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtremoteobjects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:43,355 - aqt.installer - INFO - installer 60920 Finished installation of qtscxml-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.02523130
+2026-12-11 00:56:43,377 - aqt.helper - DEBUG - helper 60920 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtgamepad-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:43,717 - aqt.installer - INFO - installer 46636 Finished installation of qtbase-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 21.95268900
+2026-12-11 00:56:43,761 - aqt.helper - DEBUG - helper 46636 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtconnectivity-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z.sha256
+2026-12-11 00:56:43,781 - aqt.helper - INFO - helper 28604 Downloading qtremoteobjects...
+2026-12-11 00:56:43,782 - aqt.installer - DEBUG - installer 28604 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtremoteobjects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:44,081 - aqt.helper - INFO - helper 60920 Downloading qtgamepad...
+2026-12-11 00:56:44,081 - aqt.installer - DEBUG - installer 60920 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtgamepad-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:44,357 - aqt.helper - DEBUG - helper 28604 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtremoteobjects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:44,358 - aqt.helper - INFO - helper 28604 Redirected: ftp.fau.de
+2026-12-11 00:56:44,402 - aqt.helper - INFO - helper 46636 Downloading qtconnectivity...
+2026-12-11 00:56:44,403 - aqt.installer - DEBUG - installer 46636 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtconnectivity-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:44,672 - aqt.helper - DEBUG - helper 60920 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtgamepad-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:44,672 - aqt.helper - INFO - helper 60920 Redirected: ftp.fau.de
+2026-12-11 00:56:44,977 - aqt.helper - DEBUG - helper 46636 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602qtconnectivity-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z
+2026-12-11 00:56:44,977 - aqt.helper - INFO - helper 46636 Redirected: ftp.fau.de
+2026-12-11 00:56:45,376 - aqt.installer - INFO - installer 28604 Finished installation of qtremoteobjects-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.20303710
+2026-12-11 00:56:45,379 - aqt.installer - INFO - installer 60920 Finished installation of qtgamepad-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.00589100
+2026-12-11 00:56:45,403 - aqt.helper - DEBUG - helper 60920 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602d3dcompiler_47-x64.7z.sha256
+2026-12-11 00:56:46,000 - aqt.helper - INFO - helper 60920 Downloading d3dcompiler_47...
+2026-12-11 00:56:46,000 - aqt.installer - DEBUG - installer 60920 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602d3dcompiler_47-x64.7z
+2026-12-11 00:56:46,562 - aqt.helper - DEBUG - helper 60920 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602d3dcompiler_47-x64.7z
+2026-12-11 00:56:46,562 - aqt.helper - INFO - helper 60920 Redirected: ftp.fau.de
+2026-12-11 00:56:46,732 - aqt.installer - INFO - installer 46636 Finished installation of qtconnectivity-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 2.98457750
+2026-12-11 00:56:47,240 - aqt.installer - INFO - installer 60920 Finished installation of d3dcompiler_47-x64.7z in 1.83947630
+2026-12-11 00:56:47,265 - aqt.helper - DEBUG - helper 60920 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602opengl32sw-64-mesa_12_0_rc2.7z.sha256
+2026-12-11 00:56:47,794 - aqt.helper - INFO - helper 60920 Downloading opengl32sw...
+2026-12-11 00:56:47,795 - aqt.installer - DEBUG - installer 60920 Download URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602opengl32sw-64-mesa_12_0_rc2.7z
+2026-12-11 00:56:48,324 - aqt.helper - DEBUG - helper 60920 Asked to redirect(302) to: https://ftp.fau.de/qtproject/online/qtsdkrepository/windows_x86/desktop/qt5_5152/qt.qt5.5152.win64_msvc2019_64/5.15.2-0-202011130602opengl32sw-64-mesa_12_0_rc2.7z
+2026-12-11 00:56:48,325 - aqt.helper - INFO - helper 60920 Redirected: ftp.fau.de
+2026-12-11 00:56:49,505 - aqt.installer - INFO - installer 60920 Finished installation of opengl32sw-64-mesa_12_0_rc2.7z in 2.24347700
+2026-12-11 00:56:50,499 - aqt.installer - INFO - installer 54812 Finished installation of qt3d-Windows-Windows_10-MSVC2019-Windows-Windows_10-X86_64.7z in 8.80654110
+2026-12-11 00:56:50,843 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\bin\qmake.exe
+2026-12-11 00:56:50,856 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\libEGL.prl
+2026-12-11 00:56:50,867 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\libEGLd.prl
+2026-12-11 00:56:50,875 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\libGLESv2.prl
+2026-12-11 00:56:50,886 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\libGLESv2d.prl
+2026-12-11 00:56:50,897 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DAnimation.prl
+2026-12-11 00:56:50,906 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DAnimationd.prl
+2026-12-11 00:56:50,917 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DCore.prl
+2026-12-11 00:56:50,928 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DCored.prl
+2026-12-11 00:56:50,938 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DExtras.prl
+2026-12-11 00:56:50,950 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DExtrasd.prl
+2026-12-11 00:56:50,960 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DInput.prl
+2026-12-11 00:56:50,973 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DInputd.prl
+2026-12-11 00:56:50,983 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DLogic.prl
+2026-12-11 00:56:50,994 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DLogicd.prl
+2026-12-11 00:56:51,006 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuick.prl
+2026-12-11 00:56:51,017 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickAnimation.prl
+2026-12-11 00:56:51,029 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickAnimationd.prl
+2026-12-11 00:56:51,053 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickd.prl
+2026-12-11 00:56:51,066 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickExtras.prl
+2026-12-11 00:56:51,077 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickExtrasd.prl
+2026-12-11 00:56:51,088 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickInput.prl
+2026-12-11 00:56:51,098 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickInputd.prl
+2026-12-11 00:56:51,110 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickRender.prl
+2026-12-11 00:56:51,122 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickRenderd.prl
+2026-12-11 00:56:51,133 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickScene2D.prl
+2026-12-11 00:56:51,147 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DQuickScene2Dd.prl
+2026-12-11 00:56:51,157 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DRender.prl
+2026-12-11 00:56:51,169 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt53DRenderd.prl
+2026-12-11 00:56:51,179 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AccessibilitySupport.prl
+2026-12-11 00:56:51,192 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AccessibilitySupportd.prl
+2026-12-11 00:56:51,203 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AxBase.prl
+2026-12-11 00:56:51,215 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AxBased.prl
+2026-12-11 00:56:51,227 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AxContainer.prl
+2026-12-11 00:56:51,238 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AxContainerd.prl
+2026-12-11 00:56:51,250 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AxServer.prl
+2026-12-11 00:56:51,262 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5AxServerd.prl
+2026-12-11 00:56:51,272 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Bluetooth.prl
+2026-12-11 00:56:51,285 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Bluetoothd.prl
+2026-12-11 00:56:51,313 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Bootstrap.prl
+2026-12-11 00:56:51,329 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Concurrent.prl
+2026-12-11 00:56:51,338 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Concurrentd.prl
+2026-12-11 00:56:51,345 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Core.prl
+2026-12-11 00:56:51,355 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Cored.prl
+2026-12-11 00:56:51,365 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5DBus.prl
+2026-12-11 00:56:51,375 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5DBusd.prl
+2026-12-11 00:56:51,384 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Designer.prl
+2026-12-11 00:56:51,395 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5DesignerComponents.prl
+2026-12-11 00:56:51,408 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5DesignerComponentsd.prl
+2026-12-11 00:56:51,419 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Designerd.prl
+2026-12-11 00:56:51,429 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5DeviceDiscoverySupport.prl
+2026-12-11 00:56:51,439 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5DeviceDiscoverySupportd.prl
+2026-12-11 00:56:51,452 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5EdidSupport.prl
+2026-12-11 00:56:51,464 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5EdidSupportd.prl
+2026-12-11 00:56:51,474 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5EglSupport.prl
+2026-12-11 00:56:51,485 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5EglSupportd.prl
+2026-12-11 00:56:51,495 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5EventDispatcherSupport.prl
+2026-12-11 00:56:51,507 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5EventDispatcherSupportd.prl
+2026-12-11 00:56:51,517 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5FbSupport.prl
+2026-12-11 00:56:51,530 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5FbSupportd.prl
+2026-12-11 00:56:51,551 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5FontDatabaseSupport.prl
+2026-12-11 00:56:51,562 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5FontDatabaseSupportd.prl
+2026-12-11 00:56:51,573 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Gamepad.prl
+2026-12-11 00:56:51,583 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Gamepadd.prl
+2026-12-11 00:56:51,594 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Gui.prl
+2026-12-11 00:56:51,608 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Guid.prl
+2026-12-11 00:56:51,622 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Help.prl
+2026-12-11 00:56:51,647 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Helpd.prl
+2026-12-11 00:56:51,657 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Location.prl
+2026-12-11 00:56:51,666 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Locationd.prl
+2026-12-11 00:56:51,676 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Multimedia.prl
+2026-12-11 00:56:51,685 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Multimediad.prl
+2026-12-11 00:56:51,696 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5MultimediaQuick.prl
+2026-12-11 00:56:51,705 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5MultimediaQuickd.prl
+2026-12-11 00:56:51,715 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5MultimediaWidgets.prl
+2026-12-11 00:56:51,724 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5MultimediaWidgetsd.prl
+2026-12-11 00:56:51,734 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Network.prl
+2026-12-11 00:56:51,747 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Networkd.prl
+2026-12-11 00:56:51,757 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Nfc.prl
+2026-12-11 00:56:51,765 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Nfcd.prl
+2026-12-11 00:56:51,778 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5OpenGL.prl
+2026-12-11 00:56:51,805 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5OpenGLd.prl
+2026-12-11 00:56:51,818 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5OpenGLExtensions.prl
+2026-12-11 00:56:51,833 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5OpenGLExtensionsd.prl
+2026-12-11 00:56:51,846 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PacketProtocol.prl
+2026-12-11 00:56:51,856 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PacketProtocold.prl
+2026-12-11 00:56:51,874 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PlatformCompositorSupport.prl
+2026-12-11 00:56:51,884 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PlatformCompositorSupportd.prl
+2026-12-11 00:56:51,893 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Positioning.prl
+2026-12-11 00:56:51,906 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Positioningd.prl
+2026-12-11 00:56:51,914 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PositioningQuick.prl
+2026-12-11 00:56:51,924 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PositioningQuickd.prl
+2026-12-11 00:56:51,935 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PrintSupport.prl
+2026-12-11 00:56:51,946 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5PrintSupportd.prl
+2026-12-11 00:56:51,956 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Qml.prl
+2026-12-11 00:56:51,968 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Qmld.prl
+2026-12-11 00:56:51,980 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlDebug.prl
+2026-12-11 00:56:51,991 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlDebugd.prl
+2026-12-11 00:56:52,004 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlDevTools.prl
+2026-12-11 00:56:52,013 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlModels.prl
+2026-12-11 00:56:52,021 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlModelsd.prl
+2026-12-11 00:56:52,033 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlWorkerScript.prl
+2026-12-11 00:56:52,044 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QmlWorkerScriptd.prl
+2026-12-11 00:56:52,063 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Quick.prl
+2026-12-11 00:56:52,076 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickControls2.prl
+2026-12-11 00:56:52,085 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickControls2d.prl
+2026-12-11 00:56:52,094 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Quickd.prl
+2026-12-11 00:56:52,104 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickParticles.prl
+2026-12-11 00:56:52,114 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickParticlesd.prl
+2026-12-11 00:56:52,123 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickShapes.prl
+2026-12-11 00:56:52,136 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickShapesd.prl
+2026-12-11 00:56:52,147 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickTemplates2.prl
+2026-12-11 00:56:52,157 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickTemplates2d.prl
+2026-12-11 00:56:52,170 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickTest.prl
+2026-12-11 00:56:52,181 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickTestd.prl
+2026-12-11 00:56:52,190 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickWidgets.prl
+2026-12-11 00:56:52,204 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5QuickWidgetsd.prl
+2026-12-11 00:56:52,218 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5RemoteObjects.prl
+2026-12-11 00:56:52,232 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5RemoteObjectsd.prl
+2026-12-11 00:56:52,244 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Scxml.prl
+2026-12-11 00:56:52,256 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Scxmld.prl
+2026-12-11 00:56:52,269 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Sensors.prl
+2026-12-11 00:56:52,285 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Sensorsd.prl
+2026-12-11 00:56:52,297 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5SerialBus.prl
+2026-12-11 00:56:52,314 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5SerialBusd.prl
+2026-12-11 00:56:52,326 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5SerialPort.prl
+2026-12-11 00:56:52,341 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5SerialPortd.prl
+2026-12-11 00:56:52,353 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Sql.prl
+2026-12-11 00:56:52,363 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Sqld.prl
+2026-12-11 00:56:52,376 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Svg.prl
+2026-12-11 00:56:52,386 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Svgd.prl
+2026-12-11 00:56:52,396 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Test.prl
+2026-12-11 00:56:52,409 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Testd.prl
+2026-12-11 00:56:52,418 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5TextToSpeech.prl
+2026-12-11 00:56:52,430 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5TextToSpeechd.prl
+2026-12-11 00:56:52,441 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5ThemeSupport.prl
+2026-12-11 00:56:52,451 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5ThemeSupportd.prl
+2026-12-11 00:56:52,462 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5UiTools.prl
+2026-12-11 00:56:52,473 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5UiToolsd.prl
+2026-12-11 00:56:52,484 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5VulkanSupport.prl
+2026-12-11 00:56:52,492 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5VulkanSupportd.prl
+2026-12-11 00:56:52,504 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WebChannel.prl
+2026-12-11 00:56:52,512 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WebChanneld.prl
+2026-12-11 00:56:52,521 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WebSockets.prl
+2026-12-11 00:56:52,531 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WebSocketsd.prl
+2026-12-11 00:56:52,543 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WebView.prl
+2026-12-11 00:56:52,551 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WebViewd.prl
+2026-12-11 00:56:52,565 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Widgets.prl
+2026-12-11 00:56:52,579 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Widgetsd.prl
+2026-12-11 00:56:52,594 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WindowsUIAutomationSupport.prl
+2026-12-11 00:56:52,606 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WindowsUIAutomationSupportd.prl
+2026-12-11 00:56:52,620 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WinExtras.prl
+2026-12-11 00:56:52,633 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5WinExtrasd.prl
+2026-12-11 00:56:52,650 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Xml.prl
+2026-12-11 00:56:52,662 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5Xmld.prl
+2026-12-11 00:56:52,676 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5XmlPatterns.prl
+2026-12-11 00:56:52,687 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\Qt5XmlPatternsd.prl
+2026-12-11 00:56:52,699 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\qtfreetype.prl
+2026-12-11 00:56:52,710 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\qtfreetyped.prl
+2026-12-11 00:56:52,721 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\qtlibpng.prl
+2026-12-11 00:56:52,732 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\qtlibpngd.prl
+2026-12-11 00:56:52,743 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\qtmain.prl
+2026-12-11 00:56:52,752 - aqt.updater - INFO - updater 12528 Patching C:\Users\Sudonym\AppData\Local\RetroSoundboardDev\Qt\5.15.2\msvc2019_64\lib\qtmaind.prl
+2026-12-11 00:56:52,763 - aqt.main - INFO - installer 12528 Finished installation
+2026-12-11 00:56:52,763 - aqt.main - INFO - installer 12528 Time elapsed: 33.36694670 second

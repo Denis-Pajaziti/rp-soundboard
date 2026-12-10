@@ -74,7 +74,9 @@ For quick iterations without waiting for GitHub:
    ```powershell
    .\dev\build-win64.ps1 -FFmpegZip "$env:USERPROFILE\Downloads\ffmpeg-win64.zip"
    ```
-   (Qt 5.15.2 is downloaded automatically into `.deps\` on the first run.)
+   (Qt 5.15.2 is downloaded automatically on the first run. Qt, FFmpeg and the build folder live in
+   `%USERPROFILE%\RetroSoundboardDev` - a short path, because Windows build tools break on very long paths.)
+   Install a released `.ts3_plugin` once before: the script only copies into the existing plugin folders.
 3. Every change afterwards: close TeamSpeak, then
    ```powershell
    .\dev\build-win64.ps1
