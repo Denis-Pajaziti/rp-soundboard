@@ -8,6 +8,10 @@ on:
     branches: [ "master" ]
   workflow_dispatch:
     inputs:
+      win64_only:
+        description: "Quick build: only Windows 64-bit (no Win32, Linux or release package)"
+        type: boolean
+        default: false
       rpsb_debug:
         description: 'Enable RPSB_DEBUG features in the build'
         type: boolean
@@ -20,6 +24,7 @@ env:
 jobs:
   #### x86 WINDOWS build ####
   build-win32:
+    if: ${{ !inputs.win64_only }}
     runs-on: windows-2022
 
     steps:
@@ -176,6 +181,14 @@ jobs:
           ${{github.workspace}}/ffmpeg/build/x86_64
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
+    # Prebuilt FFmpeg libs for local development builds (saves building FFmpeg locally)
+    - name: Archive FFmpeg libs
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: ffmpeg-win64
+        path: ${{github.workspace}}/ffmpeg/build/x86_64/
+        if-no-files-found: error
+
     - name: Install Qt (aqtinstall)
       shell: pwsh
       run: |
@@ -206,6 +219,7 @@ jobs:
 
   #### x64 LINUX build ####
   build-linux64:
+    if: ${{ !inputs.win64_only }}
     # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
     # You can convert this to a matrix build if you need cross-platform coverage.
     # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
@@ -279,6 +293,7 @@ jobs:
 
   #### PACKAGE JOB ####
   package:
+    if: ${{ !inputs.win64_only }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
