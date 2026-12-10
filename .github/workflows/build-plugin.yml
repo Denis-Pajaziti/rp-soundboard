@@ -290,6 +290,8 @@ jobs:
   #### PACKAGE JOB ####
   package:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs:
       - build-win32
       - build-win64
