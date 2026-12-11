@@ -7,6 +7,7 @@
 #include "common.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QSet>
 #include <algorithm>
 #include <memory>
@@ -14,6 +15,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -121,9 +123,27 @@ static QStringList splitArgs(const QString& str)
 }
 
 
+#ifdef _WIN32
+// Unpacked ("onedir") build: starts in a fraction of the time the single-file exe needs
+static QString unpackedYtDlpPath()
+{
+	return QDir(YouTube::binDir()).filePath("yt-dlp/yt-dlp.exe");
+}
+
+// Windows' own bsdtar can extract zip files (Windows 10 1803+). Not the one from PATH: that may be GNU tar.
+static QString systemTar()
+{
+	QString tar = QDir(qEnvironmentVariable("SystemRoot", "C:\\Windows")).filePath("System32/tar.exe");
+	return QFileInfo(tar).isFile() ? tar : QString();
+}
+#endif
+
+
 static QString managedYtDlpPath()
 {
 #ifdef _WIN32
+	if (QFileInfo(unpackedYtDlpPath()).isFile())
+		return unpackedYtDlpPath();
 	return QDir(YouTube::binDir()).filePath("yt-dlp.exe");
 #else
 	return QDir(YouTube::binDir()).filePath("yt-dlp");
@@ -365,36 +385,63 @@ bool YouTubeManager::ytDlpIsManaged() const
 }
 
 
-void YouTubeManager::installYtDlp()
+bool YouTubeManager::ytDlpIsSlowBuild() const
 {
-	if (m_installing)
-		return;
-	m_installing = true;
-
-#if defined(_WIN32)
-	QString asset = "yt-dlp.exe";
-#elif defined(__APPLE__)
-	QString asset = "yt-dlp_macos";
+#ifdef _WIN32
+	return ytDlpIsManaged() && !QFileInfo(unpackedYtDlpPath()).isFile();
 #else
-	QString arch = QSysInfo::currentCpuArchitecture();
-	QString asset = (arch == "arm64" || arch == "aarch64") ? "yt-dlp_linux_aarch64" : "yt-dlp_linux";
+	return false;
 #endif
-	QString url = YT_RELEASE_BASE + asset;
-	QString target = managedYtDlpPath();
-	QString tmp = target + ".download";
-	QFile::remove(tmp);
+}
 
-	emit statusMessage("Downloading yt-dlp...", false);
-	emit ytDlpInstallProgress(0);
 
-	bool ssl = false;
-#ifndef QT_NO_SSL
-	ssl = QSslSocket::supportsSsl();
-#endif
-	if (!ssl)
+void YouTubeManager::downloadFile(const QString& url, const QString& target, std::function<void(const QString&)> done)
+{
+	QFile::remove(target);
+
+	auto viaCurl = [this, url, target, done]()
+	{
+		QString curl = QStandardPaths::findExecutable("curl");
+		if (curl.isEmpty())
+		{
+			done("Could not download " + url + " (no TLS support and no curl found).");
+			return;
+		}
+		QProcess* proc = new QProcess(this);
+		auto finished = std::make_shared<bool>(false);
+		connect(
+			proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+			[proc, done, finished](int code, QProcess::ExitStatus status)
+			{
+				proc->deleteLater();
+				if (*finished)
+					return;
+				*finished = true;
+				QString err;
+				if (status != QProcess::NormalExit || code != 0)
+					err = "Download failed: " + QString::fromUtf8(proc->readAllStandardError()).trimmed();
+				done(err);
+			}
+		);
+		connect(
+			proc, &QProcess::errorOccurred, this,
+			[proc, done, finished](QProcess::ProcessError e)
+			{
+				if (e != QProcess::FailedToStart || *finished)
+					return;
+				*finished = true;
+				proc->deleteLater();
+				done("Could not start curl.");
+			}
+		);
+		emit ytDlpInstallProgress(-1);
+		proc->start(curl, {"-L", "--fail", "-s", "-o", target, url});
+	};
+
+	if (!canUseNetwork())
 	{
 		// Qt has no TLS backend available, let the system's curl do the job
-		installViaCurl(url, target);
+		viaCurl();
 		return;
 	}
 
@@ -409,98 +456,203 @@ void YouTubeManager::installYtDlp()
 	);
 	connect(
 		reply, &QNetworkReply::finished, this,
-		[this, reply, url, tmp, target]()
+		[reply, target, done, viaCurl]()
 		{
 			reply->deleteLater();
 			if (reply->error() != QNetworkReply::NoError)
 			{
-				logError("yt-dlp download failed: %s", reply->errorString().toUtf8().constData());
+				logError("Download failed: %s", reply->errorString().toUtf8().constData());
 				// Maybe a TLS problem inside Teamspeak's Qt, give curl a chance
-				installViaCurl(url, target);
+				viaCurl();
 				return;
 			}
 
-			QFile f(tmp);
+			QFile f(target);
 			if (!f.open(QIODevice::WriteOnly) || f.write(reply->readAll()) < 0)
 			{
-				finishInstall(tmp, target, "Unable to write " + tmp);
+				done("Unable to write " + target);
 				return;
 			}
 			f.close();
-			finishInstall(tmp, target, QString());
+			done(QString());
 		}
 	);
 }
 
 
-void YouTubeManager::installViaCurl(const QString& url, const QString& target)
+void YouTubeManager::installYtDlp()
 {
-	QString tmp = target + ".download";
-	QString curl = QStandardPaths::findExecutable("curl");
-	if (curl.isEmpty())
+	if (m_installing)
+		return;
+	m_installing = true;
+	QDir().mkpath(YouTube::binDir());
+
+	emit statusMessage("Downloading yt-dlp...", false);
+	emit ytDlpInstallProgress(0);
+
+#ifdef _WIN32
+	QString tar = systemTar();
+	if (!tar.isEmpty())
 	{
-		finishInstall(tmp, target, "Could not download yt-dlp (no TLS support and no curl found).");
+		QString zip = QDir(YouTube::binDir()).filePath("yt-dlp_win.zip.download");
+		downloadFile(
+			YT_RELEASE_BASE "yt-dlp_win.zip", zip,
+			[this, zip, tar](const QString& error)
+			{
+				if (!error.isEmpty())
+				{
+					logError("Unpacked yt-dlp build not available (%s), using the single file build",
+							 error.toUtf8().constData());
+					QFile::remove(zip);
+					installSingleFile();
+					return;
+				}
+				installUnpacked(zip, tar);
+			}
+		);
 		return;
 	}
+#endif
+	installSingleFile();
+}
+
+
+void YouTubeManager::installSingleFile()
+{
+#if defined(_WIN32)
+	QString asset = "yt-dlp.exe";
+	QString target = QDir(YouTube::binDir()).filePath("yt-dlp.exe");
+#elif defined(__APPLE__)
+	QString asset = "yt-dlp_macos";
+	QString target = managedYtDlpPath();
+#else
+	QString arch = QSysInfo::currentCpuArchitecture();
+	QString asset = (arch == "arm64" || arch == "aarch64") ? "yt-dlp_linux_aarch64" : "yt-dlp_linux";
+	QString target = managedYtDlpPath();
+#endif
+	QString tmp = target + ".download";
+
+	downloadFile(
+		YT_RELEASE_BASE + asset, tmp,
+		[this, tmp, target](const QString& error)
+		{
+			QString err = error;
+			if (err.isEmpty() && QFileInfo(tmp).size() < 1024 * 1024)
+				err = "Downloaded yt-dlp looks broken (file too small).";
+			if (err.isEmpty())
+			{
+				QFile::remove(target);
+				if (!QFile::rename(tmp, target))
+					err = "Could not replace " + target + " (is yt-dlp still running?)";
+			}
+			if (!err.isEmpty())
+			{
+				QFile::remove(tmp);
+				installFailed(err);
+				return;
+			}
+#ifndef _WIN32
+			QFile::setPermissions(
+				target,
+				QFile::permissions(target) | QFileDevice::ExeOwner | QFileDevice::ExeGroup | QFileDevice::ExeOther
+			);
+#endif
+			installSucceeded(target);
+		}
+	);
+}
+
+
+void YouTubeManager::installUnpacked(const QString& zip, const QString& tar)
+{
+#ifdef _WIN32
+	const QDir bin(YouTube::binDir());
+	const QString staging = bin.filePath("yt-dlp.new");
+	QDir(staging).removeRecursively();
+	bin.mkpath(staging);
 
 	QProcess* proc = new QProcess(this);
+	auto finished = std::make_shared<bool>(false);
+	auto onDone = [this, proc, zip, staging, bin, finished](bool started, int code)
+	{
+		if (*finished)
+			return;
+		*finished = true;
+		proc->deleteLater();
+		QFile::remove(zip);
+
+		QString exeDir;
+		if (started && code == 0)
+		{
+			QDirIterator it(staging, {"yt-dlp.exe"}, QDir::Files, QDirIterator::Subdirectories);
+			if (it.hasNext())
+				exeDir = QFileInfo(it.next()).absolutePath();
+		}
+		if (exeDir.isEmpty())
+		{
+			logError("Could not unpack yt-dlp_win.zip, using the single file build");
+			QDir(staging).removeRecursively();
+			installSingleFile();
+			return;
+		}
+
+		const QString target = bin.filePath("yt-dlp");
+		const QString old = bin.filePath("yt-dlp.old");
+		QDir(old).removeRecursively();
+		if (QFileInfo(target).exists() && !QDir().rename(target, old))
+		{
+			QDir(staging).removeRecursively();
+			installFailed("Could not replace yt-dlp - is a download still running? Try again in a moment.");
+			return;
+		}
+		if (!QDir().rename(exeDir, target))
+		{
+			QDir().rename(old, target); // roll back
+			QDir(staging).removeRecursively();
+			installFailed("Could not move the new yt-dlp into place.");
+			return;
+		}
+		QDir(staging).removeRecursively(); // exeDir may have been a sub folder of it
+		QDir(old).removeRecursively();
+		QFile::remove(bin.filePath("yt-dlp.exe")); // old single-file build, not needed anymore
+		installSucceeded(unpackedYtDlpPath());
+	};
+
 	connect(
 		proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
-		[this, proc, tmp, target](int code, QProcess::ExitStatus status)
-		{
-			proc->deleteLater();
-			QString err;
-			if (status != QProcess::NormalExit || code != 0)
-				err = "Could not download yt-dlp: " + QString::fromUtf8(proc->readAllStandardError()).trimmed();
-			finishInstall(tmp, target, err);
-		}
+		[onDone](int code, QProcess::ExitStatus status) { onDone(true, status == QProcess::NormalExit ? code : -1); }
 	);
 	connect(
 		proc, &QProcess::errorOccurred, this,
-		[this, proc, tmp, target](QProcess::ProcessError e)
+		[onDone](QProcess::ProcessError e)
 		{
-			if (e != QProcess::FailedToStart)
-				return;
-			proc->deleteLater();
-			finishInstall(tmp, target, "Could not start curl to download yt-dlp.");
+			if (e == QProcess::FailedToStart)
+				onDone(false, -1);
 		}
 	);
 	emit ytDlpInstallProgress(-1);
-	proc->start(curl, {"-L", "--fail", "-s", "-o", tmp, url});
+	proc->start(tar, {"-xf", QDir::toNativeSeparators(zip), "-C", QDir::toNativeSeparators(staging)});
+#else
+	Q_UNUSED(zip)
+	Q_UNUSED(tar)
+	installSingleFile();
+#endif
 }
 
 
-void YouTubeManager::finishInstall(const QString& tmp, const QString& target, const QString& error)
+void YouTubeManager::installFailed(const QString& error)
 {
-	QString err = error;
-	if (err.isEmpty() && QFileInfo(tmp).size() < 1024 * 1024)
-		err = "Downloaded yt-dlp looks broken (file too small).";
-
-	if (err.isEmpty())
-	{
-		QFile::remove(target);
-		if (!QFile::rename(tmp, target))
-			err = "Could not replace " + target + " (is yt-dlp still running?)";
-	}
-
-	if (!err.isEmpty())
-	{
-		QFile::remove(tmp);
-		m_installing = false;
-		logError("%s", err.toUtf8().constData());
-		emit ytDlpInstallFinished(false, err);
-		emit statusMessage(err, true);
-		return;
-	}
-
-#ifndef _WIN32
-	QFile::setPermissions(
-		target, QFile::permissions(target) | QFileDevice::ExeOwner | QFileDevice::ExeGroup | QFileDevice::ExeOther
-	);
-#endif
-
 	m_installing = false;
-	logInfo("yt-dlp installed to %s", target.toUtf8().constData());
+	logError("%s", error.toUtf8().constData());
+	emit ytDlpInstallFinished(false, error);
+	emit statusMessage(error, true);
+}
+
+
+void YouTubeManager::installSucceeded(const QString& path)
+{
+	m_installing = false;
+	logInfo("yt-dlp installed to %s", path.toUtf8().constData());
 	emit ytDlpInstallFinished(true, "yt-dlp is ready.");
 	emit ytDlpAvailabilityChanged(true);
 	emit statusMessage("yt-dlp is ready.", false);
@@ -544,7 +696,9 @@ void YouTubeManager::queryYtDlpVersion()
 
 QStringList YouTubeManager::baseArgs() const
 {
-	return {"--ignore-config", "--no-cache-dir"};
+	// The cache dir holds YouTube's decoded player code. Without it yt-dlp downloads and solves it again for every
+	// single video, which is one of the slowest steps.
+	return {"--ignore-config", "--cache-dir", QDir(YouTube::dataDir()).filePath("ytdlp-cache")};
 }
 
 
@@ -585,6 +739,16 @@ QString YouTubeManager::readProcessError(QProcess* proc, const QByteArray& stder
 
 /* ---- search ---- */
 
+bool YouTubeManager::canUseNetwork() const
+{
+#ifdef QT_NO_SSL
+	return false;
+#else
+	return QSslSocket::supportsSsl();
+#endif
+}
+
+
 void YouTubeManager::search(const QString& queryOrUrl, int maxResults)
 {
 	cancelSearch();
@@ -593,6 +757,292 @@ void YouTubeManager::search(const QString& queryOrUrl, int maxResults)
 	if (q.isEmpty())
 		return;
 
+	const bool isUrl = YouTube::isYouTubeUrl(q);
+	if (!isUrl && (q.startsWith("http://", Qt::CaseInsensitive) || q.startsWith("https://", Qt::CaseInsensitive)))
+	{
+		emit searchFinished({}, "Only YouTube links are supported.");
+		return;
+	}
+
+	if (canUseNetwork())
+	{
+		const quint64 generation = ++m_searchGeneration;
+		QString id = YouTube::videoId(q);
+		if (isUrl && !YouTube::isPlaylistUrl(q) && !id.isEmpty())
+		{
+			// single video link: YouTube's oEmbed endpoint knows title + channel and answers instantly
+			emit searchStarted(q);
+			oembed(
+				id,
+				[this, q, maxResults, generation](const YtVideo& video, const QString& error)
+				{
+					if (generation != m_searchGeneration)
+						return;
+					if (!error.isEmpty())
+					{
+						searchViaYtDlp(q, maxResults);
+						return;
+					}
+					emit searchFinished({video}, QString());
+				}
+			);
+			return;
+		}
+		if (!isUrl)
+		{
+			emit searchStarted(q);
+			searchFast(q, maxResults, generation);
+			return;
+		}
+	}
+
+	searchViaYtDlp(q, maxResults);
+}
+
+
+/* ---- fast search via YouTube's own web API (the same requests youtube.com makes) ---- */
+
+#define YT_WEB_CLIENT_VERSION "2.20251201.01.00"
+#define YT_BROWSER_UA "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " \
+					  "Chrome/131.0.0.0 Safari/537.36"
+
+static QString ytText(const QJsonValue& value)
+{
+	QJsonObject o = value.toObject();
+	if (o.contains("simpleText"))
+		return o["simpleText"].toString();
+	QString text;
+	for (const QJsonValue& run : o["runs"].toArray())
+		text += run.toObject()["text"].toString();
+	return text;
+}
+
+
+static int parseClock(const QString& text)
+{
+	// "1:02:03" / "3:45"
+	int seconds = 0;
+	const QStringList parts = text.trimmed().split(':');
+	if (parts.size() < 2 || parts.size() > 3)
+		return -1;
+	for (const QString& part : parts)
+	{
+		bool ok = false;
+		int v = part.toInt(&ok);
+		if (!ok)
+			return -1;
+		seconds = seconds * 60 + v;
+	}
+	return seconds;
+}
+
+
+static YtVideo parseVideoRenderer(const QJsonObject& o)
+{
+	YtVideo v;
+	v.id = o["videoId"].toString();
+	if (!idRegex().match(v.id).hasMatch())
+		return YtVideo();
+	v.title = ytText(o["title"]);
+	v.channel = ytText(o["ownerText"]);
+	if (v.channel.isEmpty())
+		v.channel = ytText(o["longBylineText"]);
+
+	QString length = ytText(o["lengthText"]);
+	v.duration = length.isEmpty() ? -1 : parseClock(length);
+
+	QString views = ytText(o["viewCountText"]);
+	QString digits;
+	for (QChar c : views)
+		if (c.isDigit())
+			digits += c;
+	v.viewCount = digits.isEmpty() ? -1 : digits.toLongLong();
+
+	for (const QJsonValue& badge : o["badges"].toArray())
+		if (badge.toObject()["metadataBadgeRenderer"].toObject()["style"].toString().contains("LIVE"))
+			v.isLive = true;
+	if (length.isEmpty() && views.contains("watching", Qt::CaseInsensitive))
+		v.isLive = true;
+	return v;
+}
+
+
+// Collects all videoRenderer objects (in document order) and the continuation token for the next page.
+// Walking the whole tree instead of a fixed path keeps this working when YouTube shuffles its layout.
+static void walkSearchResponse(const QJsonValue& value, QVector<YtVideo>& out, QString& continuation, int depth = 0)
+{
+	if (depth > 48)
+		return;
+	if (value.isArray())
+	{
+		for (const QJsonValue& v : value.toArray())
+			walkSearchResponse(v, out, continuation, depth + 1);
+		return;
+	}
+	if (!value.isObject())
+		return;
+
+	const QJsonObject o = value.toObject();
+	for (auto it = o.constBegin(); it != o.constEnd(); ++it)
+	{
+		const QString& key = it.key();
+		if (key == "videoRenderer")
+		{
+			YtVideo v = parseVideoRenderer(it.value().toObject());
+			if (v.isValid())
+				out.append(v);
+		}
+		else if (key == "continuationCommand")
+		{
+			QString token = it.value().toObject()["token"].toString();
+			if (!token.isEmpty())
+				continuation = token;
+		}
+		else if (key.endsWith("ShelfRenderer") || key == "shelfRenderer" || key == "horizontalCardListRenderer" ||
+				 key == "frameworkUpdates" || key == "responseContext")
+			continue; // "people also watched" & co, or irrelevant
+		else if (it.value().isObject() || it.value().isArray())
+			walkSearchResponse(it.value(), out, continuation, depth + 1);
+	}
+}
+
+
+void YouTubeManager::searchFast(const QString& query, int maxResults, quint64 generation)
+{
+	struct State
+	{
+		QVector<YtVideo> results;
+		QSet<QString> seen;
+		int pages = 0;
+	};
+	auto state = std::make_shared<State>();
+	auto requestPage = std::make_shared<std::function<void(const QString&)>>();
+
+	*requestPage = [this, query, maxResults, generation, state, requestPage](const QString& continuation)
+	{
+		QJsonObject client;
+		client["clientName"] = "WEB";
+		client["clientVersion"] = YT_WEB_CLIENT_VERSION;
+		client["hl"] = "en";
+		client["gl"] = "US";
+		QJsonObject context;
+		context["client"] = client;
+		QJsonObject body;
+		body["context"] = context;
+		if (continuation.isEmpty())
+		{
+			body["query"] = query;
+			body["params"] = "EgIQAQ%3D%3D"; // filter: videos only
+		}
+		else
+			body["continuation"] = continuation;
+
+		QNetworkRequest req{QUrl("https://www.youtube.com/youtubei/v1/search?prettyPrint=false")};
+		req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+		req.setRawHeader("User-Agent", YT_BROWSER_UA);
+		req.setRawHeader("X-YouTube-Client-Name", "1");
+		req.setRawHeader("X-YouTube-Client-Version", YT_WEB_CLIENT_VERSION);
+		req.setRawHeader("Origin", "https://www.youtube.com");
+		req.setRawHeader("Cookie", "SOCS=CAI"); // skip the EU cookie consent page
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+		req.setTransferTimeout(8000);
+#endif
+		QNetworkReply* reply = m_net->post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+		m_searchReply = reply;
+		state->pages++;
+
+		connect(
+			reply, &QNetworkReply::finished, this,
+			[this, reply, query, maxResults, generation, state, requestPage]()
+			{
+				reply->deleteLater();
+				if (generation != m_searchGeneration)
+				{
+					*requestPage = nullptr; // break the self reference
+					return;
+				}
+				m_searchReply = nullptr;
+
+				QVector<YtVideo> page;
+				QString next;
+				if (reply->error() == QNetworkReply::NoError)
+					walkSearchResponse(QJsonDocument::fromJson(reply->readAll()).object(), page, next);
+				else
+					logError("YouTube search request failed: %s", reply->errorString().toUtf8().constData());
+
+				if (page.isEmpty() && state->results.isEmpty())
+				{
+					// YouTube changed something or blocked us -> the slow but robust way
+					*requestPage = nullptr;
+					searchViaYtDlp(query, maxResults);
+					return;
+				}
+
+				for (const YtVideo& v : page)
+				{
+					if (state->results.size() >= maxResults)
+						break;
+					if (!state->seen.contains(v.id))
+					{
+						state->seen.insert(v.id);
+						state->results.append(v);
+					}
+				}
+
+				if (state->results.size() < maxResults && !next.isEmpty() && !page.isEmpty() && state->pages < 8)
+				{
+					(*requestPage)(next);
+					return;
+				}
+
+				*requestPage = nullptr;
+				for (const YtVideo& v : state->results)
+					remember(v);
+				emit searchFinished(state->results, QString());
+			}
+		);
+	};
+	(*requestPage)(QString());
+}
+
+
+void YouTubeManager::oembed(const QString& id, std::function<void(const YtVideo&, const QString&)> callback)
+{
+	QUrl url(
+		"https://www.youtube.com/oembed?format=json&url=" +
+		QString::fromLatin1(QUrl::toPercentEncoding(YouTube::watchUrl(id)))
+	);
+
+	QNetworkRequest req{url};
+	req.setRawHeader("User-Agent", YT_BROWSER_UA);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+	req.setTransferTimeout(6000);
+#endif
+	QNetworkReply* reply = m_net->get(req);
+	connect(
+		reply, &QNetworkReply::finished, this,
+		[this, reply, id, callback]()
+		{
+			reply->deleteLater();
+			QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
+			if (reply->error() != QNetworkReply::NoError || o["title"].toString().isEmpty())
+			{
+				callback(YtVideo(), reply->errorString());
+				return;
+			}
+			YtVideo v = m_known.value(id); // keep duration etc. if we know it already
+			v.id = id;
+			v.title = o["title"].toString();
+			v.channel = o["author_name"].toString();
+			remember(v);
+			callback(v, QString());
+		}
+	);
+}
+
+
+void YouTubeManager::searchViaYtDlp(const QString& q, int maxResults)
+{
 	if (!ytDlpAvailable())
 	{
 		emit searchFinished({}, "yt-dlp is not installed. Click \"Install yt-dlp\" first.");
@@ -668,6 +1118,13 @@ void YouTubeManager::search(const QString& queryOrUrl, int maxResults)
 
 void YouTubeManager::cancelSearch()
 {
+	++m_searchGeneration; // answers of running requests are ignored from now on
+	if (m_searchReply)
+	{
+		QNetworkReply* r = m_searchReply;
+		m_searchReply = nullptr;
+		r->abort();
+	}
 	if (m_searchProc)
 	{
 		QProcess* p = m_searchProc;
@@ -681,11 +1138,33 @@ void YouTubeManager::cancelSearch()
 
 bool YouTubeManager::isSearching() const
 {
-	return !m_searchProc.isNull();
+	return !m_searchProc.isNull() || !m_searchReply.isNull();
 }
 
 
 void YouTubeManager::resolve(const QString& url, std::function<void(const YtVideo&, const QString&)> callback)
+{
+	QString id = YouTube::videoId(url);
+	if (canUseNetwork() && !id.isEmpty() && !YouTube::isPlaylistUrl(url))
+	{
+		// fast path, falls back to yt-dlp below if YouTube doesn't answer
+		oembed(
+			id,
+			[this, url, callback](const YtVideo& video, const QString& error)
+			{
+				if (error.isEmpty())
+					callback(video, QString());
+				else
+					resolveViaYtDlp(url, callback);
+			}
+		);
+		return;
+	}
+	resolveViaYtDlp(url, callback);
+}
+
+
+void YouTubeManager::resolveViaYtDlp(const QString& url, std::function<void(const YtVideo&, const QString&)> callback)
 {
 	if (!ytDlpAvailable())
 	{
@@ -928,16 +1407,38 @@ void YouTubeManager::fetch(const YtVideo& video)
 }
 
 
+void YouTubeManager::prefetch(const YtVideo& video)
+{
+	if (!video.isValid() || video.isLive || !ytDlpAvailable() || m_installing)
+		return;
+	if (video.duration > 15 * 60)
+		return; // long mixes / podcasts: not worth the bandwidth on a guess
+	if (m_downloads.contains(video.id) || !cachedFile(video.id).isEmpty())
+		return;
+
+	int running = 0;
+	for (const QString& id : m_quiet)
+		if (m_downloads.contains(id))
+			running++;
+	if (running >= 2)
+		return;
+
+	m_quiet.insert(video.id);
+	fetch(video);
+}
+
+
 void YouTubeManager::onDownloadDone(const QString& id, const QString& file, const QString& error)
 {
 	m_downloads.remove(id);
+	const bool quiet = m_quiet.remove(id) && !m_pendingPlays.contains(id);
 
 	if (!file.isEmpty())
 		m_model->relinkSource(id, file);
 
 	emit downloadFinished(id, file, error);
 
-	if (!error.isEmpty())
+	if (!error.isEmpty() && !quiet)
 	{
 		QString title = m_known.value(id).displayTitle();
 		emit statusMessage(QString("%1: %2").arg(title.isEmpty() ? id : title, error), true);
@@ -981,6 +1482,7 @@ void YouTubeManager::play(const YtVideo& video, bool preview)
 {
 	if (!video.isValid())
 		return;
+	m_quiet.remove(video.id); // the user wants it now: report errors
 	remember(video);
 	addRecent(video);
 
@@ -1016,6 +1518,7 @@ void YouTubeManager::playSoundInfo(const SoundInfo& info, bool preview)
 		return;
 	}
 
+	m_quiet.remove(id);
 	quint64 token = ++m_playToken;
 	QString file = cachedFile(id);
 	if (!file.isEmpty())
@@ -1048,6 +1551,7 @@ void YouTubeManager::saveToButton(const YtVideo& video, int buttonId)
 {
 	if (!video.isValid() || buttonId < 0)
 		return;
+	m_quiet.remove(video.id);
 	remember(video);
 	addRecent(video);
 

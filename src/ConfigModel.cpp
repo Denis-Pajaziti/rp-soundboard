@@ -42,7 +42,7 @@ ConfigModel::ConfigModel()
 
 	m_activeConfig = 0;
 	m_nextUpdateCheck = 0;
-	m_themeMode = ThemeMode::System;
+	m_themeMode = ThemeMode::Retro;
 	m_ytSearchResults = 20;
 }
 
@@ -82,7 +82,8 @@ void ConfigModel::readConfig(const QString& file)
 	m_showHotkeysOnButtons = settings.value("show_hotkeys_on_buttons", false).toBool();
 	m_hotkeysEnabled = settings.value("hotkeys_enabled", true).toBool();
 	m_nextUpdateCheck = settings.value("next_update_check", 0).toUInt();
-	m_themeMode = themeModeFromString(settings.value("theme_mode", "system").toString().toUtf8().constData());
+	// new key: everybody starts with the Retro look once, the old "theme_mode" is ignored
+	m_themeMode = themeModeFromString(settings.value("ui/theme", "retro").toString().toUtf8().constData());
 	m_ytDlpPath = settings.value("youtube/ytdlp_path", QString()).toString();
 	m_ytExtraArgs = settings.value("youtube/extra_args", QString()).toString();
 	m_ytSearchResults = settings.value("youtube/search_results", 20).toInt();
@@ -114,7 +115,7 @@ void ConfigModel::writeConfig(const QString& file)
 	settings.setValue("show_hotkeys_on_buttons", m_showHotkeysOnButtons);
 	settings.setValue("hotkeys_enabled", m_hotkeysEnabled);
 	settings.setValue("next_update_check", m_nextUpdateCheck);
-	settings.setValue("theme_mode", themeModeToString(m_themeMode));
+	settings.setValue("ui/theme", themeModeToString(m_themeMode));
 	settings.setValue("youtube/ytdlp_path", m_ytDlpPath);
 	settings.setValue("youtube/extra_args", m_ytExtraArgs);
 	settings.setValue("youtube/search_results", m_ytSearchResults);

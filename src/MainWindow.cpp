@@ -23,6 +23,7 @@
 #include "MainWindow.h"
 #include "ConfigModel.h"
 #include "Theme.h"
+#include "RetroUi.h"
 #include "main.h"
 #include "SoundSettings.h"
 #include "ts3log.h"
@@ -181,6 +182,10 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	}
 
 	ui->setupUi(this);
+	QIcon appIcon;
+	for (int s : {16, 32, 64, 128})
+		appIcon.addPixmap(Retro::logo(s));
+	setWindowIcon(appIcon);
 	// setAttribute(Qt::WA_DeleteOnClose);
 
 	createConfigButtons();
@@ -191,17 +196,29 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	m_ytProgress->setMaximumHeight(14);
 	m_ytProgress->setTextVisible(false);
 	m_ytProgress->setToolTip("Downloading from YouTube");
-	m_ytProgress->setStyleSheet("QProgressBar::chunk { background: #e62117; }");
+	// colors come from the theme style sheet
 	m_ytProgress->hide();
 	ui->mainControlLineLayout->addWidget(m_ytProgress);
 
-	m_ytButton = new QPushButton("YouTube", this);
-	m_ytButton->setIcon(QIcon(makeYouTubePixmap(18)));
-	m_ytButton->setIconSize(QSize(18, 18));
-	m_ytButton->setMinimumHeight(28);
+	/* Brand header on top: logo, wordmark, YouTube + theme button */
+	m_header = new Retro::Header("Soundboard", this);
+	static_cast<QBoxLayout*>(layout())->insertWidget(0, m_header);
+	// header goes edge to edge, everything else gets its own margins
+	layout()->setContentsMargins(0, 0, 0, 6);
+	ui->gridLayout->setContentsMargins(10, 10, 10, 6);
+	ui->gridLayout->setSpacing(8);
+	ui->mainControlLineLayout->setContentsMargins(10, 4, 10, 4);
+	ui->frame->setContentsMargins(10, 0, 10, 0);
+
+	m_ytButton = new QPushButton("YouTube", m_header);
+	m_ytButton->setObjectName("accentButton");
+	m_ytButton->setIcon(QIcon(Retro::playIcon(16)));
+	m_ytButton->setIconSize(QSize(16, 16));
+	m_ytButton->setMinimumHeight(30);
+	m_ytButton->setCursor(Qt::PointingHandCursor);
 	m_ytButton->setToolTip("Search YouTube, play videos directly and save them to buttons");
 	connect(m_ytButton, &QPushButton::clicked, this, [this]() { openYouTube(-1); });
-	ui->mainControlLineLayout->addWidget(m_ytButton);
+	m_header->trailingLayout()->addWidget(m_ytButton);
 
 	m_statusResetTimer = new QTimer(this);
 	m_statusResetTimer->setSingleShot(true);
@@ -222,12 +239,13 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 		connect(yt, &YouTubeManager::statusMessage, this, &MainWindow::onYouTubeStatusMessage);
 	}
 
-	m_themeButton = new QPushButton(this);
-	m_themeButton->setFixedSize(28, 28);
+	m_themeButton = new QPushButton(m_header);
+	m_themeButton->setObjectName("themeButton");
+	m_themeButton->setFixedSize(30, 30);
 	m_themeButton->setIconSize(QSize(20, 20));
-	m_themeButton->setToolTip("Toggle dark/light mode");
+	m_themeButton->setCursor(Qt::PointingHandCursor);
 	connect(m_themeButton, &QPushButton::clicked, this, &MainWindow::onThemeButtonClicked);
-	ui->mainControlLineLayout->addWidget(m_themeButton);
+	m_header->trailingLayout()->addWidget(m_themeButton);
 
 	settingsSection = new ExpandableSection("Settings", 200, this);
 	settingsSection->setContentLayout(*ui->settingsWidget->layout());
@@ -236,6 +254,8 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	configsSection = new ExpandableSection("Configurations", 200, this);
 	configsSection->setContentLayout(*ui->configsWidget->layout());
 	layout()->addWidget(configsSection);
+	settingsSection->setContentsMargins(10, 0, 10, 0);
+	configsSection->setContentsMargins(10, 0, 10, 0);
 
 	QAction* actChooseFile = new QAction("Choose File", this);
 	actChooseFile->setData((int)BC_CHOOSE);
@@ -552,34 +572,29 @@ void MainWindow::updateButtonText(int i)
 		return;
 
 	QString text;
+	bool empty = true;
+	SoundButton::Source source = SoundButton::Source::File;
 	const SoundInfo* info = m_model->getSoundInfo(i);
 	if (info && !info->filename.isEmpty())
 	{
+		empty = false;
 		if (!info->customText.isEmpty())
 			text = unescapeCustomText(info->customText);
 		else
 			text = QFileInfo(info->filename).baseName();
 
-		// '&' would be swallowed as mnemonic marker (common in YouTube titles)
-		text.replace('&', "&&");
-
 		if (!info->sourceUrl.isEmpty() && !QFileInfo(info->filename).isFile())
 		{
 			YouTubeManager* yt = YouTubeManager::instance();
 			bool loading = yt && yt->isDownloading(YouTube::videoId(info->sourceUrl));
-			text += loading ? "\n[downloading...]" : "\n[YouTube]";
+			source = loading ? SoundButton::Source::Downloading : SoundButton::Source::YouTube;
 		}
 	}
 	else
 		text = "(no file)";
 
-	if (m_model->getShowHotkeysOnButtons())
-	{
-		QString shortcut = getShortcutString(i);
-		if (shortcut.length() > 0)
-			text = text + "\n" + shortcut;
-	}
-	m_buttons[i]->setText(text);
+	QString shortcut = m_model->getShowHotkeysOnButtons() ? getShortcutString(i) : QString();
+	m_buttons[i]->setContent(text, empty, source, shortcut);
 	m_buttons[i]->setBackgroundColor(info ? info->customColor : QColor(0, 0, 0, 0));
 }
 
@@ -924,7 +939,7 @@ void MainWindow::showEvent(QShowEvent* evt)
 	for (size_t i = 0; i < m_buttons.size(); i++)
 		updateButtonText(i);
 
-	applyWindowsTitleBarTheme(window(), themeIsDark(m_model->getThemeMode()));
+	applyWindowsTitleBarTheme(window(), m_model->getThemeMode());
 }
 
 
@@ -1119,16 +1134,27 @@ void MainWindow::onVolumeSliderContextMenuRemote(const QPoint& point)
 
 void MainWindow::applyTheme(ThemeMode mode)
 {
-	bool dark = themeIsDark(mode);
-	setStyleSheet(dark ? darkThemeStylesheet() : lightThemeStylesheet());
-	ui->gridWidget->setStyleSheet(dark ? darkGridStylesheet() : lightGridStylesheet());
-	applyWindowsTitleBarTheme(window(), dark);
-	// Sun = click to switch to light; Moon = click to switch to dark
+	SoundButton::setRetroStyle(themeIsRetro(mode));
+	setStyleSheet(themeStylesheet(mode));
+	ui->gridWidget->setStyleSheet(gridStylesheet(mode));
+	applyWindowsTitleBarTheme(window(), mode);
+
+	// The button shows the theme it switches to: Retro -> Dark (moon) -> Light (sun) -> Retro (palm)
 	const int iconSize = 20;
-	m_themeButton->setIcon(dark
-		? QIcon(makeSunPixmap(iconSize, QColor(255, 208, 0)))
-		: QIcon(makeMoonPixmap(iconSize, QColor(10, 29, 79))));
-	m_themeButton->setStyleSheet(QString());
+	ThemeMode next = nextThemeMode(mode);
+	if (next == ThemeMode::Dark)
+		m_themeButton->setIcon(QIcon(makeMoonPixmap(iconSize, Retro::kLavender)));
+	else if (next == ThemeMode::Light)
+		m_themeButton->setIcon(QIcon(makeSunPixmap(iconSize, QColor(255, 208, 0))));
+	else
+		m_themeButton->setIcon(QIcon(Retro::logo(iconSize)));
+	m_themeButton->setToolTip(
+		QString("Theme: %1 - click to switch to %2").arg(themeModeDisplayName(mode), themeModeDisplayName(next))
+	);
+
+	for (size_t i = 0; i < m_buttons.size(); i++)
+		updateButtonText((int)i);
+
 	if (!ui->playingIconLabel->isHidden())
 		setPlayingLabelIcon(playingIconIndex);
 }
@@ -1136,8 +1162,7 @@ void MainWindow::applyTheme(ThemeMode mode)
 
 void MainWindow::onThemeButtonClicked()
 {
-	bool currentlyDark = themeIsDark(m_model->getThemeMode());
-	m_model->setThemeMode(currentlyDark ? ThemeMode::Light : ThemeMode::Dark);
+	m_model->setThemeMode(nextThemeMode(m_model->getThemeMode()));
 }
 
 
