@@ -25,6 +25,7 @@ class QSpinBox;
 class QFrame;
 class QMenu;
 class QNetworkAccessManager;
+class QTimer;
 
 
 /** List of videos; dragging an entry onto a soundboard button saves it there */
@@ -42,7 +43,13 @@ class YtVideoList : public QListWidget
 	void setThumbnail(const QString& id, const QIcon& icon);
 	void setVideoState(const QString& id, const QString& state); // e.g. "45%" or "cached", empty to clear
 
+	/** Colors of the item cards */
+	void setThemeMode(ThemeMode mode);
+	/** Text shown when the list is empty */
+	void setEmptyText(const QString& text);
+
   protected:
+	void paintEvent(QPaintEvent* evt) override;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	QMimeData* mimeData(const QList<QListWidgetItem*>& items) const override;
 #else
@@ -52,6 +59,9 @@ class YtVideoList : public QListWidget
 
   private:
 	void updateItemText(QListWidgetItem* item);
+
+	class YtItemDelegate* m_delegate;
+	QString m_emptyText;
 };
 
 
@@ -136,8 +146,12 @@ class YouTubeBrowser : public QWidget
 	QSpinBox* m_resultsSpin;
 	QLabel* m_cacheLabel;
 
+	QTimer* m_liveSearchTimer; // search while typing
+	QTimer* m_prefetchTimer; // download the selected video in the background
+
 	QString m_lastQuery;
 	int m_lastCount = 0;
+	bool m_searchIsLive = false;
 	int m_targetButton = -1;
 	QHash<QString, QIcon> m_thumbs;
 	QSet<QString> m_thumbsLoading;

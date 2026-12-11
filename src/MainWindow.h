@@ -25,6 +25,7 @@
 #include "ui_MainWindow.h"
 #include "ConfigModel.h"
 #include "Theme.h"
+#include "RetroUi.h"
 
 class SpeechBubble;
 class ExpandableSection;
@@ -151,6 +152,7 @@ class MainWindow : public QWidget
 	QPointer<SpeechBubble> m_stopBubble;
 	QAction* actSetHotkey;
 	QAction* actOpenYouTubeSource;
+	Retro::Header* m_header;
 	QPushButton* m_ytButton;
 	QProgressBar* m_ytProgress;
 	QTimer* m_statusResetTimer;

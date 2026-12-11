@@ -25,6 +25,8 @@ set(sources
 	src/plugin.cpp
 	src/plugin.h
 	src/qtres.qrc
+	src/RetroUi.cpp
+	src/RetroUi.h
 	src/SampleBuffer.cpp
 	src/SampleBuffer.h
 	src/SampleProducer.h

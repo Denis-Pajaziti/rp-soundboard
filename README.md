@@ -13,6 +13,10 @@ Retro Soundboard is a fork of [RP Soundboard](https://github.com/MGraefe/RP-Soun
 - Adjust volume gain for each sound file
 - Set keyboard hotkeys for each of your buttons
 
+## Look
+Retro Soundboard comes with a retrowave theme (deep navy, purple - pink - orange sunset gradients, neon button cards).
+The button in the top right switches between *Retro*, *Dark* and *Light*.
+
 ## YouTube integration
 Open it with the **YouTube** button in the soundboard window or via *Plugins → Retro Soundboard → YouTube*.
 
@@ -26,6 +30,9 @@ Open it with the **YouTube** button in the soundboard window or via *Plugins →
 - Buttons remember their YouTube link: if the audio file is missing (cache cleared, config copied to another PC) it is downloaded again automatically when you press the button
 - All of the usual button features (crop, volume, color, hotkeys) work for YouTube sounds too
 - Download cache with "delete unused files" cleanup
+- **Fast**: searching talks to YouTube directly (results in about half a second, even while you type), the selected
+  result is downloaded in the background so *Play* / *Preview* start right away, and on Windows the quick-starting
+  unpacked yt-dlp build is used
 
 The YouTube features use [yt-dlp](https://github.com/yt-dlp/yt-dlp). You don't have to install it yourself: the YouTube window
 offers to download the latest release for you (stored in `<Teamspeak config>/retro_soundboard/bin`). An existing yt-dlp in your

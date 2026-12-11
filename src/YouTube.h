@@ -12,6 +12,7 @@
 #include <QVector>
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QJsonObject>
 #include <QPointer>
 #include <functional>
@@ -21,6 +22,7 @@
 class ConfigModel;
 class QProcess;
 class QNetworkAccessManager;
+class QNetworkReply;
 
 
 /** One YouTube video as shown in search results / recent list */
@@ -90,6 +92,9 @@ class YouTubeManager : public QObject
 		return !ytDlpPath().isEmpty();
 	}
 	bool ytDlpIsManaged() const; // true if the binary lives in our own bin dir
+	/** Windows: the managed yt-dlp is the single-file build, which unpacks itself on every start (slow).
+	 *  installYtDlp() replaces it with the unpacked build. */
+	bool ytDlpIsSlowBuild() const;
 	void installYtDlp(); // download latest release from github (also used to update)
 	bool isInstallingYtDlp() const
 	{
@@ -125,6 +130,10 @@ class YouTubeManager : public QObject
 
 	/** Make sure the audio of the video is in the cache */
 	void fetch(const YtVideo& video);
+
+	/** Download in the background so a later play is instant. Silently skips live streams, long videos and
+	 *  anything when enough background downloads are running already. Errors are not reported. */
+	void prefetch(const YtVideo& video);
 
 	/** Play the video into the channel (preview = false) or only for me (preview = true).
 	 *  Downloads first if necessary. Only the most recent play request wins. */
@@ -188,8 +197,20 @@ class YouTubeManager : public QObject
 	void remember(const YtVideo& video);
 	void startPlayback(const SoundInfo& info, bool preview);
 	void onDownloadDone(const QString& id, const QString& file, const QString& error);
-	void installViaCurl(const QString& url, const QString& target);
-	void finishInstall(const QString& tmpFile, const QString& target, const QString& error);
+
+	/* fast paths without yt-dlp (plain HTTPS requests to YouTube, ~10x faster than starting yt-dlp) */
+	bool canUseNetwork() const;
+	void searchFast(const QString& query, int maxResults, quint64 generation);
+	void searchViaYtDlp(const QString& queryOrUrl, int maxResults);
+	void oembed(const QString& id, std::function<void(const YtVideo&, const QString& error)> callback);
+	void resolveViaYtDlp(const QString& url, std::function<void(const YtVideo&, const QString& error)> callback);
+
+	/* yt-dlp installation */
+	void downloadFile(const QString& url, const QString& target, std::function<void(const QString& error)> done);
+	void installSingleFile();
+	void installUnpacked(const QString& zip, const QString& tar);
+	void installSucceeded(const QString& path);
+	void installFailed(const QString& error);
 	void loadRecent();
 	void saveRecent();
 
@@ -199,6 +220,9 @@ class YouTubeManager : public QObject
 	QNetworkAccessManager* m_net;
 
 	QPointer<QProcess> m_searchProc;
+	QPointer<QNetworkReply> m_searchReply;
+	quint64 m_searchGeneration = 0; // bumped on every search / cancel, stale answers are dropped
+	QSet<QString> m_quiet; // ids downloaded by prefetch() (errors are not reported)
 	QHash<QString, QProcess*> m_downloads; // video id -> running yt-dlp
 	QHash<QString, YtVideo> m_known;
 	QVector<YtVideo> m_recent;
