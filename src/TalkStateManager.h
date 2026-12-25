@@ -37,9 +37,17 @@ class TalkStateManager : public QObject
 	bool setContinuousTransmission(uint64 scHandlerID);
 	void onClientStopsTalking();
 
+	/** Gives TeamSpeak its own automatic gain control back (call on shutdown) */
+	void restoreAudioProcessing();
+
   private:
 	void setTalkTransMode();
 	void setPlayTransMode();
+	// TeamSpeak's automatic gain control sits behind the soundboard in the capture chain and treats the
+	// sound as voice: it keeps raising the gain while the user is silent. It is switched off while playing.
+	void suspendAgc(uint64 scHandlerID);
+	void restoreAgc();
+	uint64 agcSuspendedServerId = 0;
 	talk_state_e previousTalkState;
 	talk_state_e defaultTalkState;
 	talk_state_e currentTalkState;

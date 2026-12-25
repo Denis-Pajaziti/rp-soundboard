@@ -64,6 +64,7 @@ void TalkStateManager::onUnpauseSound()
 
 void TalkStateManager::setTalkTransMode()
 {
+	restoreAgc();
 	if (previousTalkState == TS_INVALID)
 		return;
 	talk_state_e ts = previousTalkState;
@@ -74,6 +75,7 @@ void TalkStateManager::setTalkTransMode()
 
 void TalkStateManager::setPlayTransMode()
 {
+	suspendAgc(activeServerId);
 	talk_state_e s = getTalkState(activeServerId);
 	if (defaultTalkState == TS_INVALID)
 		defaultTalkState =
@@ -100,6 +102,8 @@ void TalkStateManager::setActiveServerId(uint64 id)
 	logDebug("TSMGR: Setting active server id: %i -> %i", (int)activeServerId, (int)id);
 	if (id == activeServerId)
 		return;
+	bool agcWasSuspended = agcSuspendedServerId != 0;
+	restoreAgc();
 	talk_state_e oldCurrentTS = currentTalkState;
 	if (activeServerId != 0 && previousTalkState != TS_INVALID)
 		setTalkState(activeServerId, previousTalkState);
@@ -108,7 +112,11 @@ void TalkStateManager::setActiveServerId(uint64 id)
 	{
 		previousTalkState = id != 0 ? getTalkState(id) : TS_INVALID;
 		if (previousTalkState != TS_INVALID)
+		{
 			setContinuousTransmission(id);
+			if (agcWasSuspended)
+				suspendAgc(id);
+		}
 		else
 			sb_stopPlayback();
 	}
@@ -197,4 +205,41 @@ void TalkStateManager::onClientStopsTalking()
 	if (currentTalkState == TS_CONT_TRANS &&
 		(previousTalkState == TS_PTT_WITHOUT_VA || previousTalkState == TS_PTT_WITH_VA))
 		setPlayTransMode();
+}
+
+
+void TalkStateManager::suspendAgc(uint64 scHandlerID)
+{
+	if (scHandlerID == 0 || agcSuspendedServerId != 0)
+		return; // already suspended (also: onClientStopsTalking calls us repeatedly)
+
+	char* agc = nullptr;
+	if (ts3Functions.getPreProcessorConfigValue(scHandlerID, "agc", &agc) != ERROR_ok || !agc)
+		return;
+	bool enabled = strcmp(agc, "true") == 0;
+	ts3Functions.freeMemory(agc);
+	if (!enabled)
+		return; // user has it off anyway, nothing to restore later
+
+	if (checkError(ts3Functions.setPreProcessorConfigValue(scHandlerID, "agc", "false"), "Error disabling agc"))
+		return;
+	agcSuspendedServerId = scHandlerID;
+	logDebug("TSMGR: automatic gain control suspended while playing");
+}
+
+
+void TalkStateManager::restoreAgc()
+{
+	if (agcSuspendedServerId == 0)
+		return;
+	uint64 id = agcSuspendedServerId;
+	agcSuspendedServerId = 0;
+	checkError(ts3Functions.setPreProcessorConfigValue(id, "agc", "true"), "Error re-enabling agc");
+	logDebug("TSMGR: automatic gain control restored");
+}
+
+
+void TalkStateManager::restoreAudioProcessing()
+{
+	restoreAgc();
 }

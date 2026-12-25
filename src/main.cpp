@@ -176,6 +176,9 @@ void sb_kill()
 	delete modelObserver;
 	modelObserver = nullptr;
 
+	if (tsMgr)
+		tsMgr->restoreAudioProcessing(); // don't leave TeamSpeak's gain control switched off
+
 	sampler->shutdown();
 	delete sampler;
 	sampler = nullptr;
