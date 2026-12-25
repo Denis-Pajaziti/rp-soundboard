@@ -31,6 +31,7 @@ class SpeechBubble;
 class ExpandableSection;
 class SoundButton;
 class YouTubeBrowser;
+class HotkeyDialog;
 
 namespace Ui
 {
@@ -61,6 +62,7 @@ class MainWindow : public QWidget
 
 	/** Open the YouTube window. targetButton >= 0 preselects the button "Save to button" writes to */
 	void openYouTube(int targetButton);
+	void openHotkeys();
 
   protected:
 	virtual void closeEvent(QCloseEvent* evt) override;
@@ -154,6 +156,8 @@ class MainWindow : public QWidget
 	QAction* actOpenYouTubeSource;
 	Retro::Header* m_header;
 	QPushButton* m_ytButton;
+	QPushButton* m_hotkeyButton;
+	HotkeyDialog* m_hotkeyDialog = nullptr;
 	QProgressBar* m_ytProgress;
 	QTimer* m_statusResetTimer;
 	YouTubeBrowser* m_ytBrowser = nullptr;

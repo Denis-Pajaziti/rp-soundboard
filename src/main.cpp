@@ -464,6 +464,14 @@ void sb_openYouTube()
 }
 
 
+void sb_openHotkeys()
+{
+	sb_openDialog();
+	if (configDialog)
+		configDialog->openHotkeys();
+}
+
+
 void sb_resetFirstTimeUsage()
 {
 	if (!configModel)

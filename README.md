@@ -18,7 +18,9 @@ Retro Soundboard comes with a retrowave theme (deep navy, purple - pink - orange
 The button in the top right switches between *Retro*, *Dark* and *Light*.
 
 ## Hotkeys
-In Teamspeak under *Tools → Options → Hotkeys → Add → Show advanced actions → Plugins → Plugin Hotkey → Retro Soundboard*:
+Click **Hotkeys** in the soundboard header (or *Plugins → Retro Soundboard → Hotkeys*) to see and set all of them in one place: every action plus only the buttons that actually have a sound, with a filter.
+
+They are also in Teamspeak under *Tools → Options → Hotkeys → Add → Show advanced actions → Plugins → Plugin Hotkey → Retro Soundboard*:
 
 - Press button 1-200, activate sound config 1-4
 - Stop all sounds (also cancels YouTube sounds that are still downloading), pause/unpause

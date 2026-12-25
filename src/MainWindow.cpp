@@ -35,6 +35,7 @@
 #include "SoundButton.h"
 #include "YouTube.h"
 #include "YouTubeBrowser.h"
+#include "HotkeyDialog.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -219,6 +220,16 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	m_ytButton->setToolTip("Search YouTube, play videos directly and save them to buttons");
 	connect(m_ytButton, &QPushButton::clicked, this, [this]() { openYouTube(-1); });
 	m_header->trailingLayout()->addWidget(m_ytButton);
+
+	m_hotkeyButton = new QPushButton("Hotkeys", m_header);
+	m_hotkeyButton->setObjectName("ghostButton");
+	m_hotkeyButton->setIcon(QIcon(Retro::keyboardIcon(16)));
+	m_hotkeyButton->setIconSize(QSize(16, 16));
+	m_hotkeyButton->setMinimumHeight(30);
+	m_hotkeyButton->setCursor(Qt::PointingHandCursor);
+	m_hotkeyButton->setToolTip("See and set all soundboard hotkeys in one place");
+	connect(m_hotkeyButton, &QPushButton::clicked, this, &MainWindow::openHotkeys);
+	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_ytButton), m_hotkeyButton);
 
 	m_statusResetTimer = new QTimer(this);
 	m_statusResetTimer->setSingleShot(true);
@@ -414,6 +425,8 @@ MainWindow::~MainWindow()
 	// The YouTube window is a separate top level window (so it stays usable while we are disabled)
 	delete m_ytBrowser;
 	m_ytBrowser = nullptr;
+	delete m_hotkeyDialog;
+	m_hotkeyDialog = nullptr;
 
 	m_model->remObserver(&m_modelObserver);
 	delete ui;
@@ -895,9 +908,21 @@ QString MainWindow::getConfigShortcutString(int cfg)
 }
 
 
+void MainWindow::openHotkeys()
+{
+	if (!m_hotkeyDialog)
+		m_hotkeyDialog = new HotkeyDialog(m_model, nullptr);
+	m_hotkeyDialog->showNormal();
+	m_hotkeyDialog->raise();
+	m_hotkeyDialog->activateWindow();
+}
+
+
 void MainWindow::onHotkeyRecordedEvent(const char* keyword, const char* key)
 {
 	QString sKey = key;
+	if (m_hotkeyDialog)
+		m_hotkeyDialog->onHotkeyRecorded(QString(keyword), sKey);
 
 	int configId = -1;
 	if (sscanf(keyword, "config_%i", &configId) == 1)

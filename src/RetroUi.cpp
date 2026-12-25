@@ -99,6 +99,35 @@ QPixmap playIcon(int size, const QColor& color)
 }
 
 
+QPixmap keyboardIcon(int size, const QColor& color)
+{
+	const qreal dpr = 2.0; // draw sharp on high dpi screens
+	QPixmap pm(int(size * dpr), int(size * dpr));
+	pm.setDevicePixelRatio(dpr);
+	pm.fill(Qt::transparent);
+	QPainter p(&pm);
+	p.setRenderHint(QPainter::Antialiasing);
+	qreal pw = qMax(1.2, size / 13.0);
+	p.setPen(QPen(color, pw));
+	p.setBrush(Qt::NoBrush);
+	QRectF body(pw / 2 + 0.5, size * 0.22, size - pw - 1, size * 0.58);
+	p.drawRoundedRect(body, size * 0.12, size * 0.12);
+
+	// two rows of keys and a space bar
+	p.setPen(Qt::NoPen);
+	p.setBrush(color);
+	qreal key = size * 0.1;
+	qreal gap = (body.width() - 2 * size * 0.12 - 4 * key) / 3.0;
+	for (int row = 0; row < 2; row++)
+		for (int i = 0; i < 4; i++)
+			p.drawRect(QRectF(body.left() + size * 0.12 + i * (key + gap), body.top() + size * 0.1 + row * key * 1.7, key, key));
+	p.drawRoundedRect(
+		QRectF(body.left() + body.width() * 0.28, body.bottom() - size * 0.17, body.width() * 0.44, key * 0.9), 1, 1
+	);
+	return pm;
+}
+
+
 QPixmap youTubeBadge(int height)
 {
 	int width = height * 10 / 7;
@@ -144,6 +173,12 @@ Header::Header(const QString& subtitle, QWidget* parent) :
 		"  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #9B2CFF, stop:0.5 #EC4899, stop:1 #FF8A2B);"
 		"}"
 		"QPushButton#accentButton:pressed { background-color: #7C1FD6; }"
+		"QPushButton#ghostButton {"
+		"  background-color: rgba(255, 255, 255, 14); border: 1px solid rgba(255, 255, 255, 40);"
+		"  border-radius: 15px; color: #E7E9EE; font-weight: bold; padding: 5px 14px;"
+		"}"
+		"QPushButton#ghostButton:hover { background-color: rgba(155, 44, 255, 50); border-color: #9B2CFF; }"
+		"QPushButton#ghostButton:pressed { background-color: rgba(155, 44, 255, 90); }"
 		"QPushButton#themeButton {"
 		"  background-color: rgba(255, 255, 255, 14); border: 1px solid rgba(255, 255, 255, 34);"
 		"  border-radius: 15px; padding: 0px;"
