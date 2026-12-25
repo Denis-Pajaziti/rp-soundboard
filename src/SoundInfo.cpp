@@ -20,6 +20,8 @@
 #define NAME_CROP_STOP_VALUE "cropStopValue"
 #define NAME_CROP_STOP_UNIT "cropStopUnit"
 #define NAME_SOURCE_URL "sourceUrl"
+#define NAME_LOOP "loop"
+#define NAME_FADE_IN "fadeInMs"
 
 #define DEFAULT_PATH ""
 #define DEFAULT_CUSTOM_TEXT ""
@@ -57,7 +59,9 @@ SoundInfo::SoundInfo() :
 	cropStopAfterAt(DEFAULT_CROP_STOP_AFTER_AT),
 	cropStopValue(DEFAULT_CROP_STOP_VALUE),
 	cropStopUnit(DEFAULT_CROP_STOP_UNIT),
-	sourceUrl()
+	sourceUrl(),
+	loop(false),
+	fadeInMs(0)
 {
 }
 
@@ -75,6 +79,8 @@ void SoundInfo::readFromConfig(const QSettings& settings)
 	cropStopValue = settings.value(NAME_CROP_STOP_VALUE, DEFAULT_CROP_STOP_VALUE).toInt();
 	cropStopUnit = settings.value(NAME_CROP_STOP_UNIT, DEFAULT_CROP_STOP_UNIT).toInt();
 	sourceUrl = settings.value(NAME_SOURCE_URL, QString()).toString();
+	loop = settings.value(NAME_LOOP, false).toBool();
+	fadeInMs = settings.value(NAME_FADE_IN, 0).toInt();
 }
 
 
@@ -94,6 +100,14 @@ void SoundInfo::saveToConfig(QSettings& settings) const
 		settings.setValue(NAME_SOURCE_URL, sourceUrl);
 	else
 		settings.remove(NAME_SOURCE_URL);
+	if (loop)
+		settings.setValue(NAME_LOOP, true);
+	else
+		settings.remove(NAME_LOOP);
+	if (fadeInMs > 0)
+		settings.setValue(NAME_FADE_IN, fadeInMs);
+	else
+		settings.remove(NAME_FADE_IN);
 }
 
 

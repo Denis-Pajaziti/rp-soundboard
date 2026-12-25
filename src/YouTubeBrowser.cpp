@@ -1246,3 +1246,10 @@ void YouTubeBrowser::ModelObserver::notify(ConfigModel& model, ConfigModel::noti
 	if (what == ConfigModel::NOTIFY_SET_THEME_MODE)
 		p.applyTheme();
 }
+
+
+void YouTubeBrowser::searchFor(const QString& query)
+{
+	m_searchEdit->setText(query);
+	startSearch(false);
+}

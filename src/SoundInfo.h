@@ -43,4 +43,6 @@ class SoundInfo
 	int cropStopValue;
 	int cropStopUnit;
 	QString sourceUrl; // Online source (e.g. YouTube link) the file was fetched from, may be empty
+	bool loop; // repeat until stopped
+	int fadeInMs; // 0 = start right away
 };

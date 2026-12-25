@@ -46,6 +46,9 @@ QPixmap logo(int size);
 /** White "play" icon in a circle, for the YouTube button */
 QPixmap playIcon(int size, const QColor& color = Qt::white);
 
+/** Magnifier icon, for the quick search button */
+QPixmap searchIcon(int size, const QColor& color = Qt::white);
+
 /** Outline keyboard icon, for the hotkeys button */
 QPixmap keyboardIcon(int size, const QColor& color = Qt::white);
 

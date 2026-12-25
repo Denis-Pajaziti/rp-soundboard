@@ -327,7 +327,7 @@ extern "C"
 		 * The description is shown in the clients hotkey dialog. */
 		int i;
 		int numKeys = 200;
-		int numExtra = NUM_CONFIGS + 13;
+		int numExtra = NUM_CONFIGS + 16;
 		char kw[PLUGIN_HOTKEY_BUFSZ];
 		char desc[PLUGIN_HOTKEY_BUFSZ];
 
@@ -359,6 +359,9 @@ extern "C"
 		CREATE_HOTKEY(HOTKEY_TOGGLE_HOTKEYS, "Turn button hotkeys on/off");
 		CREATE_HOTKEY(HOTKEY_OPEN_SOUNDBOARD, "Open the soundboard");
 		CREATE_HOTKEY(HOTKEY_OPEN_YOUTUBE, "Open YouTube search");
+		CREATE_HOTKEY(HOTKEY_QUICK_SEARCH, "Quick search: find and play any sound");
+		CREATE_HOTKEY(HOTKEY_TOGGLE_LOOP, "Loop the current sound on/off");
+		CREATE_HOTKEY(HOTKEY_DUCKING, "Ducking (quieter while I talk) on/off");
 		END_CREATE_HOTKEYS;
 
 		/* The client will call ts3plugin_freeMemory to release all allocated memory */

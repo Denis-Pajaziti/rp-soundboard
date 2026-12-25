@@ -40,6 +40,7 @@ class ConfigModel
 		NOTIFY_SET_HOTKEYS_ENABLED,
 		NOTIFY_SET_NEXT_UPDATE_CHECK,
 		NOTIFY_SET_THEME_MODE,
+		NOTIFY_SET_AUDIO, // ducking, loudness, fades
 	};
 
 	class Observer
@@ -187,6 +188,49 @@ class ConfigModel
 	}
 	void setYtRecent(const QByteArray& json);
 
+	/* Audio */
+	bool getDuckingEnabled() const
+	{
+		return m_duckingEnabled;
+	}
+	int getDuckingPercent() const
+	{
+		return m_duckingPercent;
+	}
+	bool getNormalizeLoudness() const
+	{
+		return m_normalizeLoudness;
+	}
+	int getFadeOutMs() const
+	{
+		return m_fadeOutMs;
+	}
+	bool getSteadyLevel() const
+	{
+		return m_steadyLevel;
+	}
+	void setSteadyLevel(bool enabled);
+	void setDuckingEnabled(bool enabled);
+	void setDuckingPercent(int percent);
+	void setNormalizeLoudness(bool enabled);
+	void setFadeOutMs(int ms);
+
+	/* Access to all configurations (quick search, board export/import) */
+	const std::vector<SoundInfo>& soundsOf(int config) const
+	{
+		return m_sounds[config];
+	}
+	int rowsOf(int config) const
+	{
+		return m_rows[config];
+	}
+	int colsOf(int config) const
+	{
+		return m_cols[config];
+	}
+	/** Replace the active configuration (board import) */
+	void replaceActiveConfiguration(int rows, int cols, const std::vector<SoundInfo>& sounds);
+
 	/** All file names referenced by any button in any configuration */
 	QSet<QString> allFileNames() const;
 
@@ -231,4 +275,10 @@ class ConfigModel
 	QString m_ytExtraArgs;
 	int m_ytSearchResults;
 	QByteArray m_ytRecent;
+
+	bool m_duckingEnabled = true;
+	int m_duckingPercent = 35;
+	bool m_normalizeLoudness = true;
+	int m_fadeOutMs = 350;
+	bool m_steadyLevel = true;
 };

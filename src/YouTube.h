@@ -152,6 +152,8 @@ class YouTubeManager : public QObject
 	int firstFreeButton() const;
 
 	void stopPlayback();
+	/** Forget sounds that are still downloading and would start playing afterwards */
+	void cancelPendingPlays();
 
 	/* ---- cache ---- */
 	qint64 cacheSize() const;

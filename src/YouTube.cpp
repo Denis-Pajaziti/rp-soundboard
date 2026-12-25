@@ -1465,7 +1465,7 @@ void YouTubeManager::startPlayback(const SoundInfo& info, bool preview)
 	if (preview)
 	{
 		Sampler* sampler = sb_getSampler();
-		if (!sampler || !sampler->playPreview(info))
+		if (!sampler || !sampler->playPreview(info, sb_loudnessGain(info)))
 			emit statusMessage("Could not play " + info.customText, true);
 		return;
 	}
@@ -1628,11 +1628,17 @@ int YouTubeManager::firstFreeButton() const
 }
 
 
-void YouTubeManager::stopPlayback()
+void YouTubeManager::cancelPendingPlays()
 {
 	m_pendingPlays.clear();
 	++m_playToken;
-	sb_stopPlayback();
+}
+
+
+void YouTubeManager::stopPlayback()
+{
+	cancelPendingPlays();
+	sb_stopPlaybackFaded();
 }
 
 

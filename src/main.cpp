@@ -35,6 +35,9 @@
 #include "SoundInfo.h"
 #include "TalkStateManager.h"
 #include <QRandomGenerator>
+#include <QTimer>
+#include "LoudnessAnalyzer.h"
+#include "QuickSearch.h"
 #include <algorithm>
 #include <vector>
 
@@ -76,6 +79,19 @@ void ModelObserver_Prog::notify(ConfigModel& model, ConfigModel::notifications_e
 		break;
 	case ConfigModel::NOTIFY_SET_MUTE_MYSELF_DURING_PB:
 		sampler->setMuteMyself(model.getMuteMyselfDuringPb());
+		break;
+	case ConfigModel::NOTIFY_SET_AUDIO:
+		sampler->setDucking(model.getDuckingEnabled(), model.getDuckingPercent());
+		sampler->setFadeOutMs(model.getFadeOutMs());
+		sampler->setSteadyLevel(model.getSteadyLevel());
+		if (model.getNormalizeLoudness())
+			LoudnessAnalyzer::instance().requestAll(model.allFileNames().values());
+		break;
+	case ConfigModel::NOTIFY_SET_SOUND:
+		if (model.getNormalizeLoudness())
+			if (const SoundInfo* info = model.getSoundInfo(data))
+				LoudnessAnalyzer::instance().request(info->filename);
+		break;
 	default:
 		break;
 	}
@@ -116,6 +132,7 @@ int sb_playFile(const SoundInfo& sound)
 
 	lastPlayedSound = sound;
 	hasLastPlayedSound = true;
+	QuickSearch::notePlayed(sound.filename);
 
 	// Button that was filled from YouTube but whose file is gone (cache cleared, other PC, still downloading):
 	// fetch it again and play as soon as it is there.
@@ -126,7 +143,49 @@ int sb_playFile(const SoundInfo& sound)
 		return 0;
 	}
 
-	return sampler->playFile(sound) ? 0 : 1;
+	return sampler->playFile(sound, sb_loudnessGain(sound)) ? 0 : 1;
+}
+
+
+double sb_loudnessGain(const SoundInfo& sound)
+{
+	double gain = 0.0;
+	if (configModel && configModel->getNormalizeLoudness() && !sound.filename.isEmpty())
+		LoudnessAnalyzer::instance().gainFor(sound.filename, &gain); // unknown yet: plays as is, gets measured
+	return gain;
+}
+
+
+int sb_enqueueFile(const SoundInfo& sound)
+{
+	if (activeServerId == 0)
+		return 2;
+	// YouTube sound whose file is missing: fetch it and play it (can't queue what isn't there)
+	if (!sound.sourceUrl.isEmpty() && !QFileInfo(sound.filename).isFile())
+		return sb_playFile(sound);
+	lastPlayedSound = sound;
+	hasLastPlayedSound = true;
+	QuickSearch::notePlayed(sound.filename);
+	sampler->enqueue(sound, sb_loudnessGain(sound));
+	return 0;
+}
+
+
+void sb_stopPlaybackFaded()
+{
+	if (sampler)
+		sampler->stopPlaybackFaded();
+}
+
+
+void sb_openQuickSearch()
+{
+	if (!configModel)
+		return;
+	static QuickSearch* quickSearch = nullptr;
+	if (!quickSearch)
+		quickSearch = new QuickSearch(configModel);
+	quickSearch->popup();
 }
 
 
@@ -220,6 +279,8 @@ void sb_kill()
 	configModel->remObserver(modelObserver);
 	delete modelObserver;
 	modelObserver = nullptr;
+
+	LoudnessAnalyzer::instance().shutdown();
 
 	if (tsMgr)
 		tsMgr->restoreAudioProcessing(); // don't leave TeamSpeak's gain control switched off
@@ -392,10 +453,10 @@ void sb_onHotkeyPressed(const char* keyword)
 	}
 	else if (strcmp(keyword, HOTKEY_STOP_ALL) == 0)
 	{
-		sb_stopPlayback();
+		sb_stopPlaybackFaded();
 		// also forget YouTube sounds that are still downloading, they would start playing afterwards
 		if (ytManager)
-			QMetaObject::invokeMethod(ytManager, []() { if (ytManager) ytManager->stopPlayback(); });
+			QMetaObject::invokeMethod(ytManager, []() { if (ytManager) ytManager->cancelPendingPlays(); });
 	}
 	else if (strcmp(keyword, HOTKEY_TOGGLE_HOTKEYS) == 0)
 	{
@@ -408,6 +469,18 @@ void sb_onHotkeyPressed(const char* keyword)
 	else if (strcmp(keyword, HOTKEY_OPEN_YOUTUBE) == 0)
 	{
 		sb_openYouTube();
+	}
+	else if (strcmp(keyword, HOTKEY_QUICK_SEARCH) == 0)
+	{
+		sb_openQuickSearch();
+	}
+	else if (strcmp(keyword, HOTKEY_TOGGLE_LOOP) == 0)
+	{
+		sampler->setLoop(!sampler->loop());
+	}
+	else if (strcmp(keyword, HOTKEY_DUCKING) == 0)
+	{
+		configModel->setDuckingEnabled(!configModel->getDuckingEnabled());
 	}
 	else if (strcmp(keyword, HOTKEY_REPLAY_LAST) == 0)
 	{
@@ -464,6 +537,14 @@ void sb_openYouTube()
 }
 
 
+void sb_openYouTubeSearch(const QString& query)
+{
+	sb_openDialog();
+	if (configDialog)
+		configDialog->openYouTubeSearch(query);
+}
+
+
 void sb_openHotkeys()
 {
 	sb_openDialog();
@@ -495,7 +576,7 @@ int sb_parseCommand(char** args, int argc)
 	{
 		long arg1 = strtol(args[0], nullptr, 10);
 		if (strcmp(args[0], "stop") == 0)
-			sb_stopPlayback();
+			sb_stopPlaybackFaded();
 		else if (strcmp(args[0], "-?") == 0)
 			ts3Functions.printMessageToCurrentTab(
 				"Arguments: 'stop' to stop playback or '[configuration number] <button number>'"

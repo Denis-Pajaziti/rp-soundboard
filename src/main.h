@@ -12,6 +12,7 @@
 #include "common.h"
 
 #ifdef __cplusplus
+#include <QString>
 class SoundInfo;
 int sb_playFile(const SoundInfo& sound);
 
@@ -42,6 +43,12 @@ void sb_onStopTalking();
 void sb_onHotkeyPressed(const char* keyword);
 void sb_openYouTube();
 void sb_openHotkeys();
+void sb_openQuickSearch();
+void sb_openYouTubeSearch(const QString& query);
+int sb_enqueueFile(const SoundInfo& sound);
+void sb_stopPlaybackFaded();
+/** Loudness normalization gain for this sound (amplitude dB, 0 when off or not measured yet) */
+double sb_loudnessGain(const SoundInfo& sound);
 void sb_resetFirstTimeUsage();
 int sb_parseCommand(char**, int);
 void sb_disableHotkeysTemporarily(bool disable);
@@ -60,3 +67,6 @@ void sb_disableHotkeysTemporarily(bool disable);
 #define HOTKEY_TOGGLE_HOTKEYS "toggle_hotkeys"
 #define HOTKEY_OPEN_SOUNDBOARD "open_soundboard"
 #define HOTKEY_OPEN_YOUTUBE "open_youtube"
+#define HOTKEY_QUICK_SEARCH "quick_search"
+#define HOTKEY_TOGGLE_LOOP "toggle_loop"
+#define HOTKEY_DUCKING "toggle_ducking"

@@ -40,6 +40,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QDesktopServices>
+#include <QShortcut>
 #include <QInputDialog>
 
 #ifdef _WIN32
@@ -231,6 +232,18 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	connect(m_hotkeyButton, &QPushButton::clicked, this, &MainWindow::openHotkeys);
 	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_ytButton), m_hotkeyButton);
 
+	QPushButton* searchButton = new QPushButton(m_header);
+	searchButton->setObjectName("themeButton"); // same round icon button look
+	searchButton->setFixedSize(30, 30);
+	searchButton->setIcon(QIcon(Retro::searchIcon(16)));
+	searchButton->setIconSize(QSize(16, 16));
+	searchButton->setCursor(Qt::PointingHandCursor);
+	searchButton->setToolTip("Quick search: find and play any sound (Ctrl+K, or set a hotkey for it)");
+	connect(searchButton, &QPushButton::clicked, this, []() { sb_openQuickSearch(); });
+	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_hotkeyButton), searchButton);
+	QShortcut* quickShortcut = new QShortcut(QKeySequence("Ctrl+K"), this);
+	connect(quickShortcut, &QShortcut::activated, this, []() { sb_openQuickSearch(); });
+
 	m_statusResetTimer = new QTimer(this);
 	m_statusResetTimer->setSingleShot(true);
 	connect(
@@ -267,6 +280,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	layout()->addWidget(configsSection);
 	settingsSection->setContentsMargins(10, 0, 10, 0);
 	configsSection->setContentsMargins(10, 0, 10, 0);
+	buildAudioSection();
 
 	QAction* actChooseFile = new QAction("Choose File", this);
 	actChooseFile->setData((int)BC_CHOOSE);
@@ -466,7 +480,7 @@ void MainWindow::onClickedPlay()
 
 void MainWindow::onClickedStop()
 {
-	sb_stopPlayback();
+	sb_stopPlaybackFaded();
 }
 
 
@@ -680,7 +694,11 @@ void MainWindow::setPlayingLabelIcon(int index)
 void MainWindow::playSound(size_t buttonId)
 {
 	const SoundInfo* info = m_model->getSoundInfo(buttonId);
-	if (info)
+	if (!info)
+		return;
+	if (QApplication::keyboardModifiers() & Qt::ShiftModifier)
+		sb_enqueueFile(*info); // Shift+click: play after the current sound
+	else
 		sb_playFile(*info);
 }
 
@@ -905,6 +923,14 @@ QString MainWindow::getConfigShortcutString(int cfg)
 		return shortcut;
 
 	return QString("no hotkey");
+}
+
+
+void MainWindow::openYouTubeSearch(const QString& query)
+{
+	openYouTube(-1);
+	if (m_ytBrowser)
+		m_ytBrowser->searchFor(query);
 }
 
 
@@ -1352,7 +1378,88 @@ void MainWindow::ModelObserver::notify(ConfigModel& model, ConfigModel::notifica
 	case ConfigModel::NOTIFY_SET_THEME_MODE:
 		p.applyTheme(static_cast<ThemeMode>(data));
 		break;
+	case ConfigModel::NOTIFY_SET_AUDIO:
+		p.updateAudioControls();
+		break;
 	default:
 		break;
 	}
+}
+
+
+void MainWindow::buildAudioSection()
+{
+	QGridLayout* l = new QGridLayout();
+	l->setContentsMargins(15, 0, 3, 3);
+	l->setHorizontalSpacing(16);
+	l->setVerticalSpacing(2);
+
+	m_cbSteady = new QCheckBox("Steady volume for listeners (recommended)");
+	m_cbSteady->setToolTip(
+		"Since TeamSpeak 3.5 the listeners' TeamSpeak evens out every voice automatically.\n"
+		"A quiet sound gets louder and louder for them, and your next words come out far too loud.\n"
+		"With this on, the sound is sent at about the level of your voice, so there is nothing to even out.\n"
+		"The \"others\" volume slider then sets the sound relative to your voice."
+	);
+	m_cbDucking = new QCheckBox("Quieter while I talk");
+	m_cbDucking->setToolTip("The sound is turned down while you speak and comes back when you stop");
+	m_slDucking = new QSlider(Qt::Horizontal);
+	m_slDucking->setRange(0, 90);
+	m_slDucking->setSingleStep(5);
+	m_slDucking->setPageStep(10);
+	m_slDucking->setMaximumWidth(140);
+	m_slDucking->setToolTip("How much quieter: further right = quieter while you talk");
+	m_lblDucking = new QLabel();
+	m_lblDucking->setMinimumWidth(40);
+	m_cbNormalize = new QCheckBox("Even out loudness of sounds");
+	m_cbNormalize->setToolTip(
+		"Every sound is measured once in the background and played at a similar loudness.\n"
+		"The volume of each button still works on top of that."
+	);
+	m_cbFadeOut = new QCheckBox("Fade out when stopping");
+	m_cbFadeOut->setToolTip("Stop fades the sound out instead of cutting it. Press stop twice to cut right away.");
+
+	QHBoxLayout* duckLine = new QHBoxLayout();
+	duckLine->setSpacing(8);
+	duckLine->addWidget(m_cbDucking);
+	duckLine->addWidget(m_slDucking);
+	duckLine->addWidget(m_lblDucking);
+	duckLine->addStretch(1);
+
+	l->addWidget(m_cbSteady, 0, 0);
+	l->addLayout(duckLine, 1, 0);
+	l->addWidget(m_cbNormalize, 0, 1);
+	l->addWidget(m_cbFadeOut, 1, 1);
+	l->setColumnStretch(2, 1);
+
+	connect(m_cbSteady, &QCheckBox::toggled, this, [this](bool on) { m_model->setSteadyLevel(on); });
+	connect(m_cbDucking, &QCheckBox::toggled, this, [this](bool on) { m_model->setDuckingEnabled(on); });
+	connect(m_slDucking, &QSlider::valueChanged, this, [this](int v) {
+		m_lblDucking->setText(QString("-%1%").arg(v));
+		m_model->setDuckingPercent(100 - v);
+	});
+	connect(m_cbNormalize, &QCheckBox::toggled, this, [this](bool on) { m_model->setNormalizeLoudness(on); });
+	connect(m_cbFadeOut, &QCheckBox::toggled, this, [this](bool on) { m_model->setFadeOutMs(on ? 350 : 0); });
+
+	audioSection = new ExpandableSection("Audio", 200, this);
+	audioSection->setContentLayout(*l);
+	audioSection->setContentsMargins(10, 0, 10, 0);
+	QBoxLayout* root = static_cast<QBoxLayout*>(layout());
+	root->insertWidget(root->indexOf(settingsSection) + 1, audioSection);
+	updateAudioControls();
+}
+
+
+void MainWindow::updateAudioControls()
+{
+	if (!m_cbSteady)
+		return;
+	QSignalBlocker b1(m_cbSteady), b2(m_cbDucking), b3(m_slDucking), b4(m_cbNormalize), b5(m_cbFadeOut);
+	m_cbSteady->setChecked(m_model->getSteadyLevel());
+	m_cbDucking->setChecked(m_model->getDuckingEnabled());
+	m_slDucking->setValue(100 - m_model->getDuckingPercent());
+	m_slDucking->setEnabled(m_model->getDuckingEnabled());
+	m_lblDucking->setText(QString("-%1%").arg(100 - m_model->getDuckingPercent()));
+	m_cbNormalize->setChecked(m_model->getNormalizeLoudness());
+	m_cbFadeOut->setChecked(m_model->getFadeOutMs() > 0);
 }

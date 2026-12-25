@@ -41,16 +41,19 @@ const Action kPlayback[] = {
 	{HOTKEY_PAUSE_ALL, "Pause / resume", "Pauses the current sound, press again to continue"},
 	{HOTKEY_REPLAY_LAST, "Replay last sound", "Plays the last sound again"},
 	{HOTKEY_PLAY_RANDOM, "Play random sound", "Random sound from the active configuration"},
+	{HOTKEY_TOGGLE_LOOP, "Loop on/off", "Repeats the current sound until stopped"},
 };
 
 const Action kVolume[] = {
 	{HOTKEY_VOLUME_INCREASE, "Volume +20%", "Raises both volume sliders"},
 	{HOTKEY_VOLUME_DECREASE, "Volume -20%", "Lowers both volume sliders"},
+	{HOTKEY_DUCKING, "Ducking on/off", "Sound gets quieter while you talk"},
 	{HOTKEY_MUTE_MYSELF, "Mute myself during playback", "Turns the option on/off"},
 	{HOTKEY_MUTE_ON_MY_CLIENT, "Mute on my client", "Turns the option on/off: you don't hear your own sounds"},
 };
 
 const Action kSoundboard[] = {
+	{HOTKEY_QUICK_SEARCH, "Quick search", "Type a few letters, Enter plays (any configuration)"},
 	{HOTKEY_OPEN_SOUNDBOARD, "Open soundboard", "Brings this window to the front"},
 	{HOTKEY_OPEN_YOUTUBE, "Open YouTube search", "Opens the YouTube window with the search focused"},
 	{HOTKEY_TOGGLE_HOTKEYS, "Button hotkeys on/off", "Handy while typing in a game chat"},

@@ -76,6 +76,8 @@ class YouTubeBrowser : public QWidget
 	/** Button that "Save to button" targets by default (-1 = next free button) */
 	void setTargetButton(int buttonId);
 	void focusSearch();
+	/** Put a query into the search field and search right away */
+	void searchFor(const QString& query);
 
   protected:
 	void showEvent(QShowEvent* evt) override;

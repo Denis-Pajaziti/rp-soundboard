@@ -18,6 +18,9 @@
 #include <QTimer>
 #include <QList>
 #include <QUrl>
+#include <QCheckBox>
+#include <QSlider>
+#include <QLabel>
 #include <QRadioButton>
 #include <QProgressBar>
 
@@ -62,6 +65,7 @@ class MainWindow : public QWidget
 
 	/** Open the YouTube window. targetButton >= 0 preselects the button "Save to button" writes to */
 	void openYouTube(int targetButton);
+	void openYouTubeSearch(const QString& query);
 	void openHotkeys();
 
   protected:
@@ -163,6 +167,15 @@ class MainWindow : public QWidget
 	YouTubeBrowser* m_ytBrowser = nullptr;
 	ExpandableSection* settingsSection;
 	ExpandableSection* configsSection;
+	ExpandableSection* audioSection = nullptr;
+	QCheckBox* m_cbSteady = nullptr;
+	QCheckBox* m_cbDucking = nullptr;
+	QSlider* m_slDucking = nullptr;
+	QLabel* m_lblDucking = nullptr;
+	QCheckBox* m_cbNormalize = nullptr;
+	QCheckBox* m_cbFadeOut = nullptr;
+	void buildAudioSection();
+	void updateAudioControls();
 	QTimer* playingIconTimer;
 	int playingIconIndex;
 	QIcon m_pauseIcon;

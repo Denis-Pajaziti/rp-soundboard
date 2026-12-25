@@ -25,6 +25,10 @@ set(sources
 	src/plugin.cpp
 	src/plugin.h
 	src/qtres.qrc
+	src/LoudnessAnalyzer.cpp
+	src/LoudnessAnalyzer.h
+	src/QuickSearch.cpp
+	src/QuickSearch.h
 	src/HotkeyDialog.cpp
 	src/HotkeyDialog.h
 	src/RetroUi.cpp

@@ -99,6 +99,25 @@ QPixmap playIcon(int size, const QColor& color)
 }
 
 
+QPixmap searchIcon(int size, const QColor& color)
+{
+	const qreal dpr = 2.0;
+	QPixmap pm(int(size * dpr), int(size * dpr));
+	pm.setDevicePixelRatio(dpr);
+	pm.fill(Qt::transparent);
+	QPainter p(&pm);
+	p.setRenderHint(QPainter::Antialiasing);
+	qreal pw = qMax(1.6, size / 9.0);
+	p.setPen(QPen(color, pw, Qt::SolidLine, Qt::RoundCap));
+	p.setBrush(Qt::NoBrush);
+	qreal r = size * 0.3;
+	QPointF c(size * 0.43, size * 0.43);
+	p.drawEllipse(c, r, r);
+	p.drawLine(QPointF(c.x() + r * 0.72, c.y() + r * 0.72), QPointF(size * 0.86, size * 0.86));
+	return pm;
+}
+
+
 QPixmap keyboardIcon(int size, const QColor& color)
 {
 	const qreal dpr = 2.0; // draw sharp on high dpi screens

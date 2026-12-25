@@ -146,7 +146,7 @@ void SoundSettingsQt::onPreviewPressed()
 	{
 		SoundInfo sound;
 		fillFromGui(sound);
-		if (sampler->playPreview(sound))
+		if (sampler->playPreview(sound, sb_loudnessGain(sound)))
 		{
 			ui->previewSoundButton->setIcon(m_iconStop);
 			m_timer->start(100);

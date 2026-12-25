@@ -88,6 +88,11 @@ void ConfigModel::readConfig(const QString& file)
 	m_ytExtraArgs = settings.value("youtube/extra_args", QString()).toString();
 	m_ytSearchResults = settings.value("youtube/search_results", 20).toInt();
 	m_ytRecent = settings.value("youtube/recent", QByteArray()).toByteArray();
+	m_duckingEnabled = settings.value("audio/ducking", true).toBool();
+	m_duckingPercent = settings.value("audio/ducking_percent", 35).toInt();
+	m_normalizeLoudness = settings.value("audio/normalize", true).toBool();
+	m_fadeOutMs = settings.value("audio/fade_out_ms", 350).toInt();
+	m_steadyLevel = settings.value("audio/steady_level", true).toBool();
 
 	notifyAllEvents();
 }
@@ -120,6 +125,11 @@ void ConfigModel::writeConfig(const QString& file)
 	settings.setValue("youtube/extra_args", m_ytExtraArgs);
 	settings.setValue("youtube/search_results", m_ytSearchResults);
 	settings.setValue("youtube/recent", m_ytRecent);
+	settings.setValue("audio/ducking", m_duckingEnabled);
+	settings.setValue("audio/ducking_percent", m_duckingPercent);
+	settings.setValue("audio/normalize", m_normalizeLoudness);
+	settings.setValue("audio/fade_out_ms", m_fadeOutMs);
+	settings.setValue("audio/steady_level", m_steadyLevel);
 
 	for (int i = 0; i < NUM_CONFIGS; i++)
 		writeConfiguration(settings, i == 0 ? QString("files") : QString("files%1").arg(i + 1), m_sounds[i]);
@@ -404,6 +414,7 @@ void ConfigModel::notifyAllEvents()
 	notify(NOTIFY_SET_SHOW_HOTKEYS_ON_BUTTONS, m_showHotkeysOnButtons);
 	notify(NOTIFY_SET_HOTKEYS_ENABLED, m_hotkeysEnabled);
 	notify(NOTIFY_SET_THEME_MODE, static_cast<int>(m_themeMode));
+	notify(NOTIFY_SET_AUDIO, 0);
 }
 
 
@@ -486,4 +497,56 @@ int ConfigModel::relinkSource(const QString& videoId, const QString& path)
 	if (changed > 0)
 		writeConfig();
 	return changed;
+}
+
+
+void ConfigModel::setDuckingEnabled(bool enabled)
+{
+	m_duckingEnabled = enabled;
+	writeConfig();
+	notify(NOTIFY_SET_AUDIO, 0);
+}
+
+
+void ConfigModel::setDuckingPercent(int percent)
+{
+	m_duckingPercent = std::max(0, std::min(100, percent));
+	writeConfig();
+	notify(NOTIFY_SET_AUDIO, 0);
+}
+
+
+void ConfigModel::setNormalizeLoudness(bool enabled)
+{
+	m_normalizeLoudness = enabled;
+	writeConfig();
+	notify(NOTIFY_SET_AUDIO, 0);
+}
+
+
+void ConfigModel::setFadeOutMs(int ms)
+{
+	m_fadeOutMs = std::max(0, std::min(5000, ms));
+	writeConfig();
+	notify(NOTIFY_SET_AUDIO, 0);
+}
+
+
+void ConfigModel::replaceActiveConfiguration(int rows, int cols, const std::vector<SoundInfo>& sounds)
+{
+	m_rows[m_activeConfig] = std::max(1, rows);
+	m_cols[m_activeConfig] = std::max(1, cols);
+	m_sounds[m_activeConfig] = sounds;
+	if ((int)m_sounds[m_activeConfig].size() < rows * cols)
+		m_sounds[m_activeConfig].resize(rows * cols);
+	writeConfig();
+	notifyAllEvents();
+}
+
+
+void ConfigModel::setSteadyLevel(bool enabled)
+{
+	m_steadyLevel = enabled;
+	writeConfig();
+	notify(NOTIFY_SET_AUDIO, 0);
 }
