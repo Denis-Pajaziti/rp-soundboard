@@ -34,6 +34,9 @@
 #include <QFileInfo>
 #include "SoundInfo.h"
 #include "TalkStateManager.h"
+#include <QRandomGenerator>
+#include <algorithm>
+#include <vector>
 
 class ModelObserver_Prog : public ConfigModel::Observer
 {
@@ -102,10 +105,17 @@ void sb_handleCaptureData(uint64 serverConnectionHandlerID, short* samples, int 
 }
 
 
+// for the "replay last sound" hotkey
+static SoundInfo lastPlayedSound;
+static bool hasLastPlayedSound = false;
+
 int sb_playFile(const SoundInfo& sound)
 {
 	if (activeServerId == 0)
 		return 2;
+
+	lastPlayedSound = sound;
+	hasLastPlayedSound = true;
 
 	// Button that was filled from YouTube but whose file is gone (cache cleared, other PC, still downloading):
 	// fetch it again and play as soon as it is there.
@@ -117,6 +127,41 @@ int sb_playFile(const SoundInfo& sound)
 	}
 
 	return sampler->playFile(sound) ? 0 : 1;
+}
+
+
+static void playRandomSound()
+{
+	if (!configModel)
+		return;
+	static int lastRandom = -1;
+	std::vector<int> candidates;
+	int count = configModel->getRows() * configModel->getCols();
+	for (int i = 0; i < count; i++)
+	{
+		const SoundInfo* info = configModel->getSoundInfo(i);
+		if (info && !info->filename.isEmpty())
+			candidates.push_back(i);
+	}
+	if (candidates.empty())
+		return;
+	// don't pick the same sound twice in a row
+	if (candidates.size() > 1)
+		candidates.erase(std::remove(candidates.begin(), candidates.end(), lastRandom), candidates.end());
+	lastRandom = candidates[QRandomGenerator::global()->bounded((int)candidates.size())];
+	sb_playFile(*configModel->getSoundInfo(lastRandom));
+}
+
+
+static void switchConfig(int delta)
+{
+	if (!configModel)
+		return;
+	int cfg = (configModel->getConfiguration() + delta + NUM_CONFIGS) % NUM_CONFIGS;
+	if (configDialog)
+		configDialog->setConfiguration(cfg);
+	else
+		configModel->setConfiguration(cfg);
 }
 
 
@@ -348,6 +393,43 @@ void sb_onHotkeyPressed(const char* keyword)
 	else if (strcmp(keyword, HOTKEY_STOP_ALL) == 0)
 	{
 		sb_stopPlayback();
+		// also forget YouTube sounds that are still downloading, they would start playing afterwards
+		if (ytManager)
+			QMetaObject::invokeMethod(ytManager, []() { if (ytManager) ytManager->stopPlayback(); });
+	}
+	else if (strcmp(keyword, HOTKEY_TOGGLE_HOTKEYS) == 0)
+	{
+		configModel->setHotkeysEnabled(!configModel->getHotkeysEnabled());
+	}
+	else if (strcmp(keyword, HOTKEY_OPEN_SOUNDBOARD) == 0)
+	{
+		sb_openDialog();
+	}
+	else if (strcmp(keyword, HOTKEY_OPEN_YOUTUBE) == 0)
+	{
+		sb_openYouTube();
+	}
+	else if (strcmp(keyword, HOTKEY_REPLAY_LAST) == 0)
+	{
+		// like the button hotkeys, sound hotkeys obey "Disable hotkeys"
+		if (hasLastPlayedSound && configModel->getHotkeysEnabled())
+		{
+			SoundInfo copy = lastPlayedSound; // sb_playFile overwrites lastPlayedSound
+			sb_playFile(copy);
+		}
+	}
+	else if (strcmp(keyword, HOTKEY_PLAY_RANDOM) == 0)
+	{
+		if (configModel->getHotkeysEnabled())
+			playRandomSound();
+	}
+	else if (strcmp(keyword, HOTKEY_NEXT_CONFIG) == 0)
+	{
+		switchConfig(+1);
+	}
+	else if (strcmp(keyword, HOTKEY_PREV_CONFIG) == 0)
+	{
+		switchConfig(-1);
 	}
 	else if (strcmp(keyword, HOTKEY_PAUSE_ALL) == 0)
 	{

@@ -17,6 +17,17 @@ Retro Soundboard is a fork of [RP Soundboard](https://github.com/MGraefe/RP-Soun
 Retro Soundboard comes with a retrowave theme (deep navy, purple - pink - orange sunset gradients, neon button cards).
 The button in the top right switches between *Retro*, *Dark* and *Light*.
 
+## Hotkeys
+In Teamspeak under *Tools → Options → Hotkeys → Add → Show advanced actions → Plugins → Plugin Hotkey → Retro Soundboard*:
+
+- Press button 1-200, activate sound config 1-4
+- Stop all sounds (also cancels YouTube sounds that are still downloading), pause/unpause
+- Replay the last sound, play a random sound of the current config
+- Next / previous sound config
+- Turn button hotkeys on/off (e.g. while typing in a game chat)
+- Open the soundboard, open the YouTube search
+- Mute myself during playback, mute on my client, volume +/- 20%
+
 ## YouTube integration
 Open it with the **YouTube** button in the soundboard window or via *Plugins → Retro Soundboard → YouTube*.
 

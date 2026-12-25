@@ -325,7 +325,7 @@ extern "C"
 		 * The description is shown in the clients hotkey dialog. */
 		int i;
 		int numKeys = 200;
-		int numExtra = NUM_CONFIGS + 6;
+		int numExtra = NUM_CONFIGS + 13;
 		char kw[PLUGIN_HOTKEY_BUFSZ];
 		char desc[PLUGIN_HOTKEY_BUFSZ];
 
@@ -350,6 +350,13 @@ extern "C"
 		CREATE_HOTKEY(HOTKEY_MUTE_ON_MY_CLIENT, "Toggle 'Mute on my client'");
 		CREATE_HOTKEY(HOTKEY_VOLUME_INCREASE, "Increase volume by 20%");
 		CREATE_HOTKEY(HOTKEY_VOLUME_DECREASE, "Decrease volume by 20%");
+		CREATE_HOTKEY(HOTKEY_REPLAY_LAST, "Replay the last sound");
+		CREATE_HOTKEY(HOTKEY_PLAY_RANDOM, "Play a random sound of the current config");
+		CREATE_HOTKEY(HOTKEY_NEXT_CONFIG, "Switch to the next sound config");
+		CREATE_HOTKEY(HOTKEY_PREV_CONFIG, "Switch to the previous sound config");
+		CREATE_HOTKEY(HOTKEY_TOGGLE_HOTKEYS, "Turn button hotkeys on/off");
+		CREATE_HOTKEY(HOTKEY_OPEN_SOUNDBOARD, "Open the soundboard");
+		CREATE_HOTKEY(HOTKEY_OPEN_YOUTUBE, "Open YouTube search");
 		END_CREATE_HOTKEYS;
 
 		/* The client will call ts3plugin_freeMemory to release all allocated memory */
