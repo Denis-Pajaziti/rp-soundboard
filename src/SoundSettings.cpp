@@ -18,6 +18,10 @@
 #include <QFileInfo>
 #include "MainWindow.h"
 #include <QColorDialog>
+#include <QCheckBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QSpinBox>
 
 
 SoundSettingsQt::SoundSettingsQt(const SoundInfo& soundInfo, size_t buttonId, QWidget* parent /*= 0*/) :
@@ -34,6 +38,26 @@ SoundSettingsQt::SoundSettingsQt(const SoundInfo& soundInfo, size_t buttonId, QW
 	m_soundview->setMinimumSize(QSize(0, 30));
 
 	ui->setupUi(this);
+
+	// loop + fade in, below the button color
+	m_loopCheck = new QCheckBox("Loop (repeat until stopped)", this);
+	m_fadeInSpin = new QSpinBox(this);
+	m_fadeInSpin->setRange(0, 10000);
+	m_fadeInSpin->setSingleStep(100);
+	m_fadeInSpin->setSuffix(" ms");
+	m_fadeInSpin->setSpecialValueText("off");
+	QHBoxLayout* extra = new QHBoxLayout();
+	extra->addWidget(m_loopCheck);
+	extra->addSpacing(20);
+	extra->addWidget(new QLabel("Fade in:", this));
+	extra->addWidget(m_fadeInSpin);
+	extra->addStretch(1);
+	static_cast<QVBoxLayout*>(ui->groupBox_2->layout())->addLayout(extra);
+
+	// trimming happens in the waveform now, the numbers still work and can be long
+	ui->startSoundValueSpin->setMaximum(36000000);
+	ui->stopSoundValueSpin->setMaximum(36000000);
+	connect(m_soundview, &SoundView::cropDragged, this, &SoundSettingsQt::onCropDragged);
 	ui->startSoundUnitCombo->addItem("milliseconds");
 	ui->startSoundUnitCombo->addItem("seconds");
 	ui->stopSoundUnitCombo->addItem("milliseconds");
@@ -81,6 +105,9 @@ void SoundSettingsQt::initGui(const SoundInfo& sound)
 
 	updateHotkeyText();
 
+	m_loopCheck->setChecked(sound.loop);
+	m_fadeInSpin->setValue(sound.fadeInMs);
+
 	m_soundview->setSound(sound);
 }
 
@@ -99,6 +126,8 @@ void SoundSettingsQt::fillFromGui(SoundInfo& sound)
 	sound.cropStopValue = ui->stopSoundValueSpin->value();
 	sound.cropStopUnit = ui->stopSoundUnitCombo->currentIndex();
 	sound.customColor = this->customColor;
+	sound.loop = m_loopCheck->isChecked();
+	sound.fadeInMs = m_fadeInSpin->value();
 }
 
 SoundSettingsQt::~SoundSettingsQt()
@@ -149,7 +178,7 @@ void SoundSettingsQt::onPreviewPressed()
 		if (sampler->playPreview(sound, sb_loudnessGain(sound)))
 		{
 			ui->previewSoundButton->setIcon(m_iconStop);
-			m_timer->start(100);
+			m_timer->start(50);
 		}
 	}
 	else
@@ -167,7 +196,23 @@ void SoundSettingsQt::onTimer()
 	{
 		ui->previewSoundButton->setIcon(m_iconPlay);
 		m_timer->stop();
+		m_soundview->setPlayhead(-1.0);
 	}
+	else
+		m_soundview->setPlayhead(sampler->currentSound().getStartTime() + sampler->position());
+}
+
+
+void SoundSettingsQt::onCropDragged(double startSeconds, double endSeconds)
+{
+	// store in milliseconds, "stop at" = absolute end time
+	ui->groupCrop->setChecked(true);
+	ui->startSoundUnitCombo->setCurrentIndex(0);
+	ui->stopSoundUnitCombo->setCurrentIndex(0);
+	ui->stopSoundAtAfterCombo->setCurrentIndex(1);
+	ui->startSoundValueSpin->setValue(int(startSeconds * 1000.0 + 0.5));
+	ui->stopSoundValueSpin->setValue(int(endSeconds * 1000.0 + 0.5));
+	updateSoundView();
 }
 
 

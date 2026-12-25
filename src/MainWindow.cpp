@@ -36,11 +36,14 @@
 #include "YouTube.h"
 #include "YouTubeBrowser.h"
 #include "HotkeyDialog.h"
+#include "NowPlayingBar.h"
+#include "BoardIO.h"
 
 #include <QApplication>
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QShortcut>
+#include <QTimer>
 #include <QInputDialog>
 
 #ifdef _WIN32
@@ -282,6 +285,13 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	configsSection->setContentsMargins(10, 0, 10, 0);
 	buildAudioSection();
 
+	m_nowPlaying = new NowPlayingBar(sb_getSampler(), this);
+	m_nowPlaying->setThemeMode(m_model->getThemeMode());
+	{
+		QBoxLayout* root = static_cast<QBoxLayout*>(layout());
+		root->insertWidget(root->indexOf(ui->frame), m_nowPlaying);
+	}
+
 	QAction* actChooseFile = new QAction("Choose File", this);
 	actChooseFile->setData((int)BC_CHOOSE);
 	m_buttonContextMenu.addAction(actChooseFile);
@@ -300,7 +310,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 
 	m_buttonContextMenu.addSeparator();
 
-	QAction* actAdvancedOpts = new QAction("Advanced Options", this);
+	QAction* actAdvancedOpts = new QAction("Edit, trim && loop...", this);
 	actAdvancedOpts->setData((int)BC_ADVANCED);
 	m_buttonContextMenu.addAction(actAdvancedOpts);
 
@@ -362,6 +372,16 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	/* Load/Save Model */
 	connect(ui->pushLoad, SIGNAL(released()), this, SLOT(onLoadModel()));
 	connect(ui->pushSave, SIGNAL(released()), this, SLOT(onSaveModel()));
+	{
+		QPushButton* share = new QPushButton("Share board...", ui->frame_2);
+		share->setToolTip("Save the active configuration as one file for friends (YouTube sounds as links)");
+		connect(share, &QPushButton::clicked, this, [this]() { BoardIO::exportActive(this, m_model); });
+		QPushButton* importBtn = new QPushButton("Import board...", ui->frame_2);
+		importBtn->setToolTip("Load a shared board into the active configuration, YouTube sounds download by themselves");
+		connect(importBtn, &QPushButton::clicked, this, [this]() { BoardIO::importIntoActive(this, m_model); });
+		ui->verticalLayout->addWidget(share);
+		ui->verticalLayout->addWidget(importBtn);
+	}
 
 	ui->playingIconLabel->hide();
 	ui->playingLabel->setText("");
@@ -1185,6 +1205,8 @@ void MainWindow::onVolumeSliderContextMenuRemote(const QPoint& point)
 
 void MainWindow::applyTheme(ThemeMode mode)
 {
+	if (m_nowPlaying)
+		m_nowPlaying->setThemeMode(mode);
 	SoundButton::setRetroStyle(themeIsRetro(mode));
 	setStyleSheet(themeStylesheet(mode));
 	ui->gridWidget->setStyleSheet(gridStylesheet(mode));
@@ -1228,7 +1250,12 @@ void MainWindow::openYouTube(int targetButton)
 
 	// No parent on purpose: a disabled main window (not connected) must not disable the YouTube window
 	if (!m_ytBrowser)
+	{
 		m_ytBrowser = new YouTubeBrowser(m_model, nullptr);
+		connect(m_ytBrowser, &YouTubeBrowser::trimRequested, this, [this](int buttonId, QString videoId) {
+			m_trimAfterDownload.insert(videoId, buttonId);
+		});
+	}
 
 	m_ytBrowser->setTargetButton(targetButton);
 	m_ytBrowser->showNormal();
@@ -1305,9 +1332,15 @@ void MainWindow::onYouTubeDownloadProgress(QString id, int percent)
 
 void MainWindow::onYouTubeDownloadFinished(QString id, QString file, QString error)
 {
-	Q_UNUSED(id)
-	Q_UNUSED(file)
-	Q_UNUSED(error)
+	if (m_trimAfterDownload.contains(id))
+	{
+		int buttonId = m_trimAfterDownload.take(id);
+		if (error.isEmpty() && !file.isEmpty())
+		{
+			// the save just relinked the button: open its waveform to pick the part that plays
+			QTimer::singleShot(0, this, [this, buttonId]() { openAdvanced(size_t(buttonId)); });
+		}
+	}
 	YouTubeManager* yt = YouTubeManager::instance();
 	if (!yt || yt->activeDownloads() == 0)
 		m_ytProgress->hide();

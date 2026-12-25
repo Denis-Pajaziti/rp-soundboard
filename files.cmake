@@ -27,8 +27,12 @@ set(sources
 	src/qtres.qrc
 	src/LoudnessAnalyzer.cpp
 	src/LoudnessAnalyzer.h
+	src/NowPlayingBar.cpp
+	src/NowPlayingBar.h
 	src/QuickSearch.cpp
 	src/QuickSearch.h
+	src/BoardIO.cpp
+	src/BoardIO.h
 	src/HotkeyDialog.cpp
 	src/HotkeyDialog.h
 	src/RetroUi.cpp

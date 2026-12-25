@@ -75,6 +75,7 @@ void SampleVisualizerThread::startAnalysis(const char* filename, size_t numBins)
 	m_numSamplesTotalEst = 0;
 	m_numSamplesProcessedThisBin = 0;
 	m_bins.clear();
+	m_bins.reserve(numBins * 2 + 2); // painting reads the data while we append: never reallocate
 	m_newFile = true;
 
 	if (!m_running)
@@ -169,7 +170,7 @@ void SampleVisualizerThread::processSamples(size_t newSamples)
 {
 	while (true)
 	{
-		size_t samplesPerBin = (size_t)(m_numSamplesTotalEst / (int64_t)m_numBins);
+		size_t samplesPerBin = std::max<size_t>(1, (size_t)(m_numSamplesTotalEst / (int64_t)m_numBins));
 		if (m_numSamplesProcessedThisBin == 0)
 		{
 			m_min = std::numeric_limits<short>::max();
@@ -184,10 +185,13 @@ void SampleVisualizerThread::processSamples(size_t newSamples)
 		m_numSamplesProcessedThisBin += numSamplesThisIt;
 		if (m_numSamplesProcessedThisBin >= samplesPerBin)
 		{
-			m_bins.push_back(m_min);
-			m_bins.push_back(m_max);
+			if (m_numBinsProcessed < m_numBins)
+			{
+				m_bins.push_back(m_min);
+				m_bins.push_back(m_max);
+				m_numBinsProcessed++;
+			}
 			m_numSamplesProcessedThisBin = 0;
-			m_numBinsProcessed++;
 		}
 	}
 }

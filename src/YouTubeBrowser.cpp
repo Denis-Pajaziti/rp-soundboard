@@ -1146,6 +1146,9 @@ void YouTubeBrowser::saveSelected(int buttonId)
 }
 
 
+bool YouTubeBrowser::s_trimAfterSave = false;
+
+
 void YouTubeBrowser::fillSaveMenu(QMenu* menu, const YtVideo& video)
 {
 	qDeleteAll(menu->findChildren<QMenu*>(QString(), Qt::FindDirectChildrenOnly));
@@ -1163,6 +1166,8 @@ void YouTubeBrowser::fillSaveMenu(QMenu* menu, const YtVideo& video)
 			act, &QAction::triggered, this,
 			[this, video, buttonId]()
 			{
+				if (s_trimAfterSave)
+					emit trimRequested(buttonId, video.id); // before saving: a cached video finishes right away
 				m_yt->saveToButton(video, buttonId);
 				if (buttonId == m_targetButton)
 					setTargetButton(-1);
@@ -1185,6 +1190,12 @@ void YouTubeBrowser::fillSaveMenu(QMenu* menu, const YtVideo& video)
 	else
 		menu->addAction("No free button - choose one below")->setEnabled(false);
 
+	menu->addSeparator();
+	QAction* trim = menu->addAction("Trim after saving");
+	trim->setCheckable(true);
+	trim->setChecked(s_trimAfterSave);
+	trim->setToolTip("Opens the waveform when the download is done, to pick the part that plays");
+	connect(trim, &QAction::toggled, this, [](bool on) { s_trimAfterSave = on; });
 	menu->addSeparator();
 	QMenu* all = menu->addMenu("Replace button");
 	int count = m_model->getRows() * m_model->getCols();

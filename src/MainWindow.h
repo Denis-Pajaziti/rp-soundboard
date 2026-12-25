@@ -18,6 +18,7 @@
 #include <QTimer>
 #include <QList>
 #include <QUrl>
+#include <QMap>
 #include <QCheckBox>
 #include <QSlider>
 #include <QLabel>
@@ -35,6 +36,7 @@ class ExpandableSection;
 class SoundButton;
 class YouTubeBrowser;
 class HotkeyDialog;
+class NowPlayingBar;
 
 namespace Ui
 {
@@ -162,6 +164,8 @@ class MainWindow : public QWidget
 	QPushButton* m_ytButton;
 	QPushButton* m_hotkeyButton;
 	HotkeyDialog* m_hotkeyDialog = nullptr;
+	NowPlayingBar* m_nowPlaying = nullptr;
+	QMap<QString, int> m_trimAfterDownload; // video id -> button
 	QProgressBar* m_ytProgress;
 	QTimer* m_statusResetTimer;
 	YouTubeBrowser* m_ytBrowser = nullptr;

@@ -15,6 +15,8 @@
 #include "SoundInfo.h"
 
 class ConfigModel;
+class QCheckBox;
+class QSpinBox;
 class SoundView;
 
 namespace Ui
@@ -48,6 +50,7 @@ class SoundSettingsQt : public QDialog
 	void onColorEnabledPressed();
 	void onChooseColorPressed();
 	void updateSoundView();
+	void onCropDragged(double startSeconds, double endSeconds);
 
   private:
 	void initGui(const SoundInfo& sound);
@@ -62,4 +65,6 @@ class SoundSettingsQt : public QDialog
 	QTimer* m_timer;
 	SoundView* m_soundview;
 	QColor customColor;
+	QCheckBox* m_loopCheck;
+	QSpinBox* m_fadeInSpin;
 };

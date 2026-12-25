@@ -79,6 +79,12 @@ class YouTubeBrowser : public QWidget
 	/** Put a query into the search field and search right away */
 	void searchFor(const QString& query);
 
+  signals:
+	/** The user wants to trim the sound once it is saved on that button */
+	void trimRequested(int buttonId, QString videoId);
+
+  public:
+
   protected:
 	void showEvent(QShowEvent* evt) override;
 	void closeEvent(QCloseEvent* evt) override;
@@ -102,6 +108,7 @@ class YouTubeBrowser : public QWidget
 	void saveSelected(int buttonId);
 	void showContextMenu(YtVideoList* list, const QPoint& pos);
 	void fillSaveMenu(QMenu* menu, const YtVideo& video);
+	static bool s_trimAfterSave;
 
 	class ModelObserver : public ConfigModel::Observer
 	{
