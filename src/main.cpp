@@ -38,6 +38,7 @@
 #include <QTimer>
 #include "LoudnessAnalyzer.h"
 #include "QuickSearch.h"
+#include "UpdateChecker.h"
 #include <algorithm>
 #include <vector>
 
@@ -60,6 +61,7 @@ bool hotkeysTemporarilyDisabled = false;
 
 ModelObserver_Prog* modelObserver = nullptr;
 YouTubeManager* ytManager = nullptr;
+static UpdateChecker* updateChecker = nullptr;
 std::map<uint64, int> connectionStatusMap;
 typedef std::lock_guard<std::mutex> Lock;
 
@@ -262,8 +264,15 @@ void sb_init()
 			);
 
 			ytManager = new YouTubeManager(configModel);
+			updateChecker = new UpdateChecker(configModel);
 
 			configDialog = new MainWindow(configModel);
+
+			// look for a new release a little after start, not while TeamSpeak is still connecting
+			QTimer::singleShot(15000, []() {
+				if (updateChecker)
+					updateChecker->checkIfDue();
+			});
 
 			modelObserver = new ModelObserver_Prog();
 			configModel->addObserver(modelObserver);
@@ -295,6 +304,9 @@ void sb_kill()
 
 	delete ytManager; // kills running yt-dlp processes
 	ytManager = nullptr;
+
+	delete updateChecker;
+	updateChecker = nullptr;
 
 	configModel->writeConfig();
 	delete configModel;
@@ -542,6 +554,14 @@ void sb_openYouTubeSearch(const QString& query)
 	sb_openDialog();
 	if (configDialog)
 		configDialog->openYouTubeSearch(query);
+}
+
+
+void sb_checkForUpdates()
+{
+	sb_openDialog();
+	if (updateChecker)
+		updateChecker->checkNow();
 }
 
 

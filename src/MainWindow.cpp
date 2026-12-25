@@ -38,6 +38,7 @@
 #include "HotkeyDialog.h"
 #include "NowPlayingBar.h"
 #include "BoardIO.h"
+#include "UpdateChecker.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -208,6 +209,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	/* Brand header on top: logo, wordmark, YouTube + theme button */
 	m_header = new Retro::Header("Soundboard", this);
 	static_cast<QBoxLayout*>(layout())->insertWidget(0, m_header);
+	buildUpdateBanner();
 	// header goes edge to edge, everything else gets its own margins
 	layout()->setContentsMargins(0, 0, 0, 6);
 	ui->gridLayout->setContentsMargins(10, 10, 10, 6);
@@ -1495,4 +1497,145 @@ void MainWindow::updateAudioControls()
 	m_lblDucking->setText(QString("-%1%").arg(100 - m_model->getDuckingPercent()));
 	m_cbNormalize->setChecked(m_model->getNormalizeLoudness());
 	m_cbFadeOut->setChecked(m_model->getFadeOutMs() > 0);
+}
+
+
+void MainWindow::buildUpdateBanner()
+{
+	m_updateBanner = new QFrame(this);
+	m_updateBanner->setObjectName("updateBanner");
+	m_updateBanner->setStyleSheet(
+		"#updateBanner { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(155,44,255,70), "
+		"stop:1 rgba(255,122,24,55)); border: 1px solid rgba(217,70,143,160); border-radius: 10px; }"
+		"#updateBanner QLabel { background: transparent; border: none; }"
+	);
+	QHBoxLayout* row = new QHBoxLayout(m_updateBanner);
+	row->setContentsMargins(12, 6, 8, 6);
+	row->setSpacing(8);
+	m_updateText = new QLabel(m_updateBanner);
+	m_updateText->setWordWrap(true);
+	m_updateText->setTextFormat(Qt::PlainText);
+	m_updPrimary = new QPushButton(m_updateBanner);
+	m_updPrimary->setObjectName("accentButton");
+	m_updSecondary = new QPushButton(m_updateBanner);
+	m_updSecondary->setObjectName("ghostButton");
+	m_updClose = new QPushButton(m_updateBanner);
+	m_updClose->setObjectName("ghostButton");
+	for (QPushButton* b : {m_updPrimary, m_updSecondary, m_updClose})
+	{
+		b->setCursor(Qt::PointingHandCursor);
+		b->setMinimumHeight(26);
+	}
+	row->addWidget(m_updateText, 1);
+	row->addWidget(m_updPrimary);
+	row->addWidget(m_updSecondary);
+	row->addWidget(m_updClose);
+	m_updateBanner->hide();
+
+	QWidget* holder = new QWidget(this);
+	QVBoxLayout* hl = new QVBoxLayout(holder);
+	hl->setContentsMargins(10, 8, 10, 0);
+	hl->addWidget(m_updateBanner);
+	holder->setVisible(false);
+	static_cast<QBoxLayout*>(layout())->insertWidget(1, holder);
+	m_updateHolder = holder;
+
+	UpdateChecker* uc = UpdateChecker::instance();
+	if (!uc)
+		return;
+
+	connect(uc, &UpdateChecker::updateAvailable, this, [this, uc](UpdateInfo info, bool manual) {
+		Q_UNUSED(manual)
+		Q_UNUSED(uc)
+		m_updState = UpdState::Available;
+		showUpdateBanner(
+			QString("Update available: %1 (you have %2)").arg(info.tag, UpdateChecker::currentVersion()),
+			info.assetUrl.isEmpty() ? QString() : QString("Install"), "What's new", "Later"
+		);
+	});
+	connect(uc, &UpdateChecker::upToDate, this, [this](QString version) {
+		m_updState = UpdState::Info;
+		showUpdateBanner(QString("You have the latest version (%1).").arg(version), QString(), QString(), "OK");
+		QTimer::singleShot(8000, this, [this]() {
+			if (m_updState == UpdState::Info)
+				showUpdateBanner(QString(), QString(), QString(), QString());
+		});
+	});
+	connect(uc, &UpdateChecker::checkFailed, this, [this](QString error, bool manual) {
+		if (!manual)
+			return; // automatic checks fail silently (offline, rate limit, ...)
+		m_updState = UpdState::Info;
+		showUpdateBanner("Could not check for updates: " + error, QString(), "Open releases", "OK");
+	});
+	connect(uc, &UpdateChecker::downloadProgress, this, [this, uc](int percent) {
+		m_updState = UpdState::Downloading;
+		showUpdateBanner(
+			QString("Downloading %1 ... %2").arg(uc->available().tag, percent >= 0 ? QString("%1%").arg(percent) : ""),
+			QString(), QString(), "Cancel"
+		);
+	});
+	connect(uc, &UpdateChecker::downloadFailed, this, [this](QString error) {
+		m_updState = UpdState::Available;
+		showUpdateBanner("Update failed: " + error, "Try again", "What's new", "Later");
+	});
+	connect(uc, &UpdateChecker::installerReady, this, [this, uc](QString file) {
+		m_updFile = file;
+		m_updState = UpdState::Ready;
+		bool ok = uc->runInstaller(file);
+		showUpdateBanner(
+			ok ? QString("The TeamSpeak installer for %1 is open. If it says the plugin is in use, close TeamSpeak, "
+						 "then open the installer again from here or the file in your temp folder.")
+					 .arg(uc->available().tag)
+			   : QString("Downloaded %1, but Windows could not open it. Double-click the file to install.")
+					 .arg(uc->available().tag),
+			"Open installer", "Show file", "Close"
+		);
+	});
+
+	connect(m_updPrimary, &QPushButton::clicked, this, [this, uc]() {
+		if (m_updState == UpdState::Available)
+		{
+			m_updState = UpdState::Downloading;
+			showUpdateBanner(QString("Downloading %1 ...").arg(uc->available().tag), QString(), QString(), "Cancel");
+			uc->download();
+		}
+		else if (m_updState == UpdState::Ready)
+			uc->runInstaller(m_updFile);
+	});
+	connect(m_updSecondary, &QPushButton::clicked, this, [this, uc]() {
+		if (m_updState == UpdState::Ready)
+			QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(m_updFile).absolutePath()));
+		else if (uc->available().isValid())
+			QDesktopServices::openUrl(QUrl(uc->available().pageUrl));
+		else
+			QDesktopServices::openUrl(QUrl(QString("https://github.com/%1/releases").arg(UpdateChecker::kRepo)));
+	});
+	connect(m_updClose, &QPushButton::clicked, this, [this, uc]() {
+		if (m_updState == UpdState::Downloading)
+		{
+			uc->cancelDownload();
+			return;
+		}
+		if (m_updState == UpdState::Available)
+			uc->skip(uc->available().tag); // remind again only for a newer release
+		m_updState = UpdState::Hidden;
+		showUpdateBanner(QString(), QString(), QString(), QString());
+	});
+}
+
+
+void MainWindow::showUpdateBanner(
+	const QString& text, const QString& primary, const QString& secondary, const QString& close
+)
+{
+	bool show = !text.isEmpty();
+	m_updateText->setText(text);
+	m_updPrimary->setText(primary);
+	m_updPrimary->setVisible(!primary.isEmpty());
+	m_updSecondary->setText(secondary);
+	m_updSecondary->setVisible(!secondary.isEmpty());
+	m_updClose->setText(close);
+	m_updClose->setVisible(!close.isEmpty());
+	m_updateBanner->setVisible(show);
+	m_updateHolder->setVisible(show);
 }

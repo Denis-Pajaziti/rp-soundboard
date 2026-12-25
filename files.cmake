@@ -31,6 +31,8 @@ set(sources
 	src/NowPlayingBar.h
 	src/QuickSearch.cpp
 	src/QuickSearch.h
+	src/UpdateChecker.cpp
+	src/UpdateChecker.h
 	src/BoardIO.cpp
 	src/BoardIO.h
 	src/HotkeyDialog.cpp

@@ -43,6 +43,7 @@ void sb_onStopTalking();
 void sb_onHotkeyPressed(const char* keyword);
 void sb_openYouTube();
 void sb_openHotkeys();
+void sb_checkForUpdates();
 void sb_openQuickSearch();
 void sb_openYouTubeSearch(const QString& query);
 int sb_enqueueFile(const SoundInfo& sound);

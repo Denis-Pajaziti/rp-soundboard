@@ -237,6 +237,7 @@ extern "C"
 		MENU_ID_YOUTUBE,
 		MENU_ID_RESET_FIRST_TIME_USAGE,
 		MENU_ID_HOTKEYS,
+		MENU_ID_CHECK_UPDATES,
 	};
 
 	/*
@@ -265,14 +266,15 @@ extern "C"
 		 */
 
 #ifdef RPSB_DEBUG
-		BEGIN_CREATE_MENUS(5); /* IMPORTANT: Number of menu items must be correct! */
+		BEGIN_CREATE_MENUS(6); /* IMPORTANT: Number of menu items must be correct! */
 #else
-		BEGIN_CREATE_MENUS(4); /* IMPORTANT: Number of menu items must be correct! */
+		BEGIN_CREATE_MENUS(5); /* IMPORTANT: Number of menu items must be correct! */
 #endif
 		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG, "Open Retro Soundboard", "rpmb_icon_16.png");
 		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_ABOUT, "About", "rpmb_icon_16.png");
 		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_YOUTUBE, "YouTube", "rpmb_icon_16.png");
 		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_HOTKEYS, "Hotkeys", "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_CHECK_UPDATES, "Check for updates", "rpmb_icon_16.png");
 #ifdef RPSB_DEBUG
 		CREATE_MENU_ITEM(
 			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_RESET_FIRST_TIME_USAGE, "Reset first time usage (debug)", "rpmb_icon_16.png"
@@ -470,6 +472,9 @@ extern "C"
 				break;
 			case MENU_ID_HOTKEYS:
 				sb_openHotkeys();
+				break;
+			case MENU_ID_CHECK_UPDATES:
+				sb_checkForUpdates();
 				break;
 			case MENU_ID_RESET_FIRST_TIME_USAGE:
 				sb_resetFirstTimeUsage();

@@ -9,9 +9,30 @@ Retro Soundboard is a fork of [RP Soundboard](https://github.com/MGraefe/RP-Soun
 # Features
 - Almost any file type (mp3, mp4, wav, flac, ogg, avi, mkv, ...) is supported
 - Supports playback of video files (just sound of course, this aint a video player)
-- Crop sounds to play only your favorite portion of a sound
-- Adjust volume gain for each sound file
+- Trim sounds right in the waveform: drag the start and end markers (*Edit, trim & loop...* in the button menu)
+- Adjust volume gain for each sound file, loop and fade in per button
 - Set keyboard hotkeys for each of your buttons
+- **Quick search** (Ctrl+K, the magnifier in the header, or a hotkey): type a few letters, Enter plays, Shift+Enter
+  queues - works across all configurations and falls back to a YouTube search
+- **Now playing** bar with progress you can click or drag to jump, loop toggle and the queue.
+  **Shift+click** a button to play it after the current sound
+- **Share boards**: *Share board...* saves a configuration as one `.rsboard` file - YouTube sounds as links (your
+  friends download them automatically on import), local files optionally included
+- **Updates**: the soundboard tells you when a new release is out and installs it with one click
+  (*Plugins → Retro Soundboard → Check for updates* checks right away)
+
+## Audio
+The **Audio** section in the soundboard window:
+
+- **Steady volume for listeners** (on by default): since Teamspeak 3.5.1 every listener's client evens out voice
+  volume ("automatic voice volume leveling"). A sound that is quieter than your voice gets turned up more and more on
+  their side, and the first words after it come through far too loud. Retro Soundboard now sends sounds at about the
+  level of your own voice, so there is nothing for their leveling to correct. The *others* volume slider still sets
+  the sound relative to your voice.
+- **Quieter while I talk**: sounds duck while you speak and come back smoothly
+- **Even out loudness of sounds**: every file is measured once in the background, quiet and loud files play at a
+  similar level
+- **Fade out when stopping** (press stop twice to cut right away)
 
 ## Look
 Retro Soundboard comes with a retrowave theme (deep navy, purple - pink - orange sunset gradients, neon button cards).
@@ -29,6 +50,7 @@ They are also in Teamspeak under *Tools → Options → Hotkeys → Add → Show
 - Turn button hotkeys on/off (e.g. while typing in a game chat)
 - Open the soundboard, open the YouTube search
 - Mute myself during playback, mute on my client, volume +/- 20%
+- Quick search, loop on/off, ducking on/off
 
 ## YouTube integration
 Open it with the **YouTube** button in the soundboard window or via *Plugins → Retro Soundboard → YouTube*.

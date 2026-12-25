@@ -165,6 +165,24 @@ class MainWindow : public QWidget
 	QPushButton* m_hotkeyButton;
 	HotkeyDialog* m_hotkeyDialog = nullptr;
 	NowPlayingBar* m_nowPlaying = nullptr;
+	// update banner
+	void buildUpdateBanner();
+	void showUpdateBanner(const QString& text, const QString& primary, const QString& secondary, const QString& close);
+	QWidget* m_updateHolder = nullptr;
+	QFrame* m_updateBanner = nullptr;
+	QLabel* m_updateText = nullptr;
+	QPushButton* m_updPrimary = nullptr;
+	QPushButton* m_updSecondary = nullptr;
+	QPushButton* m_updClose = nullptr;
+	enum class UpdState
+	{
+		Hidden,
+		Available,
+		Downloading,
+		Ready,
+		Info
+	} m_updState = UpdState::Hidden;
+	QString m_updFile;
 	QMap<QString, int> m_trimAfterDownload; // video id -> button
 	QProgressBar* m_ytProgress;
 	QTimer* m_statusResetTimer;
