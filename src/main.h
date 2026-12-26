@@ -13,6 +13,7 @@
 
 #ifdef __cplusplus
 #include <QString>
+class QWidget;
 class SoundInfo;
 int sb_playFile(const SoundInfo& sound);
 
@@ -45,6 +46,8 @@ void sb_openYouTube();
 void sb_openHotkeys();
 void sb_checkForUpdates();
 void sb_openQuickSearch();
+/** Opens TeamSpeak's "press a key" window for one of our hotkeys and makes sure it is in front */
+void sb_requestHotkeyInput(const QString& keyword, QWidget* parent);
 void sb_openYouTubeSearch(const QString& query);
 int sb_enqueueFile(const SoundInfo& sound);
 void sb_stopPlaybackFaded();

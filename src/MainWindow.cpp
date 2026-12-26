@@ -480,7 +480,7 @@ void MainWindow::onConfigHotkey()
 
 	char buf[16];
 	sb_getInternalConfigHotkeyName(configId, buf);
-	ts3Functions.requestHotkeyInputDialog(getPluginID(), buf, configId, this);
+	sb_requestHotkeyInput(buf, this);
 }
 
 
@@ -863,7 +863,7 @@ void MainWindow::showSetHotkeyMenu(const char* hotkeyName, const QPoint& point)
 	menu.addAction(hotkeyText);
 	QAction* action = menu.exec(point);
 	if (action)
-		ts3Functions.requestHotkeyInputDialog(getPluginID(), hotkeyName, 0, this);
+		sb_requestHotkeyInput(hotkeyName, this);
 }
 
 
@@ -943,7 +943,7 @@ void MainWindow::openHotkeySetDialog(size_t buttonId, QWidget* parent)
 {
 	char intName[16];
 	sb_getInternalHotkeyName((int)buttonId, intName);
-	ts3Functions.requestHotkeyInputDialog(getPluginID(), intName, 0, parent);
+	sb_requestHotkeyInput(intName, parent);
 }
 
 
@@ -1203,9 +1203,9 @@ void MainWindow::onVolumeSliderContextMenuLocal(const QPoint& point)
 	QAction* actDecr = menu.addAction(hotkeyTextDecr);
 	QAction* action = menu.exec(ui->sl_volumeLocal->mapToGlobal(point));
 	if (action == actIncr)
-		ts3Functions.requestHotkeyInputDialog(getPluginID(), HOTKEY_VOLUME_INCREASE, 0, this);
+		sb_requestHotkeyInput(HOTKEY_VOLUME_INCREASE, this);
 	else if (action == actDecr)
-		ts3Functions.requestHotkeyInputDialog(getPluginID(), HOTKEY_VOLUME_DECREASE, 0, this);
+		sb_requestHotkeyInput(HOTKEY_VOLUME_DECREASE, this);
 }
 
 
@@ -1224,9 +1224,9 @@ void MainWindow::onVolumeSliderContextMenuRemote(const QPoint& point)
 	QAction* actDecr = menu.addAction(hotkeyTextDecr);
 	QAction* action = menu.exec(ui->sl_volumeRemote->mapToGlobal(point));
 	if (action == actIncr)
-		ts3Functions.requestHotkeyInputDialog(getPluginID(), HOTKEY_VOLUME_INCREASE, 0, this);
+		sb_requestHotkeyInput(HOTKEY_VOLUME_INCREASE, this);
 	else if (action == actDecr)
-		ts3Functions.requestHotkeyInputDialog(getPluginID(), HOTKEY_VOLUME_DECREASE, 0, this);
+		sb_requestHotkeyInput(HOTKEY_VOLUME_DECREASE, this);
 }
 
 void MainWindow::applyTheme(ThemeMode mode)

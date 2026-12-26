@@ -5,6 +5,7 @@
 
 
 #include "ExpandableSection.h"
+#include <QEvent>
 #include <QPropertyAnimation>
 
 ExpandableSection::ExpandableSection(const QString& title, int animationDuration, QWidget* parent) :
@@ -47,8 +48,19 @@ void ExpandableSection::setContentLayout(QLayout& contentLayout)
 {
 	delete contentArea.layout();
 	contentArea.setLayout(&contentLayout);
-	const auto collapsedHeight = sizeHint().height() - contentArea.maximumHeight();
-	auto contentHeight = contentLayout.sizeHint().height();
+	contentArea.installEventFilter(this);
+	updateHeights();
+}
+
+
+void ExpandableSection::updateHeights()
+{
+	if (!contentArea.layout())
+		return;
+	const QMargins m = contentsMargins();
+	const int collapsedHeight =
+		qMax(toggleButton.sizeHint().height(), headerLine.sizeHint().height()) + m.top() + m.bottom();
+	const int contentHeight = contentArea.layout()->sizeHint().height();
 	for (int i = 0; i < toggleAnimation.animationCount() - 1; ++i)
 	{
 		QPropertyAnimation* anim = static_cast<QPropertyAnimation*>(toggleAnimation.animationAt(i));
@@ -61,6 +73,22 @@ void ExpandableSection::setContentLayout(QLayout& contentLayout)
 	contentAnimation->setDuration(animationDuration);
 	contentAnimation->setStartValue(0);
 	contentAnimation->setEndValue(contentHeight);
+
+	// already open: take the new size right away
+	if (toggleButton.isChecked() && toggleAnimation.state() != QAbstractAnimation::Running)
+	{
+		setMinimumHeight(collapsedHeight + contentHeight);
+		setMaximumHeight(collapsedHeight + contentHeight);
+		contentArea.setMaximumHeight(contentHeight);
+	}
+}
+
+
+bool ExpandableSection::eventFilter(QObject* watched, QEvent* event)
+{
+	if (watched == &contentArea && event->type() == QEvent::LayoutRequest)
+		updateHeights();
+	return QWidget::eventFilter(watched, event);
 }
 
 
@@ -70,6 +98,7 @@ void ExpandableSection::setExpanded(bool expanded)
 	toggleButton.setChecked(expanded);
 	toggleButton.blockSignals(false);
 	toggleButton.setArrowType(expanded ? Qt::ArrowType::DownArrow : Qt::ArrowType::RightArrow);
+	updateHeights();
 	toggleAnimation.setDirection(expanded ? QAbstractAnimation::Forward : QAbstractAnimation::Backward);
 	toggleAnimation.start();
 }

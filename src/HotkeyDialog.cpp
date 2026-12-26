@@ -223,8 +223,7 @@ void HotkeyDialog::addRow(QFrame* section, const QString& keyword, const QString
 		set, &QPushButton::clicked, this,
 		[this, kw]()
 		{
-			if (ts3Functions.requestHotkeyInputDialog)
-				ts3Functions.requestHotkeyInputDialog(getPluginID(), kw.constData(), 0, this);
+			sb_requestHotkeyInput(QString::fromUtf8(kw), this);
 		}
 	);
 	l->addWidget(set, 0, Qt::AlignVCenter);

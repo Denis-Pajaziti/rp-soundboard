@@ -16,7 +16,13 @@ class ExpandableSection : public QWidget
   public slots:
 	void setExpanded(bool expanded);
 
+  protected:
+	bool eventFilter(QObject* watched, QEvent* event) override;
+
   private:
+	/** Measures the content again: buttons may be added later, texts change with the language */
+	void updateHeights();
+
 	QGridLayout mainLayout;
 	QToolButton toggleButton;
 	QFrame headerLine;

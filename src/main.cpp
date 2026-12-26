@@ -24,6 +24,7 @@
 #include <QString>
 
 #include "main.h"
+#include "plugin.h"
 #include "ts3log.h"
 #include "inputfile.h"
 #include "samples.h"
@@ -36,6 +37,11 @@
 #include "TalkStateManager.h"
 #include <QRandomGenerator>
 #include <QTimer>
+#include <QApplication>
+#include <QPointer>
+#include <QSet>
+#include <QWidget>
+#include <memory>
 #include "LoudnessAnalyzer.h"
 #include "QuickSearch.h"
 #include "Lang.h"
@@ -555,6 +561,51 @@ void sb_openYouTubeSearch(const QString& query)
 	sb_openDialog();
 	if (configDialog)
 		configDialog->openYouTubeSearch(query);
+}
+
+
+void sb_requestHotkeyInput(const QString& keyword, QWidget* parent)
+{
+	if (!ts3Functions.requestHotkeyInputDialog)
+		return;
+	QByteArray kw = keyword.toUtf8();
+	QPointer<QWidget> owner = parent ? parent->window() : nullptr;
+
+	// TeamSpeak can open its "press a key" window behind ours, then nothing seems to happen.
+	// Remember which windows are open now, find the new one and bring it to the front.
+	auto before = std::make_shared<QSet<QWidget*>>();
+	for (QWidget* w : QApplication::topLevelWidgets())
+		if (w->isVisible())
+			before->insert(w);
+
+	auto tries = std::make_shared<int>(0);
+	QTimer* finder = new QTimer();
+	finder->setInterval(100);
+	QObject::connect(finder, &QTimer::timeout, [finder, before, tries, kw]() {
+		for (QWidget* w : QApplication::topLevelWidgets())
+		{
+			if (!w->isVisible() || before->contains(w) || w->inherits("QMenu") || w->inherits("QTipLabel"))
+				continue;
+			w->raise();
+			w->activateWindow();
+			logMessage("Hotkey input window for %s found and brought to front", LogLevel_INFO, kw.constData());
+			finder->stop();
+			finder->deleteLater();
+			return;
+		}
+		if (++*tries >= 25)
+		{
+			logMessage("No hotkey input window appeared for %s", LogLevel_WARNING, kw.constData());
+			finder->stop();
+			finder->deleteLater();
+		}
+	});
+
+	// not from inside the click: let the button finish first
+	QTimer::singleShot(0, [kw, owner, finder]() {
+		finder->start(); // started first, so it also runs if TeamSpeak shows its window modally
+		ts3Functions.requestHotkeyInputDialog(getPluginID(), kw.constData(), 0, owner.data());
+	});
 }
 
 
