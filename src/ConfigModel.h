@@ -222,6 +222,12 @@ class ConfigModel
 		return m_spotifyEnabled;
 	}
 	void setSpotifyEnabled(bool enabled);
+	/** How loud the others hear Spotify, 100 = about like the voice, up to 150 */
+	int getSpotifyVolume() const
+	{
+		return m_spotifyVolume;
+	}
+	void setSpotifyVolume(int percent);
 	void setDuckingEnabled(bool enabled);
 	void setDuckingPercent(int percent);
 	void setNormalizeLoudness(bool enabled);
@@ -295,4 +301,5 @@ class ConfigModel
 	int m_fadeOutMs = 350;
 	bool m_steadyLevel = true;
 	bool m_spotifyEnabled = false;
+	int m_spotifyVolume = 100;
 };

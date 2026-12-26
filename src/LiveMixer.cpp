@@ -87,7 +87,15 @@ void LiveMixer::gateMic(
 }
 
 
-void LiveMixer::updateLevel(double meanSquare, int count, float offsetDb)
+void LiveMixer::setVolume(int percent)
+{
+	// squared, so that half the way sounds about half as loud
+	const float v = float(std::max(0, percent)) / 100.0f;
+	m_volumeTarget = v * v;
+}
+
+
+void LiveMixer::updateLevel(double meanSquare, int count)
 {
 	const double seconds = double(count) / kSampleRate;
 	if (m_shortMs < 0.0)
@@ -105,16 +113,14 @@ void LiveMixer::updateLevel(double meanSquare, int count, float offsetDb)
 	const float musicDb = float(10.0 * std::log10(std::max(std::max(m_shortMs, m_longMs), 1e-12)));
 
 	// Spotify's volume slider and multi channel devices can make the recording very quiet, hence the large range
-	const float desired = std::max(-20.0f, std::min(65.0f, m_speechDb - 1.0f + offsetDb - musicDb));
+	const float desired = std::max(-20.0f, std::min(65.0f, m_speechDb - 1.0f - musicDb));
 	const float level = m_levelDb;
 	const float tau = m_heardSamples < kSampleRate ? 0.1f : (desired < level ? 0.3f : 2.5f);
 	m_levelDb = level + (desired - level) * (1.0f - float(std::exp(-seconds / tau)));
 }
 
 
-bool LiveMixer::mix(
-	short* samples, int count, int channels, float speechDb, float offsetDb, float duckFrom, float duckTo
-)
+bool LiveMixer::mix(short* samples, int count, int channels, float speechDb, float duckFrom, float duckTo)
 {
 	if (!m_active || count <= 0)
 		return false;
@@ -163,15 +169,19 @@ bool LiveMixer::mix(
 	meanSquare /= double(m_block.size());
 
 	const float levelFrom = std::pow(10.0f, m_levelDb / 20.0f);
-	updateLevel(meanSquare, count, offsetDb);
+	updateLevel(meanSquare, count);
 	const float levelTo = std::pow(10.0f, m_levelDb / 20.0f);
+
+	const float volumeFrom = m_volume;
+	m_volume += (m_volumeTarget - m_volume) * (1.0f - std::exp(-float(count) / kSampleRate / 0.04f));
 
 	for (int i = 0; i < count; i++)
 	{
 		const float t = float(i) / float(count);
 		m_fade = std::min(1.0f, m_fade + 1.0f / 9600);
 		const float gain =
-			32768.0f * m_fade * (levelFrom + (levelTo - levelFrom) * t) * (duckFrom + (duckTo - duckFrom) * t);
+			32768.0f * m_fade * (levelFrom + (levelTo - levelFrom) * t) * (duckFrom + (duckTo - duckFrom) * t) *
+			(volumeFrom + (m_volume - volumeFrom) * t);
 		float left = m_block[size_t(i) * 2] * gain;
 		float right = m_block[size_t(i) * 2 + 1] * gain;
 		short* out = samples + i * channels;

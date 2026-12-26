@@ -170,6 +170,8 @@ class MainWindow : public QWidget
 	NowPlayingBar* m_nowPlaying = nullptr;
 	LevelMeter* m_levelMeter = nullptr;
 	QPushButton* m_spotifyButton = nullptr;
+	QWidget* m_spotifyRow = nullptr; // volume for the others, only visible while Spotify is ticked
+	void buildSpotifyRow();
 	void updateSpotifyButton();
 	void askAndInstallUpdate();
 	QComboBox* m_languageCombo = nullptr;

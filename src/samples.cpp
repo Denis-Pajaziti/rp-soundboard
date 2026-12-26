@@ -349,11 +349,8 @@ int Sampler::fetchInputSamples(short* samples, int count, int channels, bool* fi
 		const float liveDuckTarget = std::min(m_duckGain.load(), m_state == ePLAYING ? 0.35f : 1.0f);
 		const float tau = liveDuckTarget < m_liveDuck ? 0.06f : 0.6f;
 		m_liveDuck += (liveDuckTarget - m_liveDuck) * (1.0f - std::exp(-float(count) / float(kSampleRate) / tau));
-		const bool audible = m_globalDbSettingRemote > -27.9; // "others" slider at 0: nobody else hears it
-		if (m_live.mix(
-				samples, count, channels, m_speechDb, float(m_remoteSliderOffsetDb), audible ? liveDuckFrom : 0.0f,
-				audible ? m_liveDuck : 0.0f
-			))
+		// has its own volume slider, the one for sounds doesn't apply
+		if (m_live.mix(samples, count, channels, m_speechDb, liveDuckFrom, m_liveDuck))
 			written = count;
 	}
 	m_levelTap.write(samples, count, channels);

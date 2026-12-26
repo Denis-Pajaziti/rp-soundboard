@@ -290,6 +290,7 @@ void sb_init()
 
 			spotifyStream = new SpotifyStream(sampler);
 			QObject::connect(spotifyStream, &SpotifyStream::sendingChanged, tsMgr, &TalkStateManager::setStreaming);
+			sampler->live().setVolume(configModel->getSpotifyVolume());
 			spotifyStream->setEnabled(configModel->getSpotifyEnabled());
 
 			ytManager = new YouTubeManager(configModel);

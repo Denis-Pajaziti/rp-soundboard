@@ -684,5 +684,9 @@ const Lang::Entry Lang::kTable[] = {
 	 "Laut"},
 	{"Good level",
 	 "Guter Pegel"},
+	{"Spotify for the others:",
+	 "Spotify für die anderen:"},
+	{"How loud the others hear Spotify. 100 % is about as loud as your voice. What you hear yourself is set in Spotify.",
+	 "Wie laut die anderen Spotify hören. 100 % ist etwa so laut wie deine Stimme. Was du selbst hörst, stellst du in Spotify ein."},
 	{nullptr, nullptr},
 };

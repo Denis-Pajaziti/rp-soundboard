@@ -31,8 +31,12 @@ class LiveMixer
 	void gateMic(short* samples, int count, int channels, float micDb, float noiseFloorDb, float speechDb, bool muted);
 
 	/** Mixes the music in, at about the level of the voice. Returns true if samples were changed.
-	 *  offsetDb: "others" slider, duck: gain at the start and end of the block */
-	bool mix(short* samples, int count, int channels, float speechDb, float offsetDb, float duckFrom, float duckTo);
+	 *  duck: gain at the start and end of the block */
+	bool mix(short* samples, int count, int channels, float speechDb, float duckFrom, float duckTo);
+
+	/** How loud the others hear the music: 100 = about like the voice, 0 = not at all. Works at once, the automatic
+	 *  level control doesn't even it out. */
+	void setVolume(int percent);
 
 	/** Correction currently applied to the music, for the log */
 	float levelDb() const
@@ -41,7 +45,7 @@ class LiveMixer
 	}
 
   private:
-	void updateLevel(double meanSquare, int count, float offsetDb);
+	void updateLevel(double meanSquare, int count);
 
 	std::mutex m_mutex;
 	std::vector<float> m_ring; // stereo frames
@@ -53,6 +57,8 @@ class LiveMixer
 	std::atomic<bool> m_active{false};
 	std::atomic<bool> m_starting{false};
 	float m_fade = 0.0f;
+	std::atomic<float> m_volumeTarget{1.0f};
+	float m_volume = 1.0f;
 
 	float m_gate = 1.0f;
 	int m_gateHold = 0;

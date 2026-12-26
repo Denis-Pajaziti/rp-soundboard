@@ -337,6 +337,8 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	{
 		QBoxLayout* root = static_cast<QBoxLayout*>(layout());
 		root->insertWidget(root->indexOf(ui->frame), m_nowPlaying);
+		buildSpotifyRow();
+		root->insertWidget(root->indexOf(ui->frame), m_spotifyRow);
 		m_levelMeter = new LevelMeter(sb_getSampler(), this);
 		m_levelMeter->setThemeMode(m_model->getThemeMode());
 		root->insertWidget(root->indexOf(ui->frame), m_levelMeter);
@@ -1682,6 +1684,45 @@ void MainWindow::showUpdateBanner(
 }
 
 
+void MainWindow::buildSpotifyRow()
+{
+	m_spotifyRow = new QWidget(this);
+	QHBoxLayout* row = new QHBoxLayout(m_spotifyRow);
+	row->setContentsMargins(22, 2, 22, 2);
+	row->setSpacing(10);
+	QLabel* label = new QLabel(L("Spotify for the others:"), m_spotifyRow);
+	QSlider* slider = new QSlider(Qt::Horizontal, m_spotifyRow);
+	slider->setRange(0, 150);
+	slider->setSingleStep(5);
+	slider->setPageStep(10);
+	slider->setValue(m_model->getSpotifyVolume());
+	QLabel* value = new QLabel(m_spotifyRow);
+	Lang::keep(value);
+	value->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+	value->setMinimumWidth(value->fontMetrics().horizontalAdvance("150 %") + 4);
+	value->setText(QString("%1 %").arg(slider->value()));
+	const QString tip = L("How loud the others hear Spotify. 100 % is about as loud as your voice. What you hear yourself is set in Spotify.");
+	label->setToolTip(tip);
+	slider->setToolTip(tip);
+	row->addWidget(label);
+	row->addWidget(slider, 1);
+	row->addWidget(value);
+
+	QTimer* save = new QTimer(m_spotifyRow); // not at every step while dragging
+	save->setSingleShot(true);
+	save->setInterval(400);
+	connect(save, &QTimer::timeout, this, [this, slider]() { m_model->setSpotifyVolume(slider->value()); });
+	connect(slider, &QSlider::valueChanged, this, [value, save](int percent) {
+		value->setText(QString("%1 %").arg(percent));
+		if (Sampler* sampler = sb_getSampler())
+			sampler->live().setVolume(percent);
+		save->start();
+	});
+	SpotifyStream* spotify = SpotifyStream::instance();
+	m_spotifyRow->setVisible(spotify && spotify->enabled());
+}
+
+
 void MainWindow::updateSpotifyButton()
 {
 	SpotifyStream* spotify = SpotifyStream::instance();
@@ -1689,6 +1730,8 @@ void MainWindow::updateSpotifyButton()
 		return;
 	const bool on = spotify->enabled();
 	m_spotifyButton->setChecked(on);
+	if (m_spotifyRow)
+		m_spotifyRow->setVisible(on);
 	m_spotifyButton->setIcon(QIcon(Retro::checkIcon(16, on)));
 	m_spotifyButton->setToolTip(
 		L("Sends the music from your Spotify app to the channel while this is ticked. Your microphone only opens when you talk.")
