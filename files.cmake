@@ -27,6 +27,9 @@ set(sources
 	src/qtres.qrc
 	src/InstallAfterExit.cpp
 	src/InstallAfterExit.h
+	src/LevelMeter.cpp
+	src/LevelMeter.h
+	src/LevelTap.h
 	src/LiveMixer.cpp
 	src/LiveMixer.h
 	src/LoudnessAnalyzer.cpp

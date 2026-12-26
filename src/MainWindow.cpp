@@ -38,6 +38,7 @@
 #include "YouTubeBrowser.h"
 #include "HotkeyDialog.h"
 #include "NowPlayingBar.h"
+#include "LevelMeter.h"
 #include "BoardIO.h"
 #include "UpdateChecker.h"
 #include "SpotifyStream.h"
@@ -336,6 +337,9 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	{
 		QBoxLayout* root = static_cast<QBoxLayout*>(layout());
 		root->insertWidget(root->indexOf(ui->frame), m_nowPlaying);
+		m_levelMeter = new LevelMeter(sb_getSampler(), this);
+		m_levelMeter->setThemeMode(m_model->getThemeMode());
+		root->insertWidget(root->indexOf(ui->frame), m_levelMeter);
 	}
 
 	QAction* actChooseFile = new QAction(L("Choose File"), this);
@@ -1251,6 +1255,8 @@ void MainWindow::applyTheme(ThemeMode mode)
 {
 	if (m_nowPlaying)
 		m_nowPlaying->setThemeMode(mode);
+	if (m_levelMeter)
+		m_levelMeter->setThemeMode(mode);
 	SoundButton::setRetroStyle(themeIsRetro(mode));
 	setStyleSheet(themeStylesheet(mode));
 	ui->gridWidget->setStyleSheet(gridStylesheet(mode));

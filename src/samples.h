@@ -11,6 +11,7 @@
 
 #include <QObject>
 
+#include "LevelTap.h"
 #include "LiveMixer.h"
 #include "SampleBuffer.h"
 #include "SampleProducerThread.h"
@@ -116,6 +117,21 @@ class Sampler : public QObject
 	LiveMixer& live()
 	{
 		return m_live;
+	}
+
+	/** Everything that is handed to TeamSpeak: voice, sounds and stream */
+	LevelTap& levelTap()
+	{
+		return m_levelTap;
+	}
+	/** Does TeamSpeak send right now? (voice activation / push to talk) */
+	void setTransmitting(bool transmitting)
+	{
+		m_transmitting = transmitting;
+	}
+	bool transmitting() const
+	{
+		return m_transmitting;
 	}
 
 	static QString titleOf(const SoundInfo& sound);
@@ -238,6 +254,8 @@ class Sampler : public QObject
 	double m_remoteSliderOffsetDb = 0.0; // slider position when steady level is on
 
 	LiveMixer m_live;
+	LevelTap m_levelTap;
+	std::atomic<bool> m_transmitting{false};
 	float m_micDb = -120.0f; // level of the last microphone block
 	float m_liveDuck = 1.0f;
 

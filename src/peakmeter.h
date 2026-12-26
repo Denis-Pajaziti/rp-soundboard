@@ -45,7 +45,12 @@ class PeakMeter
 	{
 		if (output > threshold)
 			sample *= threshold / output;
-		return (short)(sample + 0.5f);
+		// the attack takes a moment: cut off what is still too loud, a plain cast would wrap around (loud crack)
+		if (sample > 32767.0f)
+			return 32767;
+		if (sample < -32768.0f)
+			return -32768;
+		return (short)(sample + (sample < 0.0f ? -0.5f : 0.5f));
 	}
 
 	inline float getOutput() const

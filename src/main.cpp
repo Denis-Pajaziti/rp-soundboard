@@ -453,7 +453,10 @@ void sb_onConnectStatusChange(uint64 serverConnectionHandlerID, int newStatus, u
 	if (serverConnectionHandlerID == activeServerId)
 	{
 		if (newStatus == STATUS_DISCONNECTED)
+		{
+			sampler->setTransmitting(false);
 			sb_stopPlayback();
+		}
 		configDialog->setServerConnected(newStatus == STATUS_CONNECTION_ESTABLISHED);
 	}
 }
@@ -475,6 +478,13 @@ void sb_onHotkeyRecordedEvent(const char* keyword, const char* key)
 {
 	if (configDialog)
 		configDialog->onHotkeyRecordedEvent(keyword, key);
+}
+
+
+void sb_onSelfTalkStatus(uint64 serverConnectionHandlerID, bool sending)
+{
+	if (sampler && serverConnectionHandlerID == activeServerId)
+		sampler->setTransmitting(sending);
 }
 
 

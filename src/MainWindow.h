@@ -38,6 +38,7 @@ class SoundButton;
 class YouTubeBrowser;
 class HotkeyDialog;
 class NowPlayingBar;
+class LevelMeter;
 class QPushButton;
 
 namespace Ui
@@ -167,6 +168,7 @@ class MainWindow : public QWidget
 	QPushButton* m_hotkeyButton;
 	HotkeyDialog* m_hotkeyDialog = nullptr;
 	NowPlayingBar* m_nowPlaying = nullptr;
+	LevelMeter* m_levelMeter = nullptr;
 	QPushButton* m_spotifyButton = nullptr;
 	void updateSpotifyButton();
 	void askAndInstallUpdate();

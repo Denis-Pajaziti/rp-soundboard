@@ -514,6 +514,8 @@ extern "C"
 		anyID myId = 0;
 		if (checkError(ts3Functions.getClientID(serverConnectionHandlerID, &myId), "getClientID error"))
 			return;
+		if (clientID == myId && isReceivedWhisper == 0)
+			sb_onSelfTalkStatus(serverConnectionHandlerID, status == 1);
 		if (clientID == myId && status == 0 && isReceivedWhisper == 0)
 			sb_onStopTalking();
 	}

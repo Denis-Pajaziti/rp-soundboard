@@ -356,6 +356,7 @@ int Sampler::fetchInputSamples(short* samples, int count, int channels, bool* fi
 			))
 			written = count;
 	}
+	m_levelTap.write(samples, count, channels);
 
 	if (m_state == ePLAYING && m_inputFile && m_inputFile->done())
 	{
