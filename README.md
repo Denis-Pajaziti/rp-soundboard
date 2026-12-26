@@ -5,127 +5,147 @@
 <h1 align="center">Retro Soundboard</h1>
 
 <p align="center">
-  Soundboard for TeamSpeak 3 with YouTube search, Spotify streaming and a retrowave look.<br>
-  <a href="https://github.com/Denis-Pajaziti/retro-soundboard/releases/latest"><b>Download</b></a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="docs/BUILDING.md">Building</a>
+  <b>Deutsch</b> · <a href="README.en.md">English</a>
 </p>
 
-Install it and it is ready to use: no extra tools, no fiddling with push-to-talk settings. It comes with a few sounds,
-add your own or play anything straight from YouTube. German and English.
+<p align="center">
+  Soundboard für TeamSpeak 3 mit YouTube-Suche, Spotify-Übertragung und Retrowave-Look.<br>
+  <a href="https://github.com/Denis-Pajaziti/retro-soundboard/releases/latest"><b>Download</b></a> ·
+  <a href="CHANGELOG.md">Änderungen</a> ·
+  <a href="docs/BUILDING.md">Selbst bauen</a>
+</p>
 
-## Features
+Installieren und loslegen: keine Zusatzprogramme, kein Gefummel an den Push-to-Talk-Einstellungen. Ein paar Sounds sind
+dabei, eigene kannst du hinzufügen oder direkt von YouTube abspielen.
 
-**Sounds**
-- Plays almost any audio or video file (mp3, wav, flac, ogg, mp4, mkv, ...)
-- Trim sounds in the waveform, set volume, color, loop and fade in per button (*Edit, trim & loop...*)
-- Now playing bar with seeking, loop and a queue (**Shift+click** plays a button after the current sound)
-- Quick search (**Ctrl+K**) across all configurations
-- Share a whole configuration as one `.rsboard` file
+## ✨ Neu
 
-**Music**
-- [YouTube](#youtube-integration): search, preview, play and save to buttons
-- [Spotify](#spotify): send the music from your Spotify app to the channel
+### 🎧 Spotify in den Channel
+Haken bei **Spotify** setzen, und alle hören die Musik aus deiner Spotify-App. Wie laut sie bei den anderen ankommt,
+stellst du mit einem eigenen Regler ein. Dein Mikrofon geht dabei nur auf, wenn du sprichst. [Mehr dazu](#spotify)
 
-**Comfort**
-- [Hotkeys](#hotkeys) for every button and action
-- [Audio](#audio): steady volume, sounds get quieter while you talk, level meter with clipping warning
-- Updates from inside TeamSpeak
+### 📊 Pegelanzeige
+Zeigt, wie laut Stimme, Sounds und Spotify zusammen rausgehen, mit den letzten 10 Sekunden und einer Warnung, bevor es
+übersteuert.
+
+<p align="center">
+  <img src="docs/images/spotify-meter-de.png" alt="Spotify-Regler und Pegelanzeige" width="600">
+</p>
+
+### 🔊 Gleichmäßige Lautstärke
+Sounds werden bei den Zuhörern nicht mehr von selbst immer lauter. Auf Wunsch werden sie leiser, während du redest.
+[Mehr dazu](#audio)
+
+### 🎵 Player mit Warteschlange
+Im laufenden Sound springen, wiederholen und Sounds einreihen: **Umschalt+Klick** spielt einen Button nach dem aktuellen
+Sound. Start und Ende schneidest du direkt in der Wellenform zu.
+
+<p align="center">
+  <img src="docs/images/player-de.png" alt="Player-Leiste und Zuschneiden in der Wellenform" width="720">
+</p>
+
+### Außerdem neu
+| | |
+|---|---|
+| 🔍 **Schnellsuche** | **Strg+K**, ein paar Buchstaben tippen, Enter: findet Sounds in allen Konfigurationen |
+| ⌨️ **Hotkey-Fenster** | alle Hotkeys an einem Ort sehen und festlegen |
+| 📦 **Boards teilen** | eine ganze Konfiguration als eine `.rsboard`-Datei an Freunde schicken |
+| 🔄 **Updates** | neue Versionen direkt aus TeamSpeak installieren |
+| 🌍 **Deutsch und Englisch** | jederzeit umschaltbar |
+
+Was in welcher Version dazukam, steht in den [Änderungen](CHANGELOG.md) (Englisch).
+
+## Alle Funktionen
+- Spielt fast jede Audio- und Videodatei (mp3, wav, flac, ogg, mp4, mkv, ...)
+- [YouTube](#youtube): suchen, vorhören, abspielen und auf Buttons speichern
+- Pro Button Lautstärke, Farbe, Zuschnitt, Wiederholen, Einblenden und Hotkey
+- Drei Designs: *Retro*, *Dunkel* und *Hell*
 
 ## Installation
 
-**Windows:** close TeamSpeak, download the `.ts3_plugin` file from the
-[latest release](https://github.com/Denis-Pajaziti/retro-soundboard/releases/latest) and double-click it. If that doesn't
-work, drag the file onto `package_inst.exe` in your TeamSpeak folder.
+**Windows:** TeamSpeak schließen, die `.ts3_plugin`-Datei aus dem
+[neuesten Release](https://github.com/Denis-Pajaziti/retro-soundboard/releases/latest) herunterladen und doppelt
+anklicken. Klappt das nicht, zieh die Datei auf `package_inst.exe` in deinem TeamSpeak-Ordner.
 
-**Linux:** run this in your TeamSpeak folder, or open the file as a zip and copy the contents of `plugins` to
-`~/.ts3client/plugins/`:
+**Linux:** im TeamSpeak-Ordner ausführen, oder die Datei als Zip öffnen und den Inhalt von `plugins` nach
+`~/.ts3client/plugins/` kopieren:
 ```bash
-LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH ./package_inst <path-to-download>
+LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH ./package_inst <pfad-zur-datei>
 ```
 
-**Updates:** the soundboard tells you about new releases. It asks first, then closes TeamSpeak and opens the installer.
-*Plugins → Retro Soundboard → Check for updates* checks right away.
+**Updates:** Das Soundboard meldet sich, wenn es eine neue Version gibt. Es fragt erst, schließt dann TeamSpeak und
+öffnet das Installationsprogramm. Sofort nachsehen: *Plugins → Retro Soundboard → Nach Updates suchen*.
 
 ## Spotify
-Needs Windows 10 (2004) or newer and the Spotify desktop app.
+Braucht Windows 10 (2004) oder neuer und die Spotify-App für den Desktop.
 
-- Tick **Spotify** in the header and the music goes to the channel. It pauses and continues with Spotify.
-- *Spotify for the others* sets how loud the others hear it, 100 % is about as loud as your voice. What you hear
-  yourself is set in Spotify.
-- Only Spotify is recorded, no other program.
-- Your microphone only opens when you talk, also with push-to-talk.
-- The tick is remembered after a restart.
+- Haken bei **Spotify** oben im Fenster setzen. Pausierst du Spotify, pausiert auch die Übertragung.
+- *Spotify für die anderen* stellt ein, wie laut die anderen es hören. 100 % ist etwa so laut wie deine Stimme. Was du
+  selbst hörst, stellst du in Spotify ein.
+- Aufgenommen wird nur Spotify, kein anderes Programm.
+- Dein Mikrofon geht nur auf, wenn du sprichst, auch mit Push-to-Talk.
+- Der Haken bleibt nach einem Neustart gesetzt.
 
 ## Audio
-The **Audio** section in the soundboard window:
+Im Bereich **Audio** im Soundboard-Fenster:
 
-- **Steady volume for listeners** (on by default): since TeamSpeak 3.5.1 every listener's client evens out voice
-  volume ("automatic voice volume leveling"). A sound that is quieter than your voice gets turned up more and more on
-  their side, and the first words after it come through far too loud. Retro Soundboard sends sounds at about the
-  level of your own voice, so there is nothing for their leveling to correct. The *others* volume slider still sets
-  the sound relative to your voice.
-- **Quieter while I talk**: sounds duck while you speak and come back smoothly
-- **Even out loudness of sounds**: every file is measured once in the background, quiet and loud files play at a
-  similar level
-- **Fade out when stopping** (press stop twice to cut right away)
-- **Level meter**: shows how loud voice, sounds and Spotify together go out, with the last 10 seconds and a clipping
-  warning. It is grey while TeamSpeak sends nothing.
+- **Gleichmäßige Lautstärke für Zuhörer** (von Anfang an aktiv): Seit TeamSpeak 3.5.1 gleicht das TeamSpeak der Zuhörer
+  jede Stimme automatisch an. Ein leiser Sound wird dort immer lauter, und deine nächsten Worte kommen viel zu laut an.
+  Retro Soundboard sendet Sounds deshalb etwa so laut wie deine Stimme.
+- **Leiser, während ich rede**: Sounds werden leiser, während du sprichst, und kommen sanft zurück
+- **Lautstärke der Sounds angleichen**: leise und laute Dateien klingen ähnlich laut
+- **Beim Stoppen ausblenden**: zweimal Stopp drücken beendet sofort
 
-## YouTube integration
-Open it with the **YouTube** button in the soundboard window or via *Plugins → Retro Soundboard → YouTube*.
+Die **Pegelanzeige** ist grau, solange TeamSpeak nichts sendet.
 
-- **Search** YouTube right inside TeamSpeak (with thumbnails, channel, duration, views) or paste a video / playlist link
-- **Play directly** into your channel with a double-click - no need to download or save anything by hand
-- **Preview** a video only for yourself before you blast it to everyone
-- **Save to button**: put a video on the next free button, a specific button, or simply **drag a result onto a button**
-- **Drop YouTube links** from your web browser directly onto any button, or use *Paste YouTube link...* in the button menu
-- *Choose from YouTube...* in a button's context menu opens the search with that button preselected
-- **Recently played** list so you can replay things quickly
-- Buttons remember their YouTube link: if the audio file is missing (cache cleared, config copied to another PC) it is downloaded again automatically when you press the button
-- All of the usual button features (crop, volume, color, hotkeys) work for YouTube sounds too
-- Download cache with "delete unused files" cleanup
-- **Fast**: searching talks to YouTube directly (results in about half a second, even while you type), the selected
-  result is downloaded in the background so *Play* / *Preview* start right away, and on Windows the quick-starting
-  unpacked yt-dlp build is used
+## YouTube
+Öffnen mit dem **YouTube**-Button oder über *Plugins → Retro Soundboard → YouTube*.
 
-The YouTube features use [yt-dlp](https://github.com/yt-dlp/yt-dlp). You don't have to install it yourself: the YouTube window
-offers to download the latest release for you (stored in `<TeamSpeak config>/retro_soundboard/bin`). An existing yt-dlp in your
-`PATH` or a custom path (YouTube window → Settings) works too.
+- **Suchen** direkt in TeamSpeak, oder einen Video- oder Playlist-Link einfügen
+- **Doppelklick** spielt ein Ergebnis sofort in den Channel, *Vorhören* spielt es nur für dich
+- **Auf einen Button ziehen** speichert es dort. Links aus dem Browser kannst du genauso ablegen.
+- **Zuletzt gespielt** merkt sich, was lief
+- Fehlt die Audiodatei zu einem Button, wird sie beim Drücken neu geladen
 
-If downloads suddenly stop working, YouTube changed something - click *Update yt-dlp* in the YouTube settings.
-For age restricted videos you can pass extra arguments to yt-dlp, e.g. `--cookies-from-browser firefox`.
-Newer yt-dlp versions work best with a JavaScript runtime such as [Deno](https://deno.com) installed (see the yt-dlp documentation).
+Dafür wird [yt-dlp](https://github.com/yt-dlp/yt-dlp) gebraucht. Das YouTube-Fenster bietet an, es herunterzuladen. Ein
+vorhandenes yt-dlp im `PATH` oder ein eigener Pfad gehen auch.
 
-Downloaded audio is stored in `<TeamSpeak config>/retro_soundboard/youtube`.
+**Downloads klappen plötzlich nicht mehr?** Dann hat YouTube etwas geändert: In den YouTube-Einstellungen auf
+*yt-dlp updaten* klicken. Neuere yt-dlp-Versionen laufen am besten, wenn [Deno](https://deno.com) installiert ist. Für
+Videos mit Altersbeschränkung kannst du yt-dlp eigene Argumente mitgeben, z. B. `--cookies-from-browser firefox`.
+
+Die Dateien liegen im TeamSpeak-Konfigurationsordner unter `retro_soundboard/youtube`, yt-dlp unter
+`retro_soundboard/bin`.
 
 ## Hotkeys
-Click **Hotkeys** in the soundboard header (or *Plugins → Retro Soundboard → Hotkeys*) to see and set all of them in one place: every action plus only the buttons that actually have a sound, with a filter.
+Ein Klick auf **Hotkeys** oben im Fenster zeigt alle Aktionen und alle Buttons, die einen Sound haben:
 
-They are also in TeamSpeak under *Tools → Options → Hotkeys → Add → Show advanced actions → Plugins → Plugin Hotkey → Retro Soundboard*:
+- Button 1-200 drücken, Konfiguration 1-4 aktivieren, nächste / vorherige Konfiguration
+- Alle Sounds stoppen, Pause / weiter
+- Letzten Sound wiederholen, zufälligen Sound spielen, Wiederholen an/aus
+- Lautstärke +/- 20 %, bei mir stumm, mich während der Wiedergabe stummschalten
+- Ducking (leiser beim Reden) an/aus, Spotify an/aus
+- Soundboard, YouTube-Suche oder Schnellsuche öffnen
+- Button-Hotkeys an/aus, z. B. solange du im Spiel-Chat tippst
 
-- Press button 1-200, activate sound config 1-4
-- Stop all sounds (also cancels YouTube sounds that are still downloading), pause/unpause
-- Replay the last sound, play a random sound of the current config
-- Next / previous sound config
-- Turn button hotkeys on/off (e.g. while typing in a game chat)
-- Open the soundboard, open the YouTube search
-- Mute myself during playback, mute on my client, volume +/- 20%
-- Quick search, loop on/off, ducking on/off, Spotify on/off
+Entfernen kannst du Hotkeys in TeamSpeak unter *Extras → Optionen → Hotkeys*.
 
-## Chat command
-`/retro` opens the soundboard, `/retro stop` stops playback, `/retro <button number>` plays a button.
+## Chat-Befehle
+| Befehl | Wirkung |
+|---|---|
+| `/retro` | öffnet das Soundboard |
+| `/retro stop` | stoppt die Wiedergabe |
+| `/retro 5` | drückt Button 5 |
 
-## Language and look
-German (default) or English: *Settings → Language*. TeamSpeak's own hotkey list and the plugin menu follow after a
-restart. The button in the top right switches between *Retro*, *Dark* and *Light*.
+## Sprache
+Deutsch ist voreingestellt, Englisch gibt es unter *Einstellungen → Sprache*. Die Hotkey-Liste von TeamSpeak und das
+Plugin-Menü ziehen nach einem Neustart nach.
 
-## Coming from RP Soundboard
-Retro Soundboard is a separate plugin (`retro_soundboard`) and can be installed next to RP Soundboard.
-On first start it takes over your existing `rp_soundboard.ini` (buttons, configurations, settings) once.
-Hotkeys have to be set up again because TeamSpeak stores them per plugin.
+## Umstieg von RP Soundboard
+Retro Soundboard ist ein eigenes Plugin und läuft neben RP Soundboard. Beim ersten Start übernimmt es einmalig deine
+Buttons, Konfigurationen und Einstellungen. Nur Hotkeys musst du neu festlegen, weil TeamSpeak sie pro Plugin speichert.
 
-## Credits and license
-Retro Soundboard is based on [RP Soundboard](https://github.com/MGraefe/RP-Soundboard) by Marius Gräfe and is released
-under the [MIT license](LICENSE). It uses [FFmpeg](https://ffmpeg.org) (LGPL 2.1) and
+## Dank und Lizenz
+Retro Soundboard basiert auf [RP Soundboard](https://github.com/MGraefe/RP-Soundboard) von Marius Gräfe und steht unter
+der [MIT-Lizenz](LICENSE). Es nutzt [FFmpeg](https://ffmpeg.org) (LGPL 2.1) und
 [yt-dlp](https://github.com/yt-dlp/yt-dlp).
