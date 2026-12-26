@@ -108,6 +108,7 @@ if (MSVC)
 	target_link_libraries(retro_soundboard ${avcodec} ${avformat} ${avutil} ${swresample})
 	target_link_libraries(retro_soundboard wsock32 ws2_32 secur32 Crypt32 Ncrypt Bcrypt dwmapi) # some windows stuff
 	target_compile_options(retro_soundboard PRIVATE /MP) # multiprocessor compiling
+	target_compile_options(retro_soundboard PRIVATE $<$<COMPILE_LANGUAGE:CXX,C>:/utf-8>) # sources are UTF-8 (translations with umlauts)
 	target_compile_definitions(retro_soundboard PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 else()
 	if(APPLE)

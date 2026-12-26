@@ -4,6 +4,7 @@
 //----------------------------------
 
 #include "common.h"
+#include "Lang.h"
 #include "BoardIO.h"
 
 #include <QDir>
@@ -158,12 +159,12 @@ bool BoardIO::fromJson(
 	QJsonObject root = doc.object();
 	if (doc.isNull() || root.value("format").toString() != kFormat)
 	{
-		*error = "This is not a Retro Soundboard board file.";
+		*error = L("This is not a Retro Soundboard board file.");
 		return false;
 	}
 	if (root.value("version").toInt() > kVersion)
 	{
-		*error = "This board was made with a newer Retro Soundboard. Please update first.";
+		*error = L("This board was made with a newer Retro Soundboard. Please update first.");
 		return false;
 	}
 	*name = root.value("name").toString();
@@ -218,7 +219,7 @@ bool BoardIO::fromJson(
 			QFile f(target);
 			if (!f.open(QIODevice::WriteOnly))
 			{
-				*error = "Could not write " + target;
+				*error = L("Could not write ") + target;
 				return false;
 			}
 			f.write(QByteArray::fromBase64(o.value("data").toString().toLatin1()));
@@ -253,7 +254,7 @@ bool BoardIO::exportActive(QWidget* parent, ConfigModel* model)
 	}
 	if (local + youtube == 0)
 	{
-		QMessageBox::information(parent, "Share board", "This configuration has no sounds yet.");
+		QMessageBox::information(parent, L("Share board"), L("This configuration has no sounds yet."));
 		return false;
 	}
 
@@ -261,18 +262,18 @@ bool BoardIO::exportActive(QWidget* parent, ConfigModel* model)
 	if (local > 0)
 	{
 		QMessageBox box(parent);
-		box.setWindowTitle("Share board");
+		box.setWindowTitle(L("Share board"));
 		box.setIcon(QMessageBox::Question);
-		box.setText(QString("Include the %1 sound file(s) from your computer (%2 MB)?")
+		box.setText(QString(L("Include the %1 sound file(s) from your computer (%2 MB)?"))
 						.arg(local)
 						.arg(localBytes / (1024.0 * 1024.0), 0, 'f', 1));
 		box.setInformativeText(
-			QString("YouTube sounds (%1) are always shared as links and downloaded again.\n"
-					"Without the files, buttons with local files stay empty for others.")
+			QString(L("YouTube sounds (%1) are always shared as links and downloaded again.\n"
+					"Without the files, buttons with local files stay empty for others."))
 				.arg(youtube)
 		);
-		QPushButton* yes = box.addButton("Include files", QMessageBox::YesRole);
-		box.addButton("Only YouTube sounds", QMessageBox::NoRole);
+		QPushButton* yes = box.addButton(L("Include files"), QMessageBox::YesRole);
+		box.addButton(L("Only YouTube sounds"), QMessageBox::NoRole);
 		box.addButton(QMessageBox::Cancel);
 		box.exec();
 		if (box.clickedButton() == box.button(QMessageBox::Cancel))
@@ -282,7 +283,7 @@ bool BoardIO::exportActive(QWidget* parent, ConfigModel* model)
 
 	QString suggested = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
 							.filePath(QString("Soundboard %1.rsboard").arg(config + 1));
-	QString fn = QFileDialog::getSaveFileName(parent, "Share board", suggested, "Retro Soundboard board (*.rsboard)");
+	QString fn = QFileDialog::getSaveFileName(parent, L("Share board"), suggested, L("Retro Soundboard board (*.rsboard)"));
 	if (fn.isEmpty())
 		return false;
 	qint64 embedded = 0;
@@ -290,13 +291,13 @@ bool BoardIO::exportActive(QWidget* parent, ConfigModel* model)
 	QFile f(fn);
 	if (!f.open(QIODevice::WriteOnly) || f.write(json) != json.size())
 	{
-		QMessageBox::warning(parent, "Share board", "Could not write " + fn);
+		QMessageBox::warning(parent, L("Share board"), L("Could not write ") + fn);
 		return false;
 	}
-	QString note = embed && embedded < localBytes ? "\n\nSome files were left out (more than 200 MB in total)." : "";
+	QString note = embed && embedded < localBytes ? L("\n\nSome files were left out (more than 200 MB in total).") : "";
 	QMessageBox::information(
-		parent, "Share board",
-		QString("Saved %1 sounds to\n%2\n\nSend the file to your friends: they import it with \"Import board\".%3")
+		parent, L("Share board"),
+		QString(L("Saved %1 sounds to\n%2\n\nSend the file to your friends: they import it with \"Import board\".%3"))
 			.arg(local + youtube)
 			.arg(QDir::toNativeSeparators(fn), note)
 	);
@@ -307,15 +308,15 @@ bool BoardIO::exportActive(QWidget* parent, ConfigModel* model)
 bool BoardIO::importIntoActive(QWidget* parent, ConfigModel* model)
 {
 	QString fn = QFileDialog::getOpenFileName(
-		parent, "Import board", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
-		"Retro Soundboard board (*.rsboard)"
+		parent, L("Import board"), QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+		L("Retro Soundboard board (*.rsboard)")
 	);
 	if (fn.isEmpty())
 		return false;
 	QFile f(fn);
 	if (!f.open(QIODevice::ReadOnly))
 	{
-		QMessageBox::warning(parent, "Import board", "Could not open " + fn);
+		QMessageBox::warning(parent, L("Import board"), L("Could not open ") + fn);
 		return false;
 	}
 	QByteArray json = f.readAll();
@@ -330,15 +331,15 @@ bool BoardIO::importIntoActive(QWidget* parent, ConfigModel* model)
 	int count = root.value("sounds").toArray().size();
 	if (root.value("format").toString() != kFormat)
 	{
-		QMessageBox::warning(parent, "Import board", "This is not a Retro Soundboard board file.");
+		QMessageBox::warning(parent, L("Import board"), L("This is not a Retro Soundboard board file."));
 		return false;
 	}
 
 	int config = model->getConfiguration();
 	auto answer = QMessageBox::question(
-		parent, "Import board",
-		QString("Replace configuration %1 with the board \"%2\" (%3 sounds)?\n\n"
-				"Tip: switch to an empty configuration first if you want to keep your current buttons.")
+		parent, L("Import board"),
+		QString(L("Replace configuration %1 with the board \"%2\" (%3 sounds)?\n\n"
+				"Tip: switch to an empty configuration first if you want to keep your current buttons."))
 			.arg(config + 1)
 			.arg(root.value("name").toString(QFileInfo(fn).completeBaseName()))
 			.arg(count),
@@ -349,7 +350,7 @@ bool BoardIO::importIntoActive(QWidget* parent, ConfigModel* model)
 
 	if (!fromJson(json, fileDir, &rows, &cols, &sounds, &name, &error))
 	{
-		QMessageBox::warning(parent, "Import board", error);
+		QMessageBox::warning(parent, L("Import board"), error);
 		return false;
 	}
 	model->replaceActiveConfiguration(rows, cols, sounds);

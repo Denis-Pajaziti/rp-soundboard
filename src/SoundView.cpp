@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include "SoundView.h"
+#include "Lang.h"
 #include "SampleVisualizerThread.h"
 #include "RetroUi.h"
 
@@ -42,7 +43,7 @@ SoundView::SoundView(QWidget* parent /*= nullptr*/) :
 	connect(m_timer, SIGNAL(timeout()), this, SLOT(onTimer()));
 	setMouseTracking(true);
 	setMinimumHeight(90);
-	setToolTip("Drag the markers to choose the part that plays");
+	setToolTip(L("Drag the markers to choose the part that plays"));
 }
 
 
@@ -165,7 +166,7 @@ void SoundView::paintEvent(QPaintEvent* evt)
 	double ex = std::min(labels.right() - ew, std::max(xe - ew / 2, sx + sw + 8));
 	painter.drawText(QRectF(sx, labels.top(), sw + 2, labels.height()), Qt::AlignLeft | Qt::AlignVCenter, s);
 	painter.drawText(QRectF(ex, labels.top(), ew + 2, labels.height()), Qt::AlignLeft | Qt::AlignVCenter, e);
-	QString len = QString("length %1").arg(formatTime(end - start));
+	QString len = QString(L("length %1")).arg(formatTime(end - start));
 	double lw = fm.horizontalAdvance(len);
 	double mid = (xs + xe) / 2 - lw / 2;
 	if (mid > sx + sw + 8 && mid + lw < ex - 8)

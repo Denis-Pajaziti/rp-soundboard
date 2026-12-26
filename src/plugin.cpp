@@ -10,6 +10,7 @@
 #endif
 
 #include "common.h"
+#include "Lang.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -265,16 +266,17 @@ extern "C"
 		 * <TeamSpeak 3 Client install dir>\plugins\test_plugin\1.png
 		 */
 
+		Lang::set(Lang::readFromConfigFile());
 #ifdef RPSB_DEBUG
 		BEGIN_CREATE_MENUS(6); /* IMPORTANT: Number of menu items must be correct! */
 #else
 		BEGIN_CREATE_MENUS(5); /* IMPORTANT: Number of menu items must be correct! */
 #endif
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG, "Open Retro Soundboard", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_ABOUT, "About", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_YOUTUBE, "YouTube", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_HOTKEYS, "Hotkeys", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_CHECK_UPDATES, "Check for updates", "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG, L("Open Retro Soundboard").toUtf8().constData(), "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_ABOUT, L("About").toUtf8().constData(), "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_YOUTUBE, L("YouTube").toUtf8().constData(), "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_HOTKEYS, L("Hotkeys").toUtf8().constData(), "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_CHECK_UPDATES, L("Check for updates").toUtf8().constData(), "rpmb_icon_16.png");
 #ifdef RPSB_DEBUG
 		CREATE_MENU_ITEM(
 			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_RESET_FIRST_TIME_USAGE, "Reset first time usage (debug)", "rpmb_icon_16.png"
@@ -333,37 +335,38 @@ extern "C"
 		char kw[PLUGIN_HOTKEY_BUFSZ];
 		char desc[PLUGIN_HOTKEY_BUFSZ];
 
+		Lang::set(Lang::readFromConfigFile()); // the config is read later, the descriptions are needed now
 		BEGIN_CREATE_HOTKEYS(numKeys + numExtra);
 		for (i = 0; i < numKeys; i++)
 		{
 			sb_getInternalHotkeyName(i, kw);
-			sprintf(desc, "Press button %i", i + 1);
+			qstrncpy(desc, L("Press button %1").arg(i + 1).toUtf8().constData(), PLUGIN_HOTKEY_BUFSZ);
 			CREATE_HOTKEY(kw, desc);
 		}
 
 		for (i = 0; i < NUM_CONFIGS; i++)
 		{
 			sb_getInternalConfigHotkeyName(i, kw);
-			sprintf(desc, "Activate sound config %i", i + 1);
+			qstrncpy(desc, L("Activate sound config %1").arg(i + 1).toUtf8().constData(), PLUGIN_HOTKEY_BUFSZ);
 			CREATE_HOTKEY(kw, desc);
 		}
 
-		CREATE_HOTKEY(HOTKEY_STOP_ALL, "Stop all sounds");
-		CREATE_HOTKEY(HOTKEY_PAUSE_ALL, "Pause/unpause sound");
-		CREATE_HOTKEY(HOTKEY_MUTE_MYSELF, "Toggle 'Mute myself during playback'");
-		CREATE_HOTKEY(HOTKEY_MUTE_ON_MY_CLIENT, "Toggle 'Mute on my client'");
-		CREATE_HOTKEY(HOTKEY_VOLUME_INCREASE, "Increase volume by 20%");
-		CREATE_HOTKEY(HOTKEY_VOLUME_DECREASE, "Decrease volume by 20%");
-		CREATE_HOTKEY(HOTKEY_REPLAY_LAST, "Replay the last sound");
-		CREATE_HOTKEY(HOTKEY_PLAY_RANDOM, "Play a random sound of the current config");
-		CREATE_HOTKEY(HOTKEY_NEXT_CONFIG, "Switch to the next sound config");
-		CREATE_HOTKEY(HOTKEY_PREV_CONFIG, "Switch to the previous sound config");
-		CREATE_HOTKEY(HOTKEY_TOGGLE_HOTKEYS, "Turn button hotkeys on/off");
-		CREATE_HOTKEY(HOTKEY_OPEN_SOUNDBOARD, "Open the soundboard");
-		CREATE_HOTKEY(HOTKEY_OPEN_YOUTUBE, "Open YouTube search");
-		CREATE_HOTKEY(HOTKEY_QUICK_SEARCH, "Quick search: find and play any sound");
-		CREATE_HOTKEY(HOTKEY_TOGGLE_LOOP, "Loop the current sound on/off");
-		CREATE_HOTKEY(HOTKEY_DUCKING, "Ducking (quieter while I talk) on/off");
+		CREATE_HOTKEY(HOTKEY_STOP_ALL, L("Stop all sounds").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_PAUSE_ALL, L("Pause/unpause sound").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_MUTE_MYSELF, L("Toggle 'Mute myself during playback'").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_MUTE_ON_MY_CLIENT, L("Toggle 'Mute on my client'").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_VOLUME_INCREASE, L("Increase volume by 20%").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_VOLUME_DECREASE, L("Decrease volume by 20%").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_REPLAY_LAST, L("Replay the last sound").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_PLAY_RANDOM, L("Play a random sound of the current config").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_NEXT_CONFIG, L("Switch to the next sound config").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_PREV_CONFIG, L("Switch to the previous sound config").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_TOGGLE_HOTKEYS, L("Turn button hotkeys on/off").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_OPEN_SOUNDBOARD, L("Open the soundboard").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_OPEN_YOUTUBE, L("Open YouTube search").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_QUICK_SEARCH, L("Quick search: find and play any sound").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_TOGGLE_LOOP, L("Loop the current sound on/off").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_DUCKING, L("Ducking (quieter while I talk) on/off").toUtf8().constData());
 		END_CREATE_HOTKEYS;
 
 		/* The client will call ts3plugin_freeMemory to release all allocated memory */

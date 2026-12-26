@@ -4,6 +4,7 @@
 //----------------------------------
 
 #include "common.h"
+#include "Lang.h"
 #include "HotkeyDialog.h"
 
 #include <QCheckBox>
@@ -37,28 +38,28 @@ struct Action
 };
 
 const Action kPlayback[] = {
-	{HOTKEY_STOP_ALL, "Stop all sounds", "Also cancels YouTube sounds that are still loading"},
-	{HOTKEY_PAUSE_ALL, "Pause / resume", "Pauses the current sound, press again to continue"},
-	{HOTKEY_REPLAY_LAST, "Replay last sound", "Plays the last sound again"},
-	{HOTKEY_PLAY_RANDOM, "Play random sound", "Random sound from the active configuration"},
-	{HOTKEY_TOGGLE_LOOP, "Loop on/off", "Repeats the current sound until stopped"},
+	{HOTKEY_STOP_ALL, N_("Stop all sounds"), N_("Also cancels YouTube sounds that are still loading")},
+	{HOTKEY_PAUSE_ALL, N_("Pause / resume"), N_("Pauses the current sound, press again to continue")},
+	{HOTKEY_REPLAY_LAST, N_("Replay last sound"), N_("Plays the last sound again")},
+	{HOTKEY_PLAY_RANDOM, N_("Play random sound"), N_("Random sound from the active configuration")},
+	{HOTKEY_TOGGLE_LOOP, N_("Loop on/off"), N_("Repeats the current sound until stopped")},
 };
 
 const Action kVolume[] = {
-	{HOTKEY_VOLUME_INCREASE, "Volume +20%", "Raises both volume sliders"},
-	{HOTKEY_VOLUME_DECREASE, "Volume -20%", "Lowers both volume sliders"},
-	{HOTKEY_DUCKING, "Ducking on/off", "Sound gets quieter while you talk"},
-	{HOTKEY_MUTE_MYSELF, "Mute myself during playback", "Turns the option on/off"},
-	{HOTKEY_MUTE_ON_MY_CLIENT, "Mute on my client", "Turns the option on/off: you don't hear your own sounds"},
+	{HOTKEY_VOLUME_INCREASE, N_("Volume +20%"), N_("Raises both volume sliders")},
+	{HOTKEY_VOLUME_DECREASE, N_("Volume -20%"), N_("Lowers both volume sliders")},
+	{HOTKEY_DUCKING, N_("Ducking on/off"), N_("Sound gets quieter while you talk")},
+	{HOTKEY_MUTE_MYSELF, N_("Mute myself during playback"), N_("Turns the option on/off")},
+	{HOTKEY_MUTE_ON_MY_CLIENT, N_("Mute on my client"), N_("Turns the option on/off: you don't hear your own sounds")},
 };
 
 const Action kSoundboard[] = {
-	{HOTKEY_QUICK_SEARCH, "Quick search", "Type a few letters, Enter plays (any configuration)"},
-	{HOTKEY_OPEN_SOUNDBOARD, "Open soundboard", "Brings this window to the front"},
-	{HOTKEY_OPEN_YOUTUBE, "Open YouTube search", "Opens the YouTube window with the search focused"},
-	{HOTKEY_TOGGLE_HOTKEYS, "Button hotkeys on/off", "Handy while typing in a game chat"},
-	{HOTKEY_NEXT_CONFIG, "Next configuration", "Switches 1 > 2 > 3 > 4 > 1"},
-	{HOTKEY_PREV_CONFIG, "Previous configuration", "Switches 4 > 3 > 2 > 1 > 4"},
+	{HOTKEY_QUICK_SEARCH, N_("Quick search"), N_("Type a few letters, Enter plays (any configuration)")},
+	{HOTKEY_OPEN_SOUNDBOARD, N_("Open soundboard"), N_("Brings this window to the front")},
+	{HOTKEY_OPEN_YOUTUBE, N_("Open YouTube search"), N_("Opens the YouTube window with the search focused")},
+	{HOTKEY_TOGGLE_HOTKEYS, N_("Button hotkeys on/off"), N_("Handy while typing in a game chat")},
+	{HOTKEY_NEXT_CONFIG, N_("Next configuration"), N_("Switches 1 > 2 > 3 > 4 > 1")},
+	{HOTKEY_PREV_CONFIG, N_("Previous configuration"), N_("Switches 4 > 3 > 2 > 1 > 4")},
 };
 } // namespace
 
@@ -68,14 +69,14 @@ HotkeyDialog::HotkeyDialog(ConfigModel* model, QWidget* parent) :
 	m_model(model),
 	m_modelObserver(*this)
 {
-	setWindowTitle("Hotkeys - Retro Soundboard");
+	setWindowTitle(L("Hotkeys - Retro Soundboard"));
 	setWindowIcon(QIcon(Retro::logo(64)));
 	resize(580, 660);
 
 	QVBoxLayout* outer = new QVBoxLayout(this);
 	outer->setContentsMargins(0, 0, 0, 0);
 	outer->setSpacing(0);
-	outer->addWidget(new Retro::Header("Hotkeys", this));
+	outer->addWidget(new Retro::Header(L("Hotkeys"), this));
 
 	QVBoxLayout* root = new QVBoxLayout();
 	root->setContentsMargins(12, 12, 12, 10);
@@ -84,7 +85,7 @@ HotkeyDialog::HotkeyDialog(ConfigModel* model, QWidget* parent) :
 
 	m_filterEdit = new QLineEdit(this);
 	m_filterEdit->setObjectName("searchEdit");
-	m_filterEdit->setPlaceholderText("Filter, e.g. \"stop\", \"random\" or a sound name...");
+	m_filterEdit->setPlaceholderText(L("Filter, e.g. \"stop\", \"random\" or a sound name..."));
 	m_filterEdit->setClearButtonEnabled(true);
 	m_filterEdit->setMinimumHeight(34);
 	connect(m_filterEdit, &QLineEdit::textChanged, this, [this]() { applyFilter(); });
@@ -96,8 +97,8 @@ HotkeyDialog::HotkeyDialog(ConfigModel* model, QWidget* parent) :
 	m_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	root->addWidget(m_scroll, 1);
 
-	QCheckBox* showOnButtons = new QCheckBox("Show hotkeys on buttons", this);
-	QCheckBox* enabled = new QCheckBox("Button hotkeys enabled", this);
+	QCheckBox* showOnButtons = new QCheckBox(L("Show hotkeys on buttons"), this);
+	QCheckBox* enabled = new QCheckBox(L("Button hotkeys enabled"), this);
 	showOnButtons->setObjectName("hkShowOnButtons");
 	enabled->setObjectName("hkEnabled");
 	showOnButtons->setChecked(m_model->getShowHotkeysOnButtons());
@@ -112,8 +113,8 @@ HotkeyDialog::HotkeyDialog(ConfigModel* model, QWidget* parent) :
 	root->addLayout(options);
 
 	QLabel* footer = new QLabel(
-		"Click <b>Set</b> and press the key. To remove a hotkey use Teamspeak: "
-		"Tools &gt; Options &gt; Hotkeys.",
+		L("Click <b>Set</b> and press the key. To remove a hotkey use Teamspeak: "
+		"Tools &gt; Options &gt; Hotkeys."),
 		this
 	);
 	footer->setObjectName("hkFooter");
@@ -123,6 +124,8 @@ HotkeyDialog::HotkeyDialog(ConfigModel* model, QWidget* parent) :
 	m_model->addObserver(&m_modelObserver);
 	applyTheme();
 	rebuild();
+
+	Lang::track(this); // translate texts from the .ui file, and again when the language changes
 }
 
 
@@ -148,7 +151,7 @@ QString HotkeyDialog::currentKey(const QString& keyword)
 void HotkeyDialog::setChip(QLabel* chip, const QString& key)
 {
 	bool unset = key.isEmpty();
-	chip->setText(unset ? QString("not set") : key);
+	chip->setText(unset ? QString(L("not set")) : key);
 	chip->setProperty("unset", unset);
 	chip->style()->unpolish(chip);
 	chip->style()->polish(chip);
@@ -211,10 +214,10 @@ void HotkeyDialog::addRow(QFrame* section, const QString& keyword, const QString
 	chip->setMinimumWidth(80);
 	l->addWidget(chip, 0, Qt::AlignVCenter);
 
-	QPushButton* set = new QPushButton("Set", row);
+	QPushButton* set = new QPushButton(L("Set"), row);
 	set->setObjectName("hkSet");
 	set->setCursor(Qt::PointingHandCursor);
-	set->setToolTip("Press the key you want for \"" + title + "\"");
+	set->setToolTip(L("Press the key you want for \"%1\"").arg(title));
 	QByteArray kw = keyword.toUtf8();
 	connect(
 		set, &QPushButton::clicked, this,
@@ -244,29 +247,29 @@ void HotkeyDialog::rebuild()
 	m_contentLayout->setContentsMargins(0, 0, 6, 0);
 	m_contentLayout->setSpacing(6);
 
-	QFrame* s = addSection("Playback");
+	QFrame* s = addSection(L("Playback"));
 	for (const Action& a : kPlayback)
-		addRow(s, a.keyword, a.title, a.description);
+		addRow(s, a.keyword, L(a.title), L(a.description));
 
-	s = addSection("Volume");
+	s = addSection(L("Volume"));
 	for (const Action& a : kVolume)
-		addRow(s, a.keyword, a.title, a.description);
+		addRow(s, a.keyword, L(a.title), L(a.description));
 
-	s = addSection("Soundboard");
+	s = addSection(L("Soundboard"));
 	for (const Action& a : kSoundboard)
-		addRow(s, a.keyword, a.title, a.description);
+		addRow(s, a.keyword, L(a.title), L(a.description));
 	char buf[32];
 	for (int i = 0; i < NUM_CONFIGS; i++)
 	{
 		sb_getInternalConfigHotkeyName(i, buf);
-		addRow(s, buf, QString("Configuration %1").arg(i + 1), QString("Switches to configuration %1").arg(i + 1));
+		addRow(s, buf, QString(L("Configuration %1")).arg(i + 1), QString(L("Switches to configuration %1")).arg(i + 1));
 	}
 
 	int active = m_model->getConfiguration();
 	s = addSection(
-		QString("Sounds (configuration %1)").arg(active + 1),
-		"A button hotkey plays whatever sits on that button in the active configuration. "
-		"Only buttons with a sound are listed."
+		QString(L("Sounds (configuration %1)")).arg(active + 1),
+		L("A button hotkey plays whatever sits on that button in the active configuration. "
+		"Only buttons with a sound are listed.")
 	);
 	int count = m_model->getRows() * m_model->getCols();
 	int sounds = 0;
@@ -277,19 +280,19 @@ void HotkeyDialog::rebuild()
 			continue;
 		QString name = info->customText.isEmpty() ? QFileInfo(info->filename).baseName()
 												  : QString(info->customText).replace("\\n", " ");
-		QString source = info->sourceUrl.isEmpty() ? QFileInfo(info->filename).fileName() : QString("YouTube");
+		QString source = info->sourceUrl.isEmpty() ? QFileInfo(info->filename).fileName() : QString(L("YouTube"));
 		sb_getInternalHotkeyName(i, buf);
 		addRow(s, buf, QString("#%1  %2").arg(i + 1).arg(name), source);
 		sounds++;
 	}
 	if (sounds == 0)
 	{
-		QLabel* none = new QLabel("No sounds in this configuration yet.", s);
+		QLabel* none = new QLabel(L("No sounds in this configuration yet."), s);
 		none->setObjectName("hkHint");
 		s->layout()->addWidget(none);
 	}
 
-	m_emptyLabel = new QLabel("Nothing matches the filter.", m_content);
+	m_emptyLabel = new QLabel(L("Nothing matches the filter."), m_content);
 	m_emptyLabel->setObjectName("hkHint");
 	m_emptyLabel->setAlignment(Qt::AlignCenter);
 	m_emptyLabel->hide();

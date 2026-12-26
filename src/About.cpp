@@ -8,6 +8,7 @@
 
 
 #include "About.h"
+#include "Lang.h"
 #include "buildinfo.h"
 
 // Import from ffmpeg
@@ -21,11 +22,13 @@ AboutQt::AboutQt(QWidget* parent) :
 	const char* ffmpeg_version = av_version_info();
 	ui->setupUi(this);
 	ui->l_version->setText(
-		QString(buildinfo_getPluginVersion()) + "\nBuild on " + buildinfo_getBuildDate() + " " +
-		buildinfo_getBuildTime() + "\nFFmpeg Version: " + (ffmpeg_version ? ffmpeg_version : "unknown") +
-		"\nLinked against Qt " QT_VERSION_STR
+		QString(buildinfo_getPluginVersion()) + L("\nBuild on ") + buildinfo_getBuildDate() + " " +
+		buildinfo_getBuildTime() + L("\nFFmpeg Version: ") + (ffmpeg_version ? ffmpeg_version : "unknown") +
+		L("\nLinked against Qt ") + QT_VERSION_STR
 	);
 	setFixedSize(size());
+
+	Lang::track(this); // translate texts from the .ui file, and again when the language changes
 }
 
 

@@ -8,6 +8,7 @@
 
 
 #include "ui_SoundSettings.h"
+#include "Lang.h"
 #include "SoundSettings.h"
 #include "ConfigModel.h"
 #include "main.h"
@@ -40,16 +41,16 @@ SoundSettingsQt::SoundSettingsQt(const SoundInfo& soundInfo, size_t buttonId, QW
 	ui->setupUi(this);
 
 	// loop + fade in, below the button color
-	m_loopCheck = new QCheckBox("Loop (repeat until stopped)", this);
+	m_loopCheck = new QCheckBox(L("Loop (repeat until stopped)"), this);
 	m_fadeInSpin = new QSpinBox(this);
 	m_fadeInSpin->setRange(0, 10000);
 	m_fadeInSpin->setSingleStep(100);
-	m_fadeInSpin->setSuffix(" ms");
+	m_fadeInSpin->setSuffix(L(" ms"));
 	m_fadeInSpin->setSpecialValueText("off");
 	QHBoxLayout* extra = new QHBoxLayout();
 	extra->addWidget(m_loopCheck);
 	extra->addSpacing(20);
-	extra->addWidget(new QLabel("Fade in:", this));
+	extra->addWidget(new QLabel(L("Fade in:"), this));
 	extra->addWidget(m_fadeInSpin);
 	extra->addStretch(1);
 	static_cast<QVBoxLayout*>(ui->groupBox_2->layout())->addLayout(extra);
@@ -58,12 +59,12 @@ SoundSettingsQt::SoundSettingsQt(const SoundInfo& soundInfo, size_t buttonId, QW
 	ui->startSoundValueSpin->setMaximum(36000000);
 	ui->stopSoundValueSpin->setMaximum(36000000);
 	connect(m_soundview, &SoundView::cropDragged, this, &SoundSettingsQt::onCropDragged);
-	ui->startSoundUnitCombo->addItem("milliseconds");
-	ui->startSoundUnitCombo->addItem("seconds");
-	ui->stopSoundUnitCombo->addItem("milliseconds");
-	ui->stopSoundUnitCombo->addItem("seconds");
-	ui->stopSoundAtAfterCombo->addItem("after");
-	ui->stopSoundAtAfterCombo->addItem("at");
+	ui->startSoundUnitCombo->addItem(L("milliseconds"));
+	ui->startSoundUnitCombo->addItem(L("seconds"));
+	ui->stopSoundUnitCombo->addItem(L("milliseconds"));
+	ui->stopSoundUnitCombo->addItem(L("seconds"));
+	ui->stopSoundAtAfterCombo->addItem(L("after"));
+	ui->stopSoundAtAfterCombo->addItem(L("at"));
 	connect(ui->soundVolumeSlider, SIGNAL(valueChanged(int)), this, SLOT(onVolumeChanged(int)));
 	connect(ui->filenameBrowseButton, SIGNAL(released()), this, SLOT(onBrowsePressed()));
 	connect(ui->previewSoundButton, SIGNAL(released()), this, SLOT(onPreviewPressed()));
@@ -83,6 +84,8 @@ SoundSettingsQt::SoundSettingsQt(const SoundInfo& soundInfo, size_t buttonId, QW
 	connect(m_timer, SIGNAL(timeout()), this, SLOT(onTimer()));
 
 	ui->groupCrop->layout()->addWidget(m_soundview);
+
+	Lang::track(this); // translate texts from the .ui file, and again when the language changes
 }
 
 
@@ -148,14 +151,14 @@ void SoundSettingsQt::done(int r)
 
 void SoundSettingsQt::onVolumeChanged(int value)
 {
-	ui->soundVolumeDbLabel->setText(QString("%1%2 dB").arg(value > 0 ? "+" : "", QString::number(value)));
+	ui->soundVolumeDbLabel->setText(QString(L("%1%2 dB")).arg(value > 0 ? "+" : "", QString::number(value)));
 }
 
 
 void SoundSettingsQt::onBrowsePressed()
 {
 	QString filePath = ui->filenameEdit->text();
-	QString fn = QFileDialog::getOpenFileName(this, tr("Choose File"), filePath, tr("Files (*.*)"));
+	QString fn = QFileDialog::getOpenFileName(this, L("Choose File"), filePath, L("Files (*.*)"));
 	if (!fn.isNull())
 	{
 		ui->filenameEdit->setText(fn);
@@ -226,7 +229,7 @@ void SoundSettingsQt::updateHotkeyText()
 {
 	QString hotkeyText = MainWindow::getShortcutString(m_buttonId);
 	ui->hotkeyCurrentLabel->setText(
-		QString("Current hotkey: ") + (hotkeyText.isEmpty() ? QString("None") : hotkeyText)
+		L("Current hotkey: %1").arg(hotkeyText.isEmpty() ? L("None") : hotkeyText)
 	);
 }
 
@@ -241,7 +244,7 @@ void SoundSettingsQt::onColorEnabledPressed()
 void SoundSettingsQt::onChooseColorPressed()
 {
 	int alpha = customColor.alpha();
-	customColor = QColorDialog::getColor(customColor, this, "Custom button color");
+	customColor = QColorDialog::getColor(customColor, this, L("Custom button color"));
 	customColor.setAlpha(alpha);
 	ui->colorButton->setStyleSheet(QString("background-color: %1").arg(customColor.name()));
 }

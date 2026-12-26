@@ -22,6 +22,7 @@
 #include <QCheckBox>
 #include <QSlider>
 #include <QLabel>
+#include <QComboBox>
 #include <QRadioButton>
 #include <QProgressBar>
 
@@ -165,6 +166,7 @@ class MainWindow : public QWidget
 	QPushButton* m_hotkeyButton;
 	HotkeyDialog* m_hotkeyDialog = nullptr;
 	NowPlayingBar* m_nowPlaying = nullptr;
+	QComboBox* m_languageCombo = nullptr;
 	// update banner
 	void buildUpdateBanner();
 	void showUpdateBanner(const QString& text, const QString& primary, const QString& secondary, const QString& close);

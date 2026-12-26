@@ -4,6 +4,7 @@
 //----------------------------------
 
 #include "common.h"
+#include "Lang.h"
 #include "QuickSearch.h"
 
 #include <QApplication>
@@ -150,7 +151,7 @@ QuickSearch::QuickSearch(ConfigModel* model, QWidget* parent) :
 	m_model(model)
 {
 	setAttribute(Qt::WA_TranslucentBackground);
-	setWindowTitle("Retro Soundboard - Quick search");
+	setWindowTitle(L("Retro Soundboard - Quick search"));
 	setFixedWidth(560);
 
 	QVBoxLayout* l = new QVBoxLayout(this);
@@ -159,7 +160,7 @@ QuickSearch::QuickSearch(ConfigModel* model, QWidget* parent) :
 
 	m_edit = new QLineEdit(this);
 	m_edit->setObjectName("quickEdit");
-	m_edit->setPlaceholderText("Search your sounds...");
+	m_edit->setPlaceholderText(L("Search your sounds..."));
 	m_edit->setMinimumHeight(40);
 	m_edit->installEventFilter(this);
 	l->addWidget(m_edit);
@@ -172,7 +173,7 @@ QuickSearch::QuickSearch(ConfigModel* model, QWidget* parent) :
 	m_list->setFixedHeight(46 * 7 + 4);
 	l->addWidget(m_list);
 
-	m_hint = new QLabel("Enter  play     Shift+Enter  add to queue     Esc  close", this);
+	m_hint = new QLabel(L("Enter  play     Shift+Enter  add to queue     Esc  close"), this);
 	m_hint->setObjectName("quickHint");
 	l->addWidget(m_hint);
 
@@ -190,6 +191,8 @@ QuickSearch::QuickSearch(ConfigModel* model, QWidget* parent) :
 	connect(m_list, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
 		activate(item, QApplication::keyboardModifiers() & Qt::ShiftModifier);
 	});
+
+	Lang::track(this); // translate texts from the .ui file, and again when the language changes
 }
 
 
@@ -321,11 +324,11 @@ void QuickSearch::refresh()
 	for (const Hit& h : hits)
 	{
 		QListWidgetItem* item = new QListWidgetItem(soundTitle(*h.info), m_list);
-		QString meta = QString("Configuration %1  ·  Button %2").arg(h.config + 1).arg(h.button + 1);
+		QString meta = QString(L("Configuration %1  ·  Button %2")).arg(h.config + 1).arg(h.button + 1);
 		if (!h.info->sourceUrl.isEmpty())
-			meta += "  ·  YouTube";
+			meta += L("  ·  YouTube");
 		if (h.info->loop)
-			meta += "  ·  loops";
+			meta += L("  ·  loops");
 		item->setData(RoleMeta, meta);
 		// button hotkeys play the button of the active configuration only
 		item->setData(RoleHotkey, h.config == active ? MainWindow::getShortcutString((size_t)h.button) : QString());
@@ -336,14 +339,14 @@ void QuickSearch::refresh()
 
 	if (!query.isEmpty())
 	{
-		QListWidgetItem* yt = new QListWidgetItem(QString("Search YouTube for \"%1\"").arg(query), m_list);
-		yt->setData(RoleMeta, "Opens the YouTube window");
+		QListWidgetItem* yt = new QListWidgetItem(QString(L("Search YouTube for \"%1\"")).arg(query), m_list);
+		yt->setData(RoleMeta, L("Opens the YouTube window"));
 		yt->setData(RoleKind, 1);
 	}
 	else if (hits.empty())
 	{
-		QListWidgetItem* none = new QListWidgetItem("No sounds yet", m_list);
-		none->setData(RoleMeta, "Type to search, or drop files on the soundboard buttons");
+		QListWidgetItem* none = new QListWidgetItem(L("No sounds yet"), m_list);
+		none->setData(RoleMeta, L("Type to search, or drop files on the soundboard buttons"));
 		none->setData(RoleKind, 2);
 		none->setFlags(Qt::NoItemFlags);
 	}

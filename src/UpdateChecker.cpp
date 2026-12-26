@@ -4,6 +4,7 @@
 //----------------------------------
 
 #include "UpdateChecker.h"
+#include "Lang.h"
 
 #include <QDateTime>
 #include <QDesktopServices>
@@ -182,8 +183,8 @@ void UpdateChecker::check(bool manual)
 		int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->error() != QNetworkReply::NoError || status != 200)
 		{
-			QString err = status == 404 ? QString("No release published yet.")
-						: status == 403 ? QString("GitHub is rate limiting, try again later.")
+			QString err = status == 404 ? QString(L("No release published yet."))
+						: status == 403 ? QString(L("GitHub is rate limiting, try again later."))
 										: reply->errorString();
 			emit checkFailed(err, manual);
 			return;
@@ -191,7 +192,7 @@ void UpdateChecker::check(bool manual)
 		UpdateInfo info = parseRelease(reply->readAll());
 		if (!info.isValid())
 		{
-			emit checkFailed("GitHub sent something unexpected.", manual);
+			emit checkFailed(L("GitHub sent something unexpected."), manual);
 			return;
 		}
 		if (isNewer(info.tag, currentVersion()) && (manual || info.tag != skippedTag()))
@@ -211,7 +212,7 @@ void UpdateChecker::download()
 		return;
 	if (m_available.assetUrl.isEmpty())
 	{
-		emit downloadFailed("This release has no plugin file yet. Open the release page instead.");
+		emit downloadFailed(L("This release has no plugin file yet. Open the release page instead."));
 		return;
 	}
 	QNetworkRequest req = githubRequest(QUrl(m_available.assetUrl));
@@ -234,7 +235,7 @@ void UpdateChecker::download()
 			m_download = nullptr;
 		if (reply->error() == QNetworkReply::OperationCanceledError)
 		{
-			emit downloadFailed("Download cancelled.");
+			emit downloadFailed(L("Download cancelled."));
 			return;
 		}
 		if (reply->error() != QNetworkReply::NoError)
@@ -246,7 +247,7 @@ void UpdateChecker::download()
 		// a .ts3_plugin is a zip file
 		if (data.size() < 1024 || !data.startsWith("PK"))
 		{
-			emit downloadFailed("The downloaded file is not a TeamSpeak plugin package.");
+			emit downloadFailed(L("The downloaded file is not a TeamSpeak plugin package."));
 			return;
 		}
 		QString safeTag = QString(tag).replace(QRegularExpression("[^A-Za-z0-9._-]"), "_");
@@ -255,7 +256,7 @@ void UpdateChecker::download()
 		QFile f(file);
 		if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size())
 		{
-			emit downloadFailed("Could not save " + QDir::toNativeSeparators(file));
+			emit downloadFailed(L("Could not save ") + QDir::toNativeSeparators(file));
 			return;
 		}
 		f.close();

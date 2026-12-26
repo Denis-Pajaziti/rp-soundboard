@@ -1,4 +1,5 @@
 #include "SoundButton.h"
+#include "Lang.h"
 #include "main.h"
 #include "ConfigModel.h"
 #include "ts3log.h"
@@ -160,9 +161,9 @@ void SoundButton::setContent(const QString& title, bool empty, Source source, co
 	// classic themes: everything as button text ('&' would be swallowed as mnemonic marker)
 	QString text = QString(title).replace('&', "&&");
 	if (source == Source::Downloading)
-		text += "\n[downloading...]";
+		text += L("\n[downloading...]");
 	else if (source == Source::YouTube)
-		text += "\n[YouTube]";
+		text += L("\n[YouTube]");
 	if (!hotkey.isEmpty())
 		text += "\n" + hotkey;
 	setText(text);
@@ -312,7 +313,7 @@ void SoundButton::paintEvent(QPaintEvent* evt)
 	QFont f = displayFont(r.height() < 40 ? 12 : 14, QFont::DemiBold);
 	p.setFont(f);
 	p.setPen(textColor);
-	QString title = m_source == Source::Downloading ? m_title + "\n" + QString::fromUtf8("loading\xE2\x80\xA6") : m_title;
+	QString title = m_source == Source::Downloading ? m_title + "\n" + L("loading\xE2\x80\xA6") : m_title;
 	drawFittedText(p, textRect, title);
 }
 

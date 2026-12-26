@@ -34,6 +34,10 @@ The **Audio** section in the soundboard window:
   similar level
 - **Fade out when stopping** (press stop twice to cut right away)
 
+## Language
+German (default) or English: *Settings → Language* in the soundboard window. Windows switch right away; the
+descriptions in Teamspeak's own hotkey list and the plugin menu follow after restarting Teamspeak.
+
 ## Look
 Retro Soundboard comes with a retrowave theme (deep navy, purple - pink - orange sunset gradients, neon button cards).
 The button in the top right switches between *Retro*, *Dark* and *Light*.

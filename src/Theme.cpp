@@ -7,6 +7,7 @@
 //----------------------------------
 
 #include "Theme.h"
+#include "Lang.h"
 
 #include <cstring>
 
@@ -51,12 +52,12 @@ const char* themeModeDisplayName(ThemeMode mode)
 {
 	switch (mode)
 	{
-	case ThemeMode::Retro:  return "Retro";
-	case ThemeMode::Dark:   return "Dark";
-	case ThemeMode::Light:  return "Light";
-	case ThemeMode::System: return "System";
+	case ThemeMode::Retro:  return N_("Retro");
+	case ThemeMode::Dark:   return N_("Dark");
+	case ThemeMode::Light:  return N_("Light");
+	case ThemeMode::System: return N_("System");
 	}
-	return "System";
+	return N_("System");
 }
 
 #ifdef _WIN32

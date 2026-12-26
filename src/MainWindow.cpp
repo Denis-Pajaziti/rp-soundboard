@@ -7,6 +7,7 @@
 //----------------------------------
 
 #include "common.h"
+#include "Lang.h"
 
 #include <QFileDialog>
 #include <QFileInfo>
@@ -201,13 +202,13 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	m_ytProgress->setMaximumWidth(90);
 	m_ytProgress->setMaximumHeight(14);
 	m_ytProgress->setTextVisible(false);
-	m_ytProgress->setToolTip("Downloading from YouTube");
+	m_ytProgress->setToolTip(L("Downloading from YouTube"));
 	// colors come from the theme style sheet
 	m_ytProgress->hide();
 	ui->mainControlLineLayout->addWidget(m_ytProgress);
 
 	/* Brand header on top: logo, wordmark, YouTube + theme button */
-	m_header = new Retro::Header("Soundboard", this);
+	m_header = new Retro::Header(L("Soundboard"), this);
 	static_cast<QBoxLayout*>(layout())->insertWidget(0, m_header);
 	buildUpdateBanner();
 	// header goes edge to edge, everything else gets its own margins
@@ -217,23 +218,23 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	ui->mainControlLineLayout->setContentsMargins(10, 4, 10, 4);
 	ui->frame->setContentsMargins(10, 0, 10, 0);
 
-	m_ytButton = new QPushButton("YouTube", m_header);
+	m_ytButton = new QPushButton(L("YouTube"), m_header);
 	m_ytButton->setObjectName("accentButton");
 	m_ytButton->setIcon(QIcon(Retro::playIcon(16)));
 	m_ytButton->setIconSize(QSize(16, 16));
 	m_ytButton->setMinimumHeight(30);
 	m_ytButton->setCursor(Qt::PointingHandCursor);
-	m_ytButton->setToolTip("Search YouTube, play videos directly and save them to buttons");
+	m_ytButton->setToolTip(L("Search YouTube, play videos directly and save them to buttons"));
 	connect(m_ytButton, &QPushButton::clicked, this, [this]() { openYouTube(-1); });
 	m_header->trailingLayout()->addWidget(m_ytButton);
 
-	m_hotkeyButton = new QPushButton("Hotkeys", m_header);
+	m_hotkeyButton = new QPushButton(L("Hotkeys"), m_header);
 	m_hotkeyButton->setObjectName("ghostButton");
 	m_hotkeyButton->setIcon(QIcon(Retro::keyboardIcon(16)));
 	m_hotkeyButton->setIconSize(QSize(16, 16));
 	m_hotkeyButton->setMinimumHeight(30);
 	m_hotkeyButton->setCursor(Qt::PointingHandCursor);
-	m_hotkeyButton->setToolTip("See and set all soundboard hotkeys in one place");
+	m_hotkeyButton->setToolTip(L("See and set all soundboard hotkeys in one place"));
 	connect(m_hotkeyButton, &QPushButton::clicked, this, &MainWindow::openHotkeys);
 	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_ytButton), m_hotkeyButton);
 
@@ -243,7 +244,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	searchButton->setIcon(QIcon(Retro::searchIcon(16)));
 	searchButton->setIconSize(QSize(16, 16));
 	searchButton->setCursor(Qt::PointingHandCursor);
-	searchButton->setToolTip("Quick search: find and play any sound (Ctrl+K, or set a hotkey for it)");
+	searchButton->setToolTip(L("Quick search: find and play any sound (Ctrl+K, or set a hotkey for it)"));
 	connect(searchButton, &QPushButton::clicked, this, []() { sb_openQuickSearch(); });
 	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_hotkeyButton), searchButton);
 	QShortcut* quickShortcut = new QShortcut(QKeySequence("Ctrl+K"), this);
@@ -256,7 +257,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 		[this]()
 		{
 			ui->labelStatus->setStyleSheet(QString());
-			ui->labelStatus->setText(QString("Configuration %1").arg(m_model->getConfiguration() + 1));
+			ui->labelStatus->setText(QString(L("Configuration %1")).arg(m_model->getConfiguration() + 1));
 		}
 	);
 
@@ -276,11 +277,36 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	connect(m_themeButton, &QPushButton::clicked, this, &MainWindow::onThemeButtonClicked);
 	m_header->trailingLayout()->addWidget(m_themeButton);
 
-	settingsSection = new ExpandableSection("Settings", 200, this);
+	{
+		// language, in its own row below the checkboxes
+		QHBoxLayout* langRow = new QHBoxLayout();
+		langRow->setContentsMargins(0, 6, 0, 0);
+		QLabel* langLabel = new QLabel(L("Language:"), ui->settingsWidget);
+		m_languageCombo = new QComboBox(ui->settingsWidget);
+		m_languageCombo->addItem("Deutsch", Lang::code(Language::German));
+		m_languageCombo->addItem("English", Lang::code(Language::English));
+		Lang::keep(m_languageCombo); // the names of the languages stay as they are
+		m_languageCombo->setCurrentIndex(m_model->getLanguage() == Language::English ? 1 : 0);
+		connect(m_languageCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+			m_model->setLanguage(Lang::fromCode(m_languageCombo->currentData().toString()));
+		});
+		langRow->addWidget(langLabel);
+		langRow->addWidget(m_languageCombo);
+		langRow->addStretch(1);
+		ui->verticalLayout_3->addLayout(langRow);
+	}
+	Lang::keep(ui->playingLabel); // shows file names
+	connect(Lang::notifier(), &Lang::Notifier::changed, this, [this]() {
+		// texts that are put together in code
+		applyTheme(m_model->getThemeMode());
+		updateAudioControls();
+	});
+
+	settingsSection = new ExpandableSection(L("Settings"), 200, this);
 	settingsSection->setContentLayout(*ui->settingsWidget->layout());
 	layout()->addWidget(settingsSection);
 
-	configsSection = new ExpandableSection("Configurations", 200, this);
+	configsSection = new ExpandableSection(L("Configurations"), 200, this);
 	configsSection->setContentLayout(*ui->configsWidget->layout());
 	layout()->addWidget(configsSection);
 	settingsSection->setContentsMargins(10, 0, 10, 0);
@@ -294,37 +320,37 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 		root->insertWidget(root->indexOf(ui->frame), m_nowPlaying);
 	}
 
-	QAction* actChooseFile = new QAction("Choose File", this);
+	QAction* actChooseFile = new QAction(L("Choose File"), this);
 	actChooseFile->setData((int)BC_CHOOSE);
 	m_buttonContextMenu.addAction(actChooseFile);
 
-	QAction* actYouTubeSearch = new QAction(QIcon(makeYouTubePixmap(16)), "Choose from YouTube...", this);
+	QAction* actYouTubeSearch = new QAction(QIcon(makeYouTubePixmap(16)), L("Choose from YouTube..."), this);
 	actYouTubeSearch->setData((int)BC_YOUTUBE_SEARCH);
 	m_buttonContextMenu.addAction(actYouTubeSearch);
 
-	QAction* actYouTubeLink = new QAction("Paste YouTube link...", this);
+	QAction* actYouTubeLink = new QAction(L("Paste YouTube link..."), this);
 	actYouTubeLink->setData((int)BC_YOUTUBE_LINK);
 	m_buttonContextMenu.addAction(actYouTubeLink);
 
-	actOpenYouTubeSource = new QAction("Open on YouTube", this);
+	actOpenYouTubeSource = new QAction(L("Open on YouTube"), this);
 	actOpenYouTubeSource->setData((int)BC_YOUTUBE_OPEN);
 	m_buttonContextMenu.addAction(actOpenYouTubeSource);
 
 	m_buttonContextMenu.addSeparator();
 
-	QAction* actAdvancedOpts = new QAction("Edit, trim && loop...", this);
+	QAction* actAdvancedOpts = new QAction(L("Edit, trim && loop..."), this);
 	actAdvancedOpts->setData((int)BC_ADVANCED);
 	m_buttonContextMenu.addAction(actAdvancedOpts);
 
-	actSetHotkey = new QAction("Set Hotkey", this);
+	actSetHotkey = new QAction(L("Set Hotkey"), this);
 	actSetHotkey->setData((int)BC_SET_HOTKEY);
 	m_buttonContextMenu.addAction(actSetHotkey);
 
-	QAction* actSetColor = new QAction("Set Color", this);
+	QAction* actSetColor = new QAction(L("Set Color"), this);
 	actSetColor->setData((int)BC_SET_COLOR);
 	m_buttonContextMenu.addAction(actSetColor);
 
-	QAction* actDeleteButton = new QAction("Danger: Reset Button", this);
+	QAction* actDeleteButton = new QAction(L("Danger: Reset Button"), this);
 	actDeleteButton->setData((int)BC_DELETE);
 	m_buttonContextMenu.addAction(actDeleteButton);
 
@@ -375,11 +401,11 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	connect(ui->pushLoad, SIGNAL(released()), this, SLOT(onLoadModel()));
 	connect(ui->pushSave, SIGNAL(released()), this, SLOT(onSaveModel()));
 	{
-		QPushButton* share = new QPushButton("Share board...", ui->frame_2);
-		share->setToolTip("Save the active configuration as one file for friends (YouTube sounds as links)");
+		QPushButton* share = new QPushButton(L("Share board..."), ui->frame_2);
+		share->setToolTip(L("Save the active configuration as one file for friends (YouTube sounds as links)"));
 		connect(share, &QPushButton::clicked, this, [this]() { BoardIO::exportActive(this, m_model); });
-		QPushButton* importBtn = new QPushButton("Import board...", ui->frame_2);
-		importBtn->setToolTip("Load a shared board into the active configuration, YouTube sounds download by themselves");
+		QPushButton* importBtn = new QPushButton(L("Import board..."), ui->frame_2);
+		importBtn->setToolTip(L("Load a shared board into the active configuration, YouTube sounds download by themselves"));
 		connect(importBtn, &QPushButton::clicked, this, [this]() { BoardIO::importIntoActive(this, m_model); });
 		ui->verticalLayout->addWidget(share);
 		ui->verticalLayout->addWidget(importBtn);
@@ -412,6 +438,8 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	setConfiguration(0);
 
 	applyTheme(m_model->getThemeMode());
+
+	Lang::track(this); // translate texts from the .ui file, and again when the language changes
 }
 
 void MainWindow::setConfiguration(int cfg)
@@ -424,7 +452,7 @@ void MainWindow::setConfiguration(int cfg)
 
 	m_configRadioButtons[cfg]->setChecked(true);
 	m_model->setConfiguration(cfg);
-	ui->labelStatus->setText(QString("Configuration %1").arg(cfg + 1));
+	ui->labelStatus->setText(QString(L("Configuration %1")).arg(cfg + 1));
 }
 
 void MainWindow::setServerConnected(bool connected)
@@ -470,7 +498,7 @@ MainWindow::~MainWindow()
 
 void MainWindow::onSaveModel()
 {
-	QString fn = QFileDialog::getSaveFileName(this, tr("Choose File to Save"), QString(), tr("Ini Files (*.ini)"));
+	QString fn = QFileDialog::getSaveFileName(this, L("Choose File to Save"), QString(), L("Ini Files (*.ini)"));
 	if (fn.isNull())
 		return;
 	m_model->writeConfig(fn);
@@ -478,7 +506,7 @@ void MainWindow::onSaveModel()
 
 void MainWindow::onLoadModel()
 {
-	QString fn = QFileDialog::getOpenFileName(this, tr("Choose File to Load"), QString(), tr("Ini Files (*.ini)"));
+	QString fn = QFileDialog::getOpenFileName(this, L("Choose File to Load"), QString(), L("Ini Files (*.ini)"));
 	if (fn.isNull())
 		return;
 	m_model->readConfig(fn);
@@ -557,7 +585,7 @@ void MainWindow::createButtons()
 		{
 			SoundButton* elem = new SoundButton(this);
 			elem->setProperty("buttonId", (int)m_buttons.size());
-			elem->setText("(no file)");
+			elem->setText(L("(no file)"));
 			elem->setEnabled(true);
 			QSizePolicy policy(QSizePolicy::Ignored, QSizePolicy::Expanding);
 			policy.setRetainSizeWhenHidden(true);
@@ -590,14 +618,14 @@ void MainWindow::createConfigButtons()
 	for (int i = 0; i < NUM_CONFIGS; i++)
 	{
 		m_configRadioButtons[i] = new QRadioButton(this);
-		m_configRadioButtons[i]->setText(QString("Config %1").arg(i + 1));
+		m_configRadioButtons[i]->setText(QString(L("Config %1")).arg(i + 1));
 		m_configRadioButtons[i]->setProperty("configId", i);
 		m_configRadioButtons[i]->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
 		ui->configsGrid->addWidget(m_configRadioButtons[i], 0, i, Qt::AlignCenter);
 		connect(m_configRadioButtons[i], SIGNAL(clicked()), this, SLOT(onSetConfig()));
 
 		m_configHotkeyButtons[i] = new QPushButton(this);
-		m_configHotkeyButtons[i]->setText("Set hotkey");
+		m_configHotkeyButtons[i]->setText(L("Set hotkey"));
 		m_configHotkeyButtons[i]->setProperty("configId", i);
 		m_configHotkeyButtons[i]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 		m_configHotkeyButtons[i]->setToolTipDuration(0);
@@ -640,7 +668,7 @@ void MainWindow::updateButtonText(int i)
 		}
 	}
 	else
-		text = "(no file)";
+		text = L("(no file)");
 
 	QString shortcut = m_model->getShowHotkeysOnButtons() ? getShortcutString(i) : QString();
 	m_buttons[i]->setContent(text, empty, source, shortcut);
@@ -656,7 +684,7 @@ void MainWindow::showButtonContextMenu(const QPoint& point)
 		m_buttons.begin();
 
 	QString shortcutName = getShortcutString(buttonId);
-	QString hotkeyText = "Set hotkey (Current: " + (shortcutName.isEmpty() ? QString("None") : shortcutName) + ")";
+	QString hotkeyText = L("Set hotkey (current: %1)").arg(shortcutName.isEmpty() ? L("None") : shortcutName);
 	actSetHotkey->setText(hotkeyText);
 
 	const SoundInfo* clickedInfo = m_model->getSoundInfo(buttonId);
@@ -728,7 +756,7 @@ void MainWindow::playSound(size_t buttonId)
 void MainWindow::chooseFile(size_t buttonId)
 {
 	QString filePath = m_model->getFileName(buttonId);
-	QString fn = QFileDialog::getOpenFileName(this, tr("Choose File"), filePath, tr("Files (*.*)"));
+	QString fn = QFileDialog::getOpenFileName(this, L("Choose File"), filePath, L("Files (*.*)"));
 	if (fn.isNull())
 		return;
 	setButtonFile(buttonId, fn);
@@ -741,7 +769,7 @@ void MainWindow::openAdvanced(size_t buttonId)
 	SoundInfo defaultInfo;
 	const SoundInfo& info = buttonInfo ? *buttonInfo : defaultInfo;
 	SoundSettingsQt dlg(info, buttonId, this);
-	dlg.setWindowTitle(QString("Sound %1 Settings").arg(QString::number(buttonId + 1)));
+	dlg.setWindowTitle(QString(L("Sound %1 Settings")).arg(QString::number(buttonId + 1)));
 	if (dlg.exec() == QDialog::Accepted)
 		m_model->setSoundInfo(buttonId, dlg.getSoundInfo());
 }
@@ -764,8 +792,8 @@ void MainWindow::createBubbles()
 	m_notConnectedBubble->setBubbleStyle(false);
 	m_notConnectedBubble->setClosable(false);
 	m_notConnectedBubble->setText(
-		"You are not connected to a server.\n"
-		"Retro Soundboard is disabled until you are connected properly."
+		L("You are not connected to a server.\n"
+		"Retro Soundboard is disabled until you are connected properly.")
 	);
 	m_notConnectedBubble->attachTo(this);
 
@@ -774,7 +802,7 @@ void MainWindow::createBubbles()
 		m_buttonBubble = new SpeechBubble(this);
 		m_buttonBubble->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 		m_buttonBubble->setFixedSize(250, 80);
-		m_buttonBubble->setText("Right click to choose sound file or open advanced options.");
+		m_buttonBubble->setText(L("Right click to choose sound file or open advanced options."));
 		m_buttonBubble->attachTo(m_buttons[0]);
 		m_buttonBubble->setTempHidden(true);
 		connect(m_buttonBubble, &SpeechBubble::closePressed, [this]() {
@@ -788,7 +816,7 @@ void MainWindow::createBubbles()
 		m_stopBubble = new SpeechBubble(this);
 		m_stopBubble->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 		m_stopBubble->setFixedSize(220, 80);
-		m_stopBubble->setText("Stop the currently playing sound.");
+		m_stopBubble->setText(L("Stop the currently playing sound."));
 		m_stopBubble->attachTo(ui->b_stop);
 		m_stopBubble->setTempHidden(true);
 		connect(m_stopBubble, &SpeechBubble::closePressed, [this]() {
@@ -803,7 +831,7 @@ void MainWindow::createBubbles()
 		m_colsBubble = new SpeechBubble(this);
 		m_colsBubble->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 		m_colsBubble->setFixedSize(250, 80);
-		m_colsBubble->setText("Change the number of buttons on the soundboard.");
+		m_colsBubble->setText(L("Change the number of buttons on the soundboard."));
 		m_colsBubble->attachTo(ui->sb_cols);
 		m_colsBubble->setTempHidden(true);
 		connect(m_colsBubble, &SpeechBubble::closePressed, [this]() {
@@ -829,7 +857,7 @@ void MainWindow::showPauseButtonContextMenu(const QPoint& point)
 void MainWindow::showSetHotkeyMenu(const char* hotkeyName, const QPoint& point)
 {
 	QString hotkeyString = getShortcutString(hotkeyName);
-	QString hotkeyText = "Set hotkey (Current: " + (hotkeyString.isEmpty() ? QString("None") : hotkeyString) + ")";
+	QString hotkeyText = L("Set hotkey (current: %1)").arg(hotkeyString.isEmpty() ? L("None") : hotkeyString);
 
 	QMenu menu;
 	menu.addAction(hotkeyText);
@@ -895,7 +923,7 @@ void MainWindow::openButtonColorDialog(size_t buttonId)
 	const SoundInfo* pinfo = m_model->getSoundInfo(buttonId);
 	SoundInfo info = pinfo ? *pinfo : SoundInfo();
 	dialog.setCurrentColor(info.customColor);
-	dialog.setWindowTitle("Choose button color");
+	dialog.setWindowTitle(L("Choose button color"));
 	if (dialog.exec())
 	{
 		info.customColor = dialog.currentColor();
@@ -944,7 +972,7 @@ QString MainWindow::getConfigShortcutString(int cfg)
 	if (!shortcut.isEmpty())
 		return shortcut;
 
-	return QString("no hotkey");
+	return QString(L("no hotkey"));
 }
 
 
@@ -1026,9 +1054,9 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 		if (buttonNr == 1)
 		{
 			QMessageBox msgbox(
-				QMessageBox::Icon::Question, "Fill buttons?",
-				"You dropped multiple files. Consecutively apply them to the buttons following the one you dropped "
-				"your files on?",
+				QMessageBox::Icon::Question, L("Fill buttons?"),
+				L("You dropped multiple files. Consecutively apply them to the buttons following the one you dropped "
+				"your files on?"),
 				QMessageBox::Yes | QMessageBox::No, this
 			);
 			if (msgbox.exec() == QMessageBox::No)
@@ -1057,7 +1085,7 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 			else if (buttonNr == 0)
 			{
 				QMessageBox msgBox(
-					QMessageBox::Icon::Critical, "Unsupported drop type", "Some things could not be dropped here :(",
+					QMessageBox::Icon::Critical, L("Unsupported drop type"), L("Some things could not be dropped here :("),
 					QMessageBox::Ok, this
 				);
 				msgBox.exec();
@@ -1066,8 +1094,8 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 		else if (buttonNr == 0)
 		{
 			QMessageBox msgBox(
-				QMessageBox::Icon::Critical, "Unsupported link",
-				"Only files and YouTube links can be dropped here.\n\n" + urls[i].toString(), QMessageBox::Ok, this
+				QMessageBox::Icon::Critical, L("Unsupported link"),
+				L("Only files and YouTube links can be dropped here.\n\n") + urls[i].toString(), QMessageBox::Ok, this
 			);
 			msgBox.exec();
 		}
@@ -1081,11 +1109,11 @@ void MainWindow::setButtonFile(size_t buttonId, const QString& fn, bool askForDi
 	if (askForDisablingCrop && info && info->cropEnabled && info->filename != fn)
 	{
 		QMessageBox mb(
-			QMessageBox::Question, "Keep crop settings?",
-			"You selected a new file for a button that has 'crop sound' enabled.", QMessageBox::NoButton, this
+			QMessageBox::Question, L("Keep crop settings?"),
+			L("You selected a new file for a button that has 'crop sound' enabled."), QMessageBox::NoButton, this
 		);
-		QPushButton* btnDisable = mb.addButton("Disable cropping (recommended)", QMessageBox::YesRole);
-		QPushButton* btnKeep = mb.addButton("Keep old crop settings", QMessageBox::NoRole);
+		QPushButton* btnDisable = mb.addButton(L("Disable cropping (recommended)"), QMessageBox::YesRole);
+		QPushButton* btnKeep = mb.addButton(L("Keep old crop settings"), QMessageBox::NoRole);
 		mb.setDefaultButton(btnDisable);
 		mb.exec();
 		if (mb.clickedButton() != btnKeep)
@@ -1164,13 +1192,11 @@ void MainWindow::onVolumeSliderContextMenuLocal(const QPoint& point)
 {
 	QString hotkeyStringIncr = getShortcutString(HOTKEY_VOLUME_INCREASE);
 	QString hotkeyTextIncr =
-		"Set 'increase 20%' hotkey (Current: " + (hotkeyStringIncr.isEmpty() ? QString("None") : hotkeyStringIncr) +
-		")";
+		L("Set 'increase 20%' hotkey (current: %1)").arg(hotkeyStringIncr.isEmpty() ? L("None") : hotkeyStringIncr);
 
 	QString hotkeyStringDecr = getShortcutString(HOTKEY_VOLUME_DECREASE);
 	QString hotkeyTextDecr =
-		"Set 'decrease 20%' hotkey (Current: " + (hotkeyStringDecr.isEmpty() ? QString("None") : hotkeyStringDecr) +
-		")";
+		L("Set 'decrease 20%' hotkey (current: %1)").arg(hotkeyStringDecr.isEmpty() ? L("None") : hotkeyStringDecr);
 
 	QMenu menu;
 	QAction* actIncr = menu.addAction(hotkeyTextIncr);
@@ -1187,13 +1213,11 @@ void MainWindow::onVolumeSliderContextMenuRemote(const QPoint& point)
 {
 	QString hotkeyStringIncr = getShortcutString(HOTKEY_VOLUME_INCREASE);
 	QString hotkeyTextIncr =
-		"Set 'increase 20%' hotkey (Current: " + (hotkeyStringIncr.isEmpty() ? QString("None") : hotkeyStringIncr) +
-		")";
+		L("Set 'increase 20%' hotkey (current: %1)").arg(hotkeyStringIncr.isEmpty() ? L("None") : hotkeyStringIncr);
 
 	QString hotkeyStringDecr = getShortcutString(HOTKEY_VOLUME_DECREASE);
 	QString hotkeyTextDecr =
-		"Set 'decrease 20%' hotkey (Current: " + (hotkeyStringDecr.isEmpty() ? QString("None") : hotkeyStringDecr) +
-		")";
+		L("Set 'decrease 20%' hotkey (current: %1)").arg(hotkeyStringDecr.isEmpty() ? L("None") : hotkeyStringDecr);
 
 	QMenu menu;
 	QAction* actIncr = menu.addAction(hotkeyTextIncr);
@@ -1224,7 +1248,7 @@ void MainWindow::applyTheme(ThemeMode mode)
 	else
 		m_themeButton->setIcon(QIcon(Retro::logo(iconSize)));
 	m_themeButton->setToolTip(
-		QString("Theme: %1 - click to switch to %2").arg(themeModeDisplayName(mode), themeModeDisplayName(next))
+		QString(L("Theme: %1 - click to switch to %2")).arg(L(themeModeDisplayName(mode)), L(themeModeDisplayName(next)))
 	);
 
 	for (size_t i = 0; i < m_buttons.size(); i++)
@@ -1278,7 +1302,7 @@ void MainWindow::pasteYouTubeLink(size_t buttonId)
 
 	bool ok = false;
 	QString link = QInputDialog::getText(
-		this, QString("YouTube link for button %1").arg(buttonId + 1), "Paste a YouTube video link:",
+		this, QString(L("YouTube link for button %1")).arg(buttonId + 1), L("Paste a YouTube video link:"),
 		QLineEdit::Normal, preset, &ok
 	);
 	if (!ok || link.trimmed().isEmpty())
@@ -1286,7 +1310,7 @@ void MainWindow::pasteYouTubeLink(size_t buttonId)
 
 	if (YouTube::videoId(link).isEmpty())
 	{
-		QMessageBox::warning(this, "Not a YouTube link", "That doesn't look like a YouTube video link.");
+		QMessageBox::warning(this, L("Not a YouTube link"), L("That doesn't look like a YouTube video link."));
 		return;
 	}
 	yt->saveUrlToButton(link.trimmed(), (int)buttonId);
@@ -1313,7 +1337,7 @@ void MainWindow::onYouTubeDownloadStarted(QString id, QString title)
 	Q_UNUSED(id)
 	m_ytProgress->setMaximum(100);
 	m_ytProgress->setValue(0);
-	m_ytProgress->setToolTip("Downloading \"" + title + "\" from YouTube");
+	m_ytProgress->setToolTip(L("Downloading \"%1\" from YouTube").arg(title));
 	m_ytProgress->show();
 	updateAllButtonTexts();
 }
@@ -1429,30 +1453,30 @@ void MainWindow::buildAudioSection()
 	l->setHorizontalSpacing(16);
 	l->setVerticalSpacing(2);
 
-	m_cbSteady = new QCheckBox("Steady volume for listeners (recommended)");
+	m_cbSteady = new QCheckBox(L("Steady volume for listeners (recommended)"));
 	m_cbSteady->setToolTip(
-		"Since TeamSpeak 3.5 the listeners' TeamSpeak evens out every voice automatically.\n"
+		L("Since TeamSpeak 3.5 the listeners' TeamSpeak evens out every voice automatically.\n"
 		"A quiet sound gets louder and louder for them, and your next words come out far too loud.\n"
 		"With this on, the sound is sent at about the level of your voice, so there is nothing to even out.\n"
-		"The \"others\" volume slider then sets the sound relative to your voice."
+		"The \"others\" volume slider then sets the sound relative to your voice.")
 	);
-	m_cbDucking = new QCheckBox("Quieter while I talk");
-	m_cbDucking->setToolTip("The sound is turned down while you speak and comes back when you stop");
+	m_cbDucking = new QCheckBox(L("Quieter while I talk"));
+	m_cbDucking->setToolTip(L("The sound is turned down while you speak and comes back when you stop"));
 	m_slDucking = new QSlider(Qt::Horizontal);
 	m_slDucking->setRange(0, 90);
 	m_slDucking->setSingleStep(5);
 	m_slDucking->setPageStep(10);
 	m_slDucking->setMaximumWidth(140);
-	m_slDucking->setToolTip("How much quieter: further right = quieter while you talk");
+	m_slDucking->setToolTip(L("How much quieter: further right = quieter while you talk"));
 	m_lblDucking = new QLabel();
 	m_lblDucking->setMinimumWidth(40);
-	m_cbNormalize = new QCheckBox("Even out loudness of sounds");
+	m_cbNormalize = new QCheckBox(L("Even out loudness of sounds"));
 	m_cbNormalize->setToolTip(
-		"Every sound is measured once in the background and played at a similar loudness.\n"
-		"The volume of each button still works on top of that."
+		L("Every sound is measured once in the background and played at a similar loudness.\n"
+		"The volume of each button still works on top of that.")
 	);
-	m_cbFadeOut = new QCheckBox("Fade out when stopping");
-	m_cbFadeOut->setToolTip("Stop fades the sound out instead of cutting it. Press stop twice to cut right away.");
+	m_cbFadeOut = new QCheckBox(L("Fade out when stopping"));
+	m_cbFadeOut->setToolTip(L("Stop fades the sound out instead of cutting it. Press stop twice to cut right away."));
 
 	QHBoxLayout* duckLine = new QHBoxLayout();
 	duckLine->setSpacing(8);
@@ -1476,7 +1500,7 @@ void MainWindow::buildAudioSection()
 	connect(m_cbNormalize, &QCheckBox::toggled, this, [this](bool on) { m_model->setNormalizeLoudness(on); });
 	connect(m_cbFadeOut, &QCheckBox::toggled, this, [this](bool on) { m_model->setFadeOutMs(on ? 350 : 0); });
 
-	audioSection = new ExpandableSection("Audio", 200, this);
+	audioSection = new ExpandableSection(L("Audio"), 200, this);
 	audioSection->setContentLayout(*l);
 	audioSection->setContentsMargins(10, 0, 10, 0);
 	QBoxLayout* root = static_cast<QBoxLayout*>(layout());
@@ -1549,13 +1573,13 @@ void MainWindow::buildUpdateBanner()
 		Q_UNUSED(uc)
 		m_updState = UpdState::Available;
 		showUpdateBanner(
-			QString("Update available: %1 (you have %2)").arg(info.tag, UpdateChecker::currentVersion()),
-			info.assetUrl.isEmpty() ? QString() : QString("Install"), "What's new", "Later"
+			QString(L("Update available: %1 (you have %2)")).arg(info.tag, UpdateChecker::currentVersion()),
+			info.assetUrl.isEmpty() ? QString() : QString(L("Install")), L("What's new"), L("Later")
 		);
 	});
 	connect(uc, &UpdateChecker::upToDate, this, [this](QString version) {
 		m_updState = UpdState::Info;
-		showUpdateBanner(QString("You have the latest version (%1).").arg(version), QString(), QString(), "OK");
+		showUpdateBanner(QString(L("You have the latest version (%1).")).arg(version), QString(), QString(), "OK");
 		QTimer::singleShot(8000, this, [this]() {
 			if (m_updState == UpdState::Info)
 				showUpdateBanner(QString(), QString(), QString(), QString());
@@ -1565,30 +1589,30 @@ void MainWindow::buildUpdateBanner()
 		if (!manual)
 			return; // automatic checks fail silently (offline, rate limit, ...)
 		m_updState = UpdState::Info;
-		showUpdateBanner("Could not check for updates: " + error, QString(), "Open releases", "OK");
+		showUpdateBanner(L("Could not check for updates: ") + error, QString(), L("Open releases"), "OK");
 	});
 	connect(uc, &UpdateChecker::downloadProgress, this, [this, uc](int percent) {
 		m_updState = UpdState::Downloading;
 		showUpdateBanner(
-			QString("Downloading %1 ... %2").arg(uc->available().tag, percent >= 0 ? QString("%1%").arg(percent) : ""),
-			QString(), QString(), "Cancel"
+			QString(L("Downloading %1 ... %2")).arg(uc->available().tag, percent >= 0 ? QString("%1%").arg(percent) : ""),
+			QString(), QString(), L("Cancel")
 		);
 	});
 	connect(uc, &UpdateChecker::downloadFailed, this, [this](QString error) {
 		m_updState = UpdState::Available;
-		showUpdateBanner("Update failed: " + error, "Try again", "What's new", "Later");
+		showUpdateBanner(L("Update failed: ") + error, L("Try again"), L("What's new"), L("Later"));
 	});
 	connect(uc, &UpdateChecker::installerReady, this, [this, uc](QString file) {
 		m_updFile = file;
 		m_updState = UpdState::Ready;
 		bool ok = uc->runInstaller(file);
 		showUpdateBanner(
-			ok ? QString("The TeamSpeak installer for %1 is open. If it says the plugin is in use, close TeamSpeak, "
-						 "then open the installer again from here or the file in your temp folder.")
+			ok ? QString(L("The TeamSpeak installer for %1 is open. If it says the plugin is in use, close TeamSpeak, "
+						 "then open the installer again from here or the file in your temp folder."))
 					 .arg(uc->available().tag)
-			   : QString("Downloaded %1, but Windows could not open it. Double-click the file to install.")
+			   : QString(L("Downloaded %1, but Windows could not open it. Double-click the file to install."))
 					 .arg(uc->available().tag),
-			"Open installer", "Show file", "Close"
+			L("Open installer"), L("Show file"), L("Close")
 		);
 	});
 
@@ -1596,7 +1620,7 @@ void MainWindow::buildUpdateBanner()
 		if (m_updState == UpdState::Available)
 		{
 			m_updState = UpdState::Downloading;
-			showUpdateBanner(QString("Downloading %1 ...").arg(uc->available().tag), QString(), QString(), "Cancel");
+			showUpdateBanner(QString(L("Downloading %1 ...")).arg(uc->available().tag), QString(), QString(), L("Cancel"));
 			uc->download();
 		}
 		else if (m_updState == UpdState::Ready)

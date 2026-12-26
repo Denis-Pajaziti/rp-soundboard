@@ -5,6 +5,7 @@
 //----------------------------------
 
 #include "common.h"
+#include "Lang.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -53,7 +54,7 @@ static QString buttonLabel(const ConfigModel* model, int buttonId)
 		name = !info->customText.isEmpty() ? QString(info->customText).replace("\\n", " ")
 											: QFileInfo(info->filename).baseName();
 	else
-		name = "(empty)";
+		name = L("(empty)");
 	if (name.length() > 40)
 		name = name.left(38) + "...";
 	return QString("%1: %2").arg(buttonId + 1).arg(name.replace('&', "&&"));
@@ -189,7 +190,7 @@ class YtItemDelegate : public QStyledItemDelegate
 		QColor chipColor;
 		if (state == "cached")
 		{
-			chip = QString::fromUtf8("\xE2\x9C\x93 ready");
+			chip = L("\xE2\x9C\x93 ready");
 			chipColor = kGreen;
 		}
 		else if (state == "failed")
@@ -204,7 +205,7 @@ class YtItemDelegate : public QStyledItemDelegate
 		}
 		else if (state == "loading")
 		{
-			chip = QString::fromUtf8("loading\xE2\x80\xA6");
+			chip = L("loading\xE2\x80\xA6");
 			chipColor = dark ? kLavender : kPurple;
 		}
 
@@ -313,7 +314,7 @@ void YtVideoList::appendVideo(const YtVideo& video)
 {
 	QListWidgetItem* item = new QListWidgetItem(this);
 	item->setData(ROLE_VIDEO, QVariant::fromValue(video));
-	item->setToolTip(video.displayTitle() + "\n" + video.url() + "\n\nDouble-click to play, drag onto a button to save");
+	item->setToolTip(video.displayTitle() + "\n" + video.url() + L("\n\nDouble-click to play, drag onto a button to save"));
 	item->setSizeHint(QSize(THUMB_W + 300, ITEM_H));
 	updateItemText(item);
 }
@@ -454,7 +455,7 @@ YouTubeBrowser::YouTubeBrowser(ConfigModel* model, QWidget* parent) :
 {
 	m_placeholder = QIcon(makePlaceholder());
 
-	setWindowTitle("Retro Soundboard - YouTube");
+	setWindowTitle(L("Retro Soundboard - YouTube"));
 	setWindowIcon(QIcon(":/icon/img/rpmb_icon_64.png"));
 	resize(760, 580);
 
@@ -465,16 +466,16 @@ YouTubeBrowser::YouTubeBrowser(ConfigModel* model, QWidget* parent) :
 		m_yt, &YouTubeManager::searchStarted, this,
 		[this](const QString&)
 		{
-			m_searchButton->setText("Searching...");
+			m_searchButton->setText(L("Searching..."));
 			m_searchButton->setEnabled(false);
-			showMessage("Searching YouTube...", false);
+			showMessage(L("Searching YouTube..."), false);
 		}
 	);
 	connect(
 		m_yt, &YouTubeManager::searchFinished, this,
 		[this](const QVector<YtVideo>& results, const QString& error)
 		{
-			m_searchButton->setText("Search");
+			m_searchButton->setText(L("Search"));
 			m_searchButton->setEnabled(true);
 			if (!error.isEmpty())
 			{
@@ -496,10 +497,10 @@ YouTubeBrowser::YouTubeBrowser(ConfigModel* model, QWidget* parent) :
 			m_moreButton->setVisible(!isLink && results.size() >= m_lastCount && m_lastCount < 100);
 
 			if (results.isEmpty())
-				showMessage("Nothing found.", false);
+				showMessage(L("Nothing found."), false);
 			else
 			{
-				showMessage(QString("%1 results").arg(results.size()), false);
+				showMessage(QString(L("%1 results")).arg(results.size()), false);
 				int sel = (previousCount > 0 && previousCount < results.size() && m_lastCount > previousCount)
 							  ? previousCount
 							  : 0;
@@ -580,14 +581,14 @@ YouTubeBrowser::YouTubeBrowser(ConfigModel* model, QWidget* parent) :
 		m_yt, &YouTubeManager::ytDlpVersionChanged, this,
 		[this](const QString& version)
 		{
-			QString where = m_yt->ytDlpIsManaged() ? "installed by Retro Soundboard" : m_yt->ytDlpPath();
+			QString where = m_yt->ytDlpIsManaged() ? L("installed by Retro Soundboard") : m_yt->ytDlpPath();
 			if (version.isEmpty())
 				m_ytDlpStatusLabel->setText(
-					m_yt->ytDlpAvailable() ? "yt-dlp found but not working: " + m_yt->ytDlpPath()
-										   : "yt-dlp is not installed"
+					m_yt->ytDlpAvailable() ? L("yt-dlp found but not working: ") + m_yt->ytDlpPath()
+										   : L("yt-dlp is not installed")
 				);
 			else
-				m_ytDlpStatusLabel->setText(QString("yt-dlp %1 (%2)").arg(version, where));
+				m_ytDlpStatusLabel->setText(QString(L("yt-dlp %1 (%2)")).arg(version, where));
 		}
 	);
 
@@ -598,6 +599,8 @@ YouTubeBrowser::YouTubeBrowser(ConfigModel* model, QWidget* parent) :
 	updateTargetBanner();
 	updateActionButtons();
 	applyTheme();
+
+	Lang::track(this); // translate texts from the .ui file, and again when the language changes
 }
 
 
@@ -613,7 +616,7 @@ void YouTubeBrowser::buildUi()
 	outer->setContentsMargins(0, 0, 0, 0);
 	outer->setSpacing(0);
 
-	Retro::Header* header = new Retro::Header("YouTube", this);
+	Retro::Header* header = new Retro::Header(L("YouTube"), this);
 	outer->addWidget(header);
 
 	QVBoxLayout* root = new QVBoxLayout();
@@ -626,10 +629,10 @@ void YouTubeBrowser::buildUi()
 	searchLine->setSpacing(8);
 	m_searchEdit = new QLineEdit(this);
 	m_searchEdit->setObjectName("searchEdit");
-	m_searchEdit->setPlaceholderText("Search YouTube or paste a link (video or playlist)...");
+	m_searchEdit->setPlaceholderText(L("Search YouTube or paste a link (video or playlist)..."));
 	m_searchEdit->setClearButtonEnabled(true);
 	m_searchEdit->setMinimumHeight(34);
-	m_searchButton = new QPushButton("Search", this);
+	m_searchButton = new QPushButton(L("Search"), this);
 	m_searchButton->setObjectName("accentButton");
 	m_searchButton->setMinimumHeight(32);
 	m_searchButton->setMinimumWidth(96);
@@ -674,11 +677,11 @@ void YouTubeBrowser::buildUi()
 	QHBoxLayout* bannerLayout = new QHBoxLayout(m_ytDlpBanner);
 	bannerLayout->setContentsMargins(8, 4, 8, 4);
 	m_ytDlpBannerLabel = new QLabel(
-		"The YouTube features need <b>yt-dlp</b> (free, open source). Retro Soundboard can download it for you.",
+		L("The YouTube features need <b>yt-dlp</b> (free, open source). Retro Soundboard can download it for you."),
 		m_ytDlpBanner
 	);
 	m_ytDlpBannerLabel->setWordWrap(true);
-	m_installButton = new QPushButton("Install yt-dlp", m_ytDlpBanner);
+	m_installButton = new QPushButton(L("Install yt-dlp"), m_ytDlpBanner);
 	bannerLayout->addWidget(m_ytDlpBannerLabel, 1);
 	bannerLayout->addWidget(m_installButton);
 	root->addWidget(m_ytDlpBanner);
@@ -690,7 +693,7 @@ void YouTubeBrowser::buildUi()
 	QHBoxLayout* targetLayout = new QHBoxLayout(m_targetBanner);
 	targetLayout->setContentsMargins(8, 4, 8, 4);
 	m_targetLabel = new QLabel(m_targetBanner);
-	QPushButton* targetClear = new QPushButton("Cancel", m_targetBanner);
+	QPushButton* targetClear = new QPushButton(L("Cancel"), m_targetBanner);
 	targetLayout->addWidget(m_targetLabel, 1);
 	targetLayout->addWidget(targetClear);
 	root->addWidget(m_targetBanner);
@@ -705,11 +708,11 @@ void YouTubeBrowser::buildUi()
 	QVBoxLayout* resultsLayout = new QVBoxLayout(resultsPage);
 	resultsLayout->setContentsMargins(4, 4, 4, 4);
 	m_results = new YtVideoList(resultsPage);
-	m_moreButton = new QPushButton("Load more results", resultsPage);
+	m_moreButton = new QPushButton(L("Load more results"), resultsPage);
 	m_moreButton->hide();
 	resultsLayout->addWidget(m_results, 1);
 	resultsLayout->addWidget(m_moreButton);
-	m_tabs->addTab(resultsPage, "Results");
+	m_tabs->addTab(resultsPage, L("Results"));
 	connect(m_moreButton, &QPushButton::clicked, this, [this]() { startSearch(true); });
 
 	// recent
@@ -717,13 +720,13 @@ void YouTubeBrowser::buildUi()
 	QVBoxLayout* recentLayout = new QVBoxLayout(recentPage);
 	recentLayout->setContentsMargins(4, 4, 4, 4);
 	m_recent = new YtVideoList(recentPage);
-	QPushButton* clearRecent = new QPushButton("Clear history", recentPage);
+	QPushButton* clearRecent = new QPushButton(L("Clear history"), recentPage);
 	QHBoxLayout* recentButtons = new QHBoxLayout();
 	recentButtons->addStretch(1);
 	recentButtons->addWidget(clearRecent);
 	recentLayout->addWidget(m_recent, 1);
 	recentLayout->addLayout(recentButtons);
-	m_tabs->addTab(recentPage, "Recently played");
+	m_tabs->addTab(recentPage, L("Recently played"));
 	connect(clearRecent, &QPushButton::clicked, this, [this]() { m_yt->clearRecent(); });
 
 	// settings
@@ -732,10 +735,10 @@ void YouTubeBrowser::buildUi()
 	form->setContentsMargins(10, 10, 10, 10);
 
 	QHBoxLayout* ytLine = new QHBoxLayout();
-	m_ytDlpStatusLabel = new QLabel("checking yt-dlp...", settingsPage);
+	m_ytDlpStatusLabel = new QLabel(L("checking yt-dlp..."), settingsPage);
 	m_ytDlpStatusLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
 	m_ytDlpStatusLabel->setWordWrap(true);
-	m_updateButton = new QPushButton("Install / update yt-dlp", settingsPage);
+	m_updateButton = new QPushButton(L("Install / update yt-dlp"), settingsPage);
 	ytLine->addWidget(m_ytDlpStatusLabel, 1);
 	ytLine->addWidget(m_updateButton);
 	form->addRow("yt-dlp:", ytLine);
@@ -743,11 +746,11 @@ void YouTubeBrowser::buildUi()
 
 	QHBoxLayout* pathLine = new QHBoxLayout();
 	m_ytDlpPathEdit = new QLineEdit(m_model->getYtDlpPath(), settingsPage);
-	m_ytDlpPathEdit->setPlaceholderText("optional - leave empty to use the built-in / system yt-dlp");
-	QPushButton* browse = new QPushButton("Browse...", settingsPage);
+	m_ytDlpPathEdit->setPlaceholderText(L("optional - leave empty to use the built-in / system yt-dlp"));
+	QPushButton* browse = new QPushButton(L("Browse..."), settingsPage);
 	pathLine->addWidget(m_ytDlpPathEdit, 1);
 	pathLine->addWidget(browse);
-	form->addRow("Custom yt-dlp:", pathLine);
+	form->addRow(L("Custom yt-dlp:"), pathLine);
 	connect(
 		m_ytDlpPathEdit, &QLineEdit::editingFinished, this,
 		[this]()
@@ -762,7 +765,7 @@ void YouTubeBrowser::buildUi()
 		browse, &QPushButton::clicked, this,
 		[this]()
 		{
-			QString fn = QFileDialog::getOpenFileName(this, "Choose yt-dlp executable", m_ytDlpPathEdit->text());
+			QString fn = QFileDialog::getOpenFileName(this, L("Choose yt-dlp executable"), m_ytDlpPathEdit->text());
 			if (fn.isEmpty())
 				return;
 			m_ytDlpPathEdit->setText(fn);
@@ -772,12 +775,12 @@ void YouTubeBrowser::buildUi()
 	);
 
 	m_extraArgsEdit = new QLineEdit(m_model->getYtExtraArgs(), settingsPage);
-	m_extraArgsEdit->setPlaceholderText("e.g. --cookies-from-browser firefox");
+	m_extraArgsEdit->setPlaceholderText(L("e.g. --cookies-from-browser firefox"));
 	m_extraArgsEdit->setToolTip(
-		"Additional command line arguments for yt-dlp.\n"
-		"Useful if YouTube asks you to sign in (age restricted videos): --cookies-from-browser firefox"
+		L("Additional command line arguments for yt-dlp.\n"
+		"Useful if YouTube asks you to sign in (age restricted videos): --cookies-from-browser firefox")
 	);
-	form->addRow("Extra yt-dlp arguments:", m_extraArgsEdit);
+	form->addRow(L("Extra yt-dlp arguments:"), m_extraArgsEdit);
 	connect(
 		m_extraArgsEdit, &QLineEdit::editingFinished, this,
 		[this]() { m_model->setYtExtraArgs(m_extraArgsEdit->text().trimmed()); }
@@ -786,7 +789,7 @@ void YouTubeBrowser::buildUi()
 	m_resultsSpin = new QSpinBox(settingsPage);
 	m_resultsSpin->setRange(5, 100);
 	m_resultsSpin->setValue(m_model->getYtSearchResults());
-	form->addRow("Results per search:", m_resultsSpin);
+	form->addRow(L("Results per search:"), m_resultsSpin);
 	connect(
 		m_resultsSpin, QOverload<int>::of(&QSpinBox::valueChanged), this,
 		[this](int v) { m_model->setYtSearchResults(v); }
@@ -794,13 +797,13 @@ void YouTubeBrowser::buildUi()
 
 	QHBoxLayout* cacheLine = new QHBoxLayout();
 	m_cacheLabel = new QLabel(settingsPage);
-	QPushButton* openCache = new QPushButton("Open folder", settingsPage);
-	QPushButton* clearCache = new QPushButton("Delete unused files", settingsPage);
-	clearCache->setToolTip("Deletes downloaded audio that is not assigned to any button");
+	QPushButton* openCache = new QPushButton(L("Open folder"), settingsPage);
+	QPushButton* clearCache = new QPushButton(L("Delete unused files"), settingsPage);
+	clearCache->setToolTip(L("Deletes downloaded audio that is not assigned to any button"));
 	cacheLine->addWidget(m_cacheLabel, 1);
 	cacheLine->addWidget(openCache);
 	cacheLine->addWidget(clearCache);
-	form->addRow("Download cache:", cacheLine);
+	form->addRow(L("Download cache:"), cacheLine);
 	connect(
 		openCache, &QPushButton::clicked, this,
 		[]() { QDesktopServices::openUrl(QUrl::fromLocalFile(YouTube::cacheDir())); }
@@ -810,7 +813,7 @@ void YouTubeBrowser::buildUi()
 		[this]()
 		{
 			int n = m_yt->clearUnusedCache();
-			showMessage(QString("Deleted %1 unused file(s).").arg(n), false);
+			showMessage(QString(L("Deleted %1 unused file(s).")).arg(n), false);
 			updateCacheLabel();
 			for (YtVideoList* list : {m_results, m_recent})
 				for (int i = 0; i < list->count(); i++)
@@ -822,31 +825,31 @@ void YouTubeBrowser::buildUi()
 	);
 
 	QLabel* tips = new QLabel(
-		"<b>Tips</b><ul>"
+		L("<b>Tips</b><ul>"
 		"<li>Double-click a result to play it to your channel right away - no need to save it first.</li>"
 		"<li><i>Preview</i> plays only for you.</li>"
 		"<li>Drag a result onto any soundboard button to save it there, or use <i>Save to button</i>.</li>"
 		"<li>You can also drop YouTube links from your web browser directly onto a button.</li>"
-		"<li>Use <i>Advanced Options</i> on a button to crop the sound to your favorite part.</li>"
+		"<li>Use <i>Edit, trim &amp; loop</i> on a button to crop the sound to your favorite part.</li>"
 		"<li>If downloads suddenly fail, YouTube changed something: click <i>Install / update yt-dlp</i>.</li>"
-		"</ul>",
+		"</ul>"),
 		settingsPage
 	);
 	tips->setWordWrap(true);
 	form->addRow(tips);
 
-	m_tabs->addTab(settingsPage, "Settings");
+	m_tabs->addTab(settingsPage, L("Settings"));
 
 	/* ---- action bar ---- */
 	QHBoxLayout* actions = new QHBoxLayout();
 	actions->setSpacing(8);
-	m_playButton = new QPushButton(QString::fromUtf8("\xE2\x96\xB6  Play"), this);
+	m_playButton = new QPushButton(L("\xE2\x96\xB6  Play"), this);
 	m_playButton->setObjectName("accentButton");
-	m_playButton->setToolTip("Play to your channel (Enter / double-click)");
-	m_previewButton = new QPushButton("Preview", this);
-	m_previewButton->setToolTip("Only you can hear it");
-	m_saveButton = new QPushButton("Save to button...", this);
-	m_stopButton = new QPushButton(QString::fromUtf8("\xE2\x96\xA0  Stop"), this);
+	m_playButton->setToolTip(L("Play to your channel (Enter / double-click)"));
+	m_previewButton = new QPushButton(L("Preview"), this);
+	m_previewButton->setToolTip(L("Only you can hear it"));
+	m_saveButton = new QPushButton(L("Save to button..."), this);
+	m_stopButton = new QPushButton(L("\xE2\x96\xA0  Stop"), this);
 	for (QPushButton* b : {m_playButton, m_previewButton, m_saveButton, m_stopButton})
 	{
 		b->setMinimumHeight(30);
@@ -902,8 +905,8 @@ void YouTubeBrowser::buildUi()
 		);
 	}
 	connect(m_tabs, &QTabWidget::currentChanged, this, &YouTubeBrowser::updateActionButtons);
-	m_results->setEmptyText("Search for anything - results show up while you type.");
-	m_recent->setEmptyText("Videos you play show up here.");
+	m_results->setEmptyText(L("Search for anything - results show up while you type."));
+	m_recent->setEmptyText(L("Videos you play show up here."));
 }
 
 
@@ -966,7 +969,7 @@ void YouTubeBrowser::showEvent(QShowEvent* evt)
 	if (!upgradeTried && m_yt->ytDlpIsSlowBuild() && m_yt->activeDownloads() == 0 && !m_yt->isInstallingYtDlp())
 	{
 		upgradeTried = true;
-		showMessage("Switching yt-dlp to the faster build...", false);
+		showMessage(L("Switching yt-dlp to the faster build..."), false);
 		m_yt->installYtDlp();
 	}
 	applyWindowsTitleBarTheme(window(), m_model->getThemeMode());
@@ -1005,8 +1008,8 @@ void YouTubeBrowser::updateYtDlpState()
 	m_ytDlpBanner->setVisible(!available);
 	m_installButton->setEnabled(!m_yt->isInstallingYtDlp());
 	m_updateButton->setEnabled(!m_yt->isInstallingYtDlp());
-	m_updateButton->setText(available ? "Update yt-dlp" : "Install yt-dlp");
-	m_ytDlpStatusLabel->setText(available ? "checking yt-dlp..." : "yt-dlp is not installed");
+	m_updateButton->setText(available ? L("Update yt-dlp") : L("Install yt-dlp"));
+	m_ytDlpStatusLabel->setText(available ? L("checking yt-dlp...") : L("yt-dlp is not installed"));
 	if (available)
 		m_yt->queryYtDlpVersion();
 }
@@ -1016,7 +1019,7 @@ void YouTubeBrowser::updateCacheLabel()
 {
 	int files = QDir(YouTube::cacheDir()).entryList(QDir::Files).size();
 	double mb = m_yt->cacheSize() / (1024.0 * 1024.0);
-	m_cacheLabel->setText(QString("%1 MB in %2 file(s)").arg(mb, 0, 'f', 1).arg(files));
+	m_cacheLabel->setText(QString(L("%1 MB in %2 file(s)")).arg(mb, 0, 'f', 1).arg(files));
 }
 
 
@@ -1025,7 +1028,7 @@ void YouTubeBrowser::updateTargetBanner()
 	m_targetBanner->setVisible(m_targetButton >= 0);
 	if (m_targetButton >= 0)
 		m_targetLabel->setText(
-			QString("Choosing a sound for <b>button %1</b> - select a video and click <i>Save to button %1</i>.")
+			QString(L("Choosing a sound for <b>button %1</b> - select a video and click <i>Save to button %1</i>."))
 				.arg(m_targetButton + 1)
 		);
 }
@@ -1038,7 +1041,7 @@ void YouTubeBrowser::updateActionButtons()
 	m_previewButton->setEnabled(hasSel);
 	m_saveButton->setEnabled(hasSel);
 	m_saveButton->setText(
-		m_targetButton >= 0 ? QString("Save to button %1").arg(m_targetButton + 1) : QString("Save to button...")
+		m_targetButton >= 0 ? QString(L("Save to button %1")).arg(m_targetButton + 1) : QString(L("Save to button..."))
 	);
 }
 
@@ -1155,7 +1158,7 @@ void YouTubeBrowser::fillSaveMenu(QMenu* menu, const YtVideo& video)
 	menu->clear();
 	if (!video.isValid())
 	{
-		menu->addAction("Select a video first")->setEnabled(false);
+		menu->addAction(L("Select a video first"))->setEnabled(false);
 		return;
 	}
 
@@ -1178,7 +1181,7 @@ void YouTubeBrowser::fillSaveMenu(QMenu* menu, const YtVideo& video)
 
 	if (m_targetButton >= 0)
 	{
-		QAction* act = addSave(menu, "Button " + buttonLabel(m_model, m_targetButton), m_targetButton);
+		QAction* act = addSave(menu, L("Button %1").arg(buttonLabel(m_model, m_targetButton)), m_targetButton);
 		QFont f = act->font();
 		f.setBold(true);
 		act->setFont(f);
@@ -1186,24 +1189,24 @@ void YouTubeBrowser::fillSaveMenu(QMenu* menu, const YtVideo& video)
 
 	int freeButton = m_yt->firstFreeButton();
 	if (freeButton >= 0)
-		addSave(menu, QString("Next free button (%1)").arg(freeButton + 1), freeButton);
+		addSave(menu, QString(L("Next free button (%1)")).arg(freeButton + 1), freeButton);
 	else
-		menu->addAction("No free button - choose one below")->setEnabled(false);
+		menu->addAction(L("No free button - choose one below"))->setEnabled(false);
 
 	menu->addSeparator();
-	QAction* trim = menu->addAction("Trim after saving");
+	QAction* trim = menu->addAction(L("Trim after saving"));
 	trim->setCheckable(true);
 	trim->setChecked(s_trimAfterSave);
-	trim->setToolTip("Opens the waveform when the download is done, to pick the part that plays");
+	trim->setToolTip(L("Opens the waveform when the download is done, to pick the part that plays"));
 	connect(trim, &QAction::toggled, this, [](bool on) { s_trimAfterSave = on; });
 	menu->addSeparator();
-	QMenu* all = menu->addMenu("Replace button");
+	QMenu* all = menu->addMenu(L("Replace button"));
 	int count = m_model->getRows() * m_model->getCols();
 	for (int i = 0; i < count; i++)
 		addSave(all, buttonLabel(m_model, i), i);
 
 	menu->addSeparator();
-	QAction* dl = menu->addAction("Only download (keep for later)");
+	QAction* dl = menu->addAction(L("Only download (keep for later)"));
 	connect(dl, &QAction::triggered, this, [this, video]() { m_yt->fetch(video); });
 }
 
@@ -1217,21 +1220,21 @@ void YouTubeBrowser::showContextMenu(YtVideoList* list, const QPoint& pos)
 	YtVideo video = list->videoAt(item);
 
 	QMenu menu(this);
-	QAction* play = menu.addAction(QString::fromUtf8("\xE2\x96\xB6  Play to channel"));
-	QAction* preview = menu.addAction("Preview (only me)");
+	QAction* play = menu.addAction(L("\xE2\x96\xB6  Play to channel"));
+	QAction* preview = menu.addAction(L("Preview (only me)"));
 	menu.addSeparator();
 	QMenu* save = menu.addMenu(
-		m_targetButton >= 0 ? QString("Save to button %1").arg(m_targetButton + 1) : QString("Save to button")
+		m_targetButton >= 0 ? QString(L("Save to button %1")).arg(m_targetButton + 1) : QString(L("Save to button"))
 	);
 	fillSaveMenu(save, video);
 	menu.addSeparator();
-	QAction* copy = menu.addAction("Copy link");
-	QAction* open = menu.addAction("Open on YouTube");
+	QAction* copy = menu.addAction(L("Copy link"));
+	QAction* open = menu.addAction(L("Open on YouTube"));
 	QAction* remove = nullptr;
 	if (list == m_recent)
 	{
 		menu.addSeparator();
-		remove = menu.addAction("Clear history");
+		remove = menu.addAction(L("Clear history"));
 	}
 
 	QAction* chosen = menu.exec(list->viewport()->mapToGlobal(pos));

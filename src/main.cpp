@@ -38,6 +38,7 @@
 #include <QTimer>
 #include "LoudnessAnalyzer.h"
 #include "QuickSearch.h"
+#include "Lang.h"
 #include "UpdateChecker.h"
 #include <algorithm>
 #include <vector>
@@ -589,7 +590,7 @@ void sb_resetFirstTimeUsage()
 int sb_parseCommand(char** args, int argc)
 {
 	if (argc >= 3)
-		ts3Functions.printMessageToCurrentTab("Too many arguments");
+		ts3Functions.printMessageToCurrentTab(L("Too many arguments").toUtf8().constData());
 	else if (argc == 0)
 		sb_openDialog();
 	else if (argc == 1)
@@ -598,11 +599,9 @@ int sb_parseCommand(char** args, int argc)
 		if (strcmp(args[0], "stop") == 0)
 			sb_stopPlaybackFaded();
 		else if (strcmp(args[0], "-?") == 0)
-			ts3Functions.printMessageToCurrentTab(
-				"Arguments: 'stop' to stop playback or '[configuration number] <button number>'"
-			);
+			ts3Functions.printMessageToCurrentTab(L("Arguments: 'stop' to stop playback or '[configuration number] <button number>'").toUtf8().constData());
 		else if (sb_playButtonEx(args[0]) != 0)
-			ts3Functions.printMessageToCurrentTab("No such button found");
+			ts3Functions.printMessageToCurrentTab(L("No such button found").toUtf8().constData());
 	}
 	else if (argc == 2)
 	{
@@ -610,10 +609,10 @@ int sb_parseCommand(char** args, int argc)
 		int pconfig = configModel->getConfiguration(); // TODO ConfigModel::getConfiguration() { return m_activeConfig;
 													   // }
 		if (arg0 < 1 || arg0 > 4)
-			ts3Functions.printMessageToCurrentTab("Invalid configuration number");
+			ts3Functions.printMessageToCurrentTab(L("Invalid configuration number").toUtf8().constData());
 		configModel->setConfiguration((int)arg0); // switch to specified configuration
 		if (sb_playButtonEx(args[0]) != 0)
-			ts3Functions.printMessageToCurrentTab("No such button found");
+			ts3Functions.printMessageToCurrentTab(L("No such button found").toUtf8().constData());
 		configModel->setConfiguration(pconfig); // return to previous configuration
 	}
 	return 0;

@@ -5,6 +5,7 @@
 //----------------------------------
 
 #include "common.h"
+#include "Lang.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -287,12 +288,12 @@ QString YouTube::formatViews(qint64 views)
 	if (views < 0)
 		return QString();
 	if (views >= 1000000000)
-		return QString("%1B views").arg(views / 1e9, 0, 'f', 1);
+		return QString(L("%1B views")).arg(views / 1e9, 0, 'f', 1);
 	if (views >= 1000000)
-		return QString("%1M views").arg(views / 1e6, 0, 'f', 1);
+		return QString(L("%1M views")).arg(views / 1e6, 0, 'f', 1);
 	if (views >= 1000)
-		return QString("%1K views").arg(views / 1e3, 0, 'f', 0);
-	return QString("%1 views").arg(views);
+		return QString(L("%1K views")).arg(views / 1e3, 0, 'f', 0);
+	return QString(L("%1 views")).arg(views);
 }
 
 
@@ -404,7 +405,7 @@ void YouTubeManager::downloadFile(const QString& url, const QString& target, std
 		QString curl = QStandardPaths::findExecutable("curl");
 		if (curl.isEmpty())
 		{
-			done("Could not download " + url + " (no TLS support and no curl found).");
+			done(L("Could not download %1 (no TLS support and no curl found).").arg(url));
 			return;
 		}
 		QProcess* proc = new QProcess(this);
@@ -431,7 +432,7 @@ void YouTubeManager::downloadFile(const QString& url, const QString& target, std
 					return;
 				*finished = true;
 				proc->deleteLater();
-				done("Could not start curl.");
+				done(L("Could not start curl."));
 			}
 		);
 		emit ytDlpInstallProgress(-1);
@@ -470,7 +471,7 @@ void YouTubeManager::downloadFile(const QString& url, const QString& target, std
 			QFile f(target);
 			if (!f.open(QIODevice::WriteOnly) || f.write(reply->readAll()) < 0)
 			{
-				done("Unable to write " + target);
+				done(L("Unable to write ") + target);
 				return;
 			}
 			f.close();
@@ -487,7 +488,7 @@ void YouTubeManager::installYtDlp()
 	m_installing = true;
 	QDir().mkpath(YouTube::binDir());
 
-	emit statusMessage("Downloading yt-dlp...", false);
+	emit statusMessage(L("Downloading yt-dlp..."), false);
 	emit ytDlpInstallProgress(0);
 
 #ifdef _WIN32
@@ -538,12 +539,12 @@ void YouTubeManager::installSingleFile()
 		{
 			QString err = error;
 			if (err.isEmpty() && QFileInfo(tmp).size() < 1024 * 1024)
-				err = "Downloaded yt-dlp looks broken (file too small).";
+				err = L("Downloaded yt-dlp looks broken (file too small).");
 			if (err.isEmpty())
 			{
 				QFile::remove(target);
 				if (!QFile::rename(tmp, target))
-					err = "Could not replace " + target + " (is yt-dlp still running?)";
+					err = L("Could not replace %1 (is yt-dlp still running?)").arg(target);
 			}
 			if (!err.isEmpty())
 			{
@@ -602,14 +603,14 @@ void YouTubeManager::installUnpacked(const QString& zip, const QString& tar)
 		if (QFileInfo(target).exists() && !QDir().rename(target, old))
 		{
 			QDir(staging).removeRecursively();
-			installFailed("Could not replace yt-dlp - is a download still running? Try again in a moment.");
+			installFailed(L("Could not replace yt-dlp - is a download still running? Try again in a moment."));
 			return;
 		}
 		if (!QDir().rename(exeDir, target))
 		{
 			QDir().rename(old, target); // roll back
 			QDir(staging).removeRecursively();
-			installFailed("Could not move the new yt-dlp into place.");
+			installFailed(L("Could not move the new yt-dlp into place."));
 			return;
 		}
 		QDir(staging).removeRecursively(); // exeDir may have been a sub folder of it
@@ -653,9 +654,9 @@ void YouTubeManager::installSucceeded(const QString& path)
 {
 	m_installing = false;
 	logInfo("yt-dlp installed to %s", path.toUtf8().constData());
-	emit ytDlpInstallFinished(true, "yt-dlp is ready.");
+	emit ytDlpInstallFinished(true, L("yt-dlp is ready."));
 	emit ytDlpAvailabilityChanged(true);
-	emit statusMessage("yt-dlp is ready.", false);
+	emit statusMessage(L("yt-dlp is ready."), false);
 	queryYtDlpVersion();
 }
 
@@ -733,7 +734,7 @@ QString YouTubeManager::readProcessError(QProcess* proc, const QByteArray& stder
 		return lines.last().trimmed();
 	if (proc->error() == QProcess::FailedToStart)
 		return "Could not start yt-dlp (" + proc->program() + ")";
-	return QString("yt-dlp failed (exit code %1)").arg(proc->exitCode());
+	return QString(L("yt-dlp failed (exit code %1)")).arg(proc->exitCode());
 }
 
 
@@ -760,7 +761,7 @@ void YouTubeManager::search(const QString& queryOrUrl, int maxResults)
 	const bool isUrl = YouTube::isYouTubeUrl(q);
 	if (!isUrl && (q.startsWith("http://", Qt::CaseInsensitive) || q.startsWith("https://", Qt::CaseInsensitive)))
 	{
-		emit searchFinished({}, "Only YouTube links are supported.");
+		emit searchFinished({}, L("Only YouTube links are supported."));
 		return;
 	}
 
@@ -1045,7 +1046,7 @@ void YouTubeManager::searchViaYtDlp(const QString& q, int maxResults)
 {
 	if (!ytDlpAvailable())
 	{
-		emit searchFinished({}, "yt-dlp is not installed. Click \"Install yt-dlp\" first.");
+		emit searchFinished({}, L("yt-dlp is not installed. Click \"Install yt-dlp\" first."));
 		return;
 	}
 
@@ -1064,7 +1065,7 @@ void YouTubeManager::searchViaYtDlp(const QString& q, int maxResults)
 	}
 	else if (q.startsWith("http://", Qt::CaseInsensitive) || q.startsWith("https://", Qt::CaseInsensitive))
 	{
-		emit searchFinished({}, "Only YouTube links are supported.");
+		emit searchFinished({}, L("Only YouTube links are supported."));
 		return;
 	}
 	else
@@ -1107,7 +1108,7 @@ void YouTubeManager::searchViaYtDlp(const QString& q, int maxResults)
 			proc->deleteLater();
 			if (m_searchProc == proc)
 				m_searchProc = nullptr;
-			emit searchFinished({}, "Could not start yt-dlp (" + proc->program() + ")");
+			emit searchFinished({}, L("Could not start yt-dlp (%1)").arg(proc->program()));
 		}
 	);
 
@@ -1168,7 +1169,7 @@ void YouTubeManager::resolveViaYtDlp(const QString& url, std::function<void(cons
 {
 	if (!ytDlpAvailable())
 	{
-		callback(YtVideo(), "yt-dlp is not installed.");
+		callback(YtVideo(), L("yt-dlp is not installed."));
 		return;
 	}
 
@@ -1196,7 +1197,7 @@ void YouTubeManager::resolveViaYtDlp(const QString& url, std::function<void(cons
 				error = readProcessError(proc, proc->readAllStandardError());
 			if (results.isEmpty())
 			{
-				callback(YtVideo(), error.isEmpty() ? "Video not found" : error);
+				callback(YtVideo(), error.isEmpty() ? L("Video not found") : error);
 				return;
 			}
 			remember(results[0]);
@@ -1211,7 +1212,7 @@ void YouTubeManager::resolveViaYtDlp(const QString& url, std::function<void(cons
 				return;
 			*done = true;
 			proc->deleteLater();
-			callback(YtVideo(), "Could not start yt-dlp");
+			callback(YtVideo(), L("Could not start yt-dlp"));
 		}
 	);
 	proc->start();
@@ -1226,7 +1227,7 @@ QVector<YtVideo> YouTubeManager::parseResults(const QByteArray& json, QString* e
 	if (doc.isNull() || !doc.isObject())
 	{
 		if (error)
-			*error = "Could not read yt-dlp output: " + perr.errorString();
+			*error = L("Could not read yt-dlp output: ") + perr.errorString();
 		return results;
 	}
 
@@ -1307,13 +1308,13 @@ void YouTubeManager::fetch(const YtVideo& video)
 
 	if (!ytDlpAvailable())
 	{
-		onDownloadDone(video.id, QString(), "yt-dlp is not installed. Open the YouTube window to install it.");
+		onDownloadDone(video.id, QString(), L("yt-dlp is not installed. Open the YouTube window to install it."));
 		return;
 	}
 
 	if (video.isLive)
 	{
-		onDownloadDone(video.id, QString(), "Live streams can't be played.");
+		onDownloadDone(video.id, QString(), L("Live streams can't be played."));
 		return;
 	}
 
@@ -1386,7 +1387,7 @@ void YouTubeManager::fetch(const YtVideo& video)
 			if (status != QProcess::NormalExit || code != 0)
 				error = readProcessError(proc, *log);
 			else if (file.isEmpty())
-				error = "Download finished, but the audio file was not found.";
+				error = L("Download finished, but the audio file was not found.");
 			onDownloadDone(id, error.isEmpty() ? file : QString(), error);
 		}
 	);
@@ -1397,7 +1398,7 @@ void YouTubeManager::fetch(const YtVideo& video)
 			if (e != QProcess::FailedToStart || m_downloads.value(id) != proc)
 				return;
 			proc->deleteLater();
-			onDownloadDone(id, QString(), "Could not start yt-dlp (" + proc->program() + ")");
+			onDownloadDone(id, QString(), L("Could not start yt-dlp (%1)").arg(proc->program()));
 		}
 	);
 
@@ -1466,15 +1467,15 @@ void YouTubeManager::startPlayback(const SoundInfo& info, bool preview)
 	{
 		Sampler* sampler = sb_getSampler();
 		if (!sampler || !sampler->playPreview(info, sb_loudnessGain(info)))
-			emit statusMessage("Could not play " + info.customText, true);
+			emit statusMessage(L("Could not play ") + info.customText, true);
 		return;
 	}
 
 	int res = sb_playFile(info);
 	if (res == 2)
-		emit statusMessage("Not connected to a server.", true);
+		emit statusMessage(L("Not connected to a server."), true);
 	else if (res != 0)
-		emit statusMessage("Could not play " + info.customText, true);
+		emit statusMessage(L("Could not play ") + info.customText, true);
 }
 
 
@@ -1504,7 +1505,7 @@ void YouTubeManager::play(const YtVideo& video, bool preview)
 	pending.info = info;
 	pending.preview = preview;
 	m_pendingPlays[video.id] = pending;
-	emit statusMessage("Loading \"" + video.displayTitle() + "\" ...", false);
+	emit statusMessage(L("Loading \"%1\" ...").arg(video.displayTitle()), false);
 	fetch(video);
 }
 
@@ -1514,7 +1515,7 @@ void YouTubeManager::playSoundInfo(const SoundInfo& info, bool preview)
 	QString id = YouTube::videoId(info.sourceUrl);
 	if (id.isEmpty())
 	{
-		emit statusMessage("File not found: " + info.filename, true);
+		emit statusMessage(L("File not found: ") + info.filename, true);
 		return;
 	}
 
@@ -1542,7 +1543,7 @@ void YouTubeManager::playSoundInfo(const SoundInfo& info, bool preview)
 		video.id = id;
 		video.title = info.customText;
 	}
-	emit statusMessage("Loading \"" + video.displayTitle() + "\" from YouTube ...", false);
+	emit statusMessage(L("Loading \"%1\" from YouTube ...").arg(video.displayTitle()), false);
 	fetch(video);
 }
 
@@ -1569,7 +1570,7 @@ void YouTubeManager::saveToButton(const YtVideo& video, int buttonId)
 	info.filename = file.isEmpty() ? QDir(YouTube::cacheDir()).filePath(cacheKey(video.id) + ".pending") : file;
 	m_model->setSoundInfo(buttonId, info);
 
-	emit statusMessage(QString("Saved \"%1\" to button %2").arg(video.displayTitle(), QString::number(buttonId + 1)), false);
+	emit statusMessage(QString(L("Saved \"%1\" to button %2")).arg(video.displayTitle(), QString::number(buttonId + 1)), false);
 
 	if (file.isEmpty())
 		fetch(video);
@@ -1581,7 +1582,7 @@ void YouTubeManager::saveUrlToButton(const QString& url, int buttonId)
 	QString id = YouTube::videoId(url);
 	if (id.isEmpty())
 	{
-		emit statusMessage("That doesn't look like a YouTube video link.", true);
+		emit statusMessage(L("That doesn't look like a YouTube video link."), true);
 		return;
 	}
 

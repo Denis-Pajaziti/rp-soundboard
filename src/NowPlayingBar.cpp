@@ -4,6 +4,7 @@
 //----------------------------------
 
 #include "NowPlayingBar.h"
+#include "Lang.h"
 
 #include <QApplication>
 #include <QMouseEvent>
@@ -87,7 +88,7 @@ NowPlayingBar::NowPlayingBar(Sampler* sampler, QWidget* parent) :
 	m_loopButton->setFixedSize(kButton, kButton);
 	m_loopButton->setIconSize(QSize(18, 18));
 	m_loopButton->setCursor(Qt::PointingHandCursor);
-	m_loopButton->setToolTip("Loop: repeat this sound until stopped");
+	m_loopButton->setToolTip(L("Loop: repeat this sound until stopped"));
 	connect(m_loopButton, &QToolButton::clicked, this, [this](bool on) {
 		if (m_sampler)
 			m_sampler->setLoop(on);
@@ -98,7 +99,7 @@ NowPlayingBar::NowPlayingBar(Sampler* sampler, QWidget* parent) :
 	m_clearQueueButton->setFixedSize(kButton, kButton);
 	m_clearQueueButton->setIconSize(QSize(16, 16));
 	m_clearQueueButton->setCursor(Qt::PointingHandCursor);
-	m_clearQueueButton->setToolTip("Clear the queue");
+	m_clearQueueButton->setToolTip(L("Clear the queue"));
 	connect(m_clearQueueButton, &QToolButton::clicked, this, [this]() {
 		if (m_sampler)
 			m_sampler->clearQueue();
@@ -248,11 +249,11 @@ void NowPlayingBar::paintEvent(QPaintEvent* evt)
 	titleFont.setPixelSize(13);
 	QFont small = QApplication::font();
 	small.setPixelSize(11);
-	QString state = m_preview ? "Preview" : (m_paused ? "Paused" : QString());
+	QString state = m_preview ? L("Preview") : (m_paused ? L("Paused") : QString());
 	QString title = state.isEmpty() ? m_title : state + ": " + m_title;
 	QString sub = m_queueSize > 0
-					  ? QString("Next: %1%2").arg(m_next, m_queueSize > 1 ? QString(" (+%1)").arg(m_queueSize - 1) : "")
-					  : (m_sampler && m_sampler->loop() ? QString("Looping") : QString());
+					  ? QString(L("Next: %1%2")).arg(m_next, m_queueSize > 1 ? QString(" (+%1)").arg(m_queueSize - 1) : "")
+					  : (m_sampler && m_sampler->loop() ? QString(L("Looping")) : QString());
 	p.setFont(titleFont);
 	p.setPen(text);
 	QFontMetrics tfm(titleFont);

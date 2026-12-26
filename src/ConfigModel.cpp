@@ -84,6 +84,8 @@ void ConfigModel::readConfig(const QString& file)
 	m_nextUpdateCheck = settings.value("next_update_check", 0).toUInt();
 	// new key: everybody starts with the Retro look once, the old "theme_mode" is ignored
 	m_themeMode = themeModeFromString(settings.value("ui/theme", "retro").toString().toUtf8().constData());
+	m_language = Lang::fromCode(settings.value("ui/language", "de").toString());
+	Lang::set(m_language);
 	m_ytDlpPath = settings.value("youtube/ytdlp_path", QString()).toString();
 	m_ytExtraArgs = settings.value("youtube/extra_args", QString()).toString();
 	m_ytSearchResults = settings.value("youtube/search_results", 20).toInt();
@@ -121,6 +123,7 @@ void ConfigModel::writeConfig(const QString& file)
 	settings.setValue("hotkeys_enabled", m_hotkeysEnabled);
 	settings.setValue("next_update_check", m_nextUpdateCheck);
 	settings.setValue("ui/theme", themeModeToString(m_themeMode));
+	settings.setValue("ui/language", Lang::code(m_language));
 	settings.setValue("youtube/ytdlp_path", m_ytDlpPath);
 	settings.setValue("youtube/extra_args", m_ytExtraArgs);
 	settings.setValue("youtube/search_results", m_ytSearchResults);
@@ -423,6 +426,14 @@ void ConfigModel::setShowHotkeysOnButtons(bool show)
 	m_showHotkeysOnButtons = show;
 	writeConfig();
 	notify(NOTIFY_SET_SHOW_HOTKEYS_ON_BUTTONS, show ? 1 : 0);
+}
+
+
+void ConfigModel::setLanguage(Language language)
+{
+	m_language = language;
+	writeConfig();
+	Lang::set(language);
 }
 
 

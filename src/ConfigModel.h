@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "Lang.h"
 #include <vector>
 #include <array>
 #include "SoundInfo.h"
@@ -162,6 +163,11 @@ class ConfigModel
 		return m_themeMode;
 	}
 	void setThemeMode(ThemeMode mode);
+	Language getLanguage() const
+	{
+		return m_language;
+	}
+	void setLanguage(Language language);
 
 	/* YouTube integration */
 	QString getYtDlpPath() const
@@ -270,6 +276,7 @@ class ConfigModel
 
 	uint m_nextUpdateCheck;
 	ThemeMode m_themeMode;
+	Language m_language = Language::German;
 
 	QString m_ytDlpPath;
 	QString m_ytExtraArgs;
