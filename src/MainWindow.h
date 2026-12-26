@@ -169,6 +169,7 @@ class MainWindow : public QWidget
 	NowPlayingBar* m_nowPlaying = nullptr;
 	QPushButton* m_spotifyButton = nullptr;
 	void updateSpotifyButton();
+	void askAndInstallUpdate();
 	QComboBox* m_languageCombo = nullptr;
 	// update banner
 	void buildUpdateBanner();

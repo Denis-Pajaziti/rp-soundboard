@@ -202,8 +202,10 @@ void sb_openQuickSearch()
 
 void sb_toggleSpotify()
 {
-	if (spotifyStream)
-		spotifyStream->setEnabled(!spotifyStream->enabled());
+	if (!spotifyStream)
+		return;
+	spotifyStream->setEnabled(!spotifyStream->enabled());
+	configModel->setSpotifyEnabled(spotifyStream->enabled()); // stays like this after a restart
 }
 
 
@@ -288,6 +290,7 @@ void sb_init()
 
 			spotifyStream = new SpotifyStream(sampler);
 			QObject::connect(spotifyStream, &SpotifyStream::sendingChanged, tsMgr, &TalkStateManager::setStreaming);
+			spotifyStream->setEnabled(configModel->getSpotifyEnabled());
 
 			ytManager = new YouTubeManager(configModel);
 			updateChecker = new UpdateChecker(configModel);

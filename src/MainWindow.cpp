@@ -41,6 +41,7 @@
 #include "BoardIO.h"
 #include "UpdateChecker.h"
 #include "SpotifyStream.h"
+#include "InstallAfterExit.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -248,7 +249,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 		m_spotifyButton->setIconSize(QSize(16, 16));
 		m_spotifyButton->setMinimumHeight(30);
 		m_spotifyButton->setCursor(Qt::PointingHandCursor);
-		connect(m_spotifyButton, &QPushButton::clicked, spotify, &SpotifyStream::setEnabled);
+		connect(m_spotifyButton, &QPushButton::clicked, this, [](bool) { sb_toggleSpotify(); });
 		connect(spotify, &SpotifyStream::changed, this, &MainWindow::updateSpotifyButton);
 		m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_hotkeyButton), m_spotifyButton);
 		updateSpotifyButton();
@@ -1622,15 +1623,8 @@ void MainWindow::buildUpdateBanner()
 	connect(uc, &UpdateChecker::installerReady, this, [this, uc](QString file) {
 		m_updFile = file;
 		m_updState = UpdState::Ready;
-		bool ok = uc->runInstaller(file);
-		showUpdateBanner(
-			ok ? QString(L("The TeamSpeak installer for %1 is open. If it says the plugin is in use, close TeamSpeak, "
-						 "then open the installer again from here or the file in your temp folder."))
-					 .arg(uc->available().tag)
-			   : QString(L("Downloaded %1, but Windows could not open it. Double-click the file to install."))
-					 .arg(uc->available().tag),
-			L("Open installer"), L("Show file"), L("Close")
-		);
+		Q_UNUSED(uc)
+		askAndInstallUpdate();
 	});
 
 	connect(m_updPrimary, &QPushButton::clicked, this, [this, uc]() {
@@ -1641,7 +1635,7 @@ void MainWindow::buildUpdateBanner()
 			uc->download();
 		}
 		else if (m_updState == UpdState::Ready)
-			uc->runInstaller(m_updFile);
+			askAndInstallUpdate();
 	});
 	connect(m_updSecondary, &QPushButton::clicked, this, [this, uc]() {
 		if (m_updState == UpdState::Ready)
@@ -1693,4 +1687,63 @@ void MainWindow::updateSpotifyButton()
 	m_spotifyButton->setToolTip(
 		L("Sends the music from your Spotify app to the channel while this is ticked. Your microphone only opens when you talk.")
 	);
+}
+
+
+void MainWindow::askAndInstallUpdate()
+{
+	UpdateChecker* uc = UpdateChecker::instance();
+	if (!uc)
+		return;
+	const QString tag = uc->available().tag;
+
+#ifdef _WIN32
+	QString text = QString(L("TeamSpeak has to be closed to install %1, because the soundboard is in use while it runs.")).arg(tag);
+	text += "\n\n" + QString(L("You will be disconnected from the server. The installer opens as soon as TeamSpeak is closed."));
+	if (InstallAfterExit::otherTeamSpeakClients() > 0)
+		text += "\n\n" + QString(L("Another TeamSpeak is running too. Please close that one yourself before you install."));
+	text += "\n\n" + QString(L("Close TeamSpeak now and install?"));
+
+	QMessageBox box(QMessageBox::Question, L("Install update"), text, QMessageBox::NoButton, this);
+	QPushButton* yes = box.addButton(L("Yes"), QMessageBox::YesRole);
+	QPushButton* no = box.addButton(L("No"), QMessageBox::NoRole);
+	box.setDefaultButton(yes);
+	box.setEscapeButton(no);
+	box.exec();
+	if (box.clickedButton() != yes)
+	{
+		showUpdateBanner(
+			QString(L("%1 is downloaded and can be installed whenever you like.")).arg(tag), L("Install"), L("Show file"),
+			L("Close")
+		);
+		return;
+	}
+
+	const int timeoutSeconds = 60;
+	if (InstallAfterExit::schedule(m_updFile, timeoutSeconds))
+	{
+		showUpdateBanner(L("Closing TeamSpeak, the installer opens right after ..."), QString(), QString(), QString());
+		// still here after that time: TeamSpeak didn't close, the waiting helper has given up too
+		QTimer::singleShot((timeoutSeconds + 1) * 1000, this, [this]() {
+			showUpdateBanner(
+				L("TeamSpeak was not closed. Try again, or close it and double-click the file."), L("Install"),
+				L("Show file"), L("Close")
+			);
+		});
+		m_model->writeConfig();
+		InstallAfterExit::quitTeamSpeak();
+		return;
+	}
+	showUpdateBanner(
+		L("Could not prepare the installation. Close TeamSpeak and double-click the file."), L("Try again"), L("Show file"),
+		L("Close")
+	);
+#else
+	const bool ok = uc->runInstaller(m_updFile);
+	showUpdateBanner(
+		ok ? QString(L("The installer for %1 is open. Restart TeamSpeak afterwards.")).arg(tag)
+		   : QString(L("Downloaded %1, but it could not be opened. Double-click the file to install.")).arg(tag),
+		L("Open installer"), L("Show file"), L("Close")
+	);
+#endif
 }

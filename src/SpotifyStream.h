@@ -32,7 +32,7 @@ class SpotifyStream : public QObject
 	~SpotifyStream() override;
 	static SpotifyStream* instance();
 
-	/** Off after every start of TeamSpeak on purpose: nobody should send music by accident */
+	/** Doesn't save the setting, see sb_toggleSpotify */
 	void setEnabled(bool enabled);
 	bool enabled() const
 	{

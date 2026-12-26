@@ -95,6 +95,7 @@ void ConfigModel::readConfig(const QString& file)
 	m_normalizeLoudness = settings.value("audio/normalize", true).toBool();
 	m_fadeOutMs = settings.value("audio/fade_out_ms", 350).toInt();
 	m_steadyLevel = settings.value("audio/steady_level", true).toBool();
+	m_spotifyEnabled = settings.value("audio/spotify", false).toBool();
 
 	notifyAllEvents();
 }
@@ -133,6 +134,7 @@ void ConfigModel::writeConfig(const QString& file)
 	settings.setValue("audio/normalize", m_normalizeLoudness);
 	settings.setValue("audio/fade_out_ms", m_fadeOutMs);
 	settings.setValue("audio/steady_level", m_steadyLevel);
+	settings.setValue("audio/spotify", m_spotifyEnabled);
 
 	for (int i = 0; i < NUM_CONFIGS; i++)
 		writeConfiguration(settings, i == 0 ? QString("files") : QString("files%1").arg(i + 1), m_sounds[i]);
@@ -552,6 +554,13 @@ void ConfigModel::replaceActiveConfiguration(int rows, int cols, const std::vect
 		m_sounds[m_activeConfig].resize(rows * cols);
 	writeConfig();
 	notifyAllEvents();
+}
+
+
+void ConfigModel::setSpotifyEnabled(bool enabled)
+{
+	m_spotifyEnabled = enabled;
+	writeConfig();
 }
 
 

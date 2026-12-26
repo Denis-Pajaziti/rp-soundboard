@@ -25,6 +25,8 @@ set(sources
 	src/plugin.cpp
 	src/plugin.h
 	src/qtres.qrc
+	src/InstallAfterExit.cpp
+	src/InstallAfterExit.h
 	src/LiveMixer.cpp
 	src/LiveMixer.h
 	src/LoudnessAnalyzer.cpp

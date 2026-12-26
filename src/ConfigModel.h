@@ -216,6 +216,12 @@ class ConfigModel
 		return m_steadyLevel;
 	}
 	void setSteadyLevel(bool enabled);
+	/** Spotify is sent to the channel, also after a restart */
+	bool getSpotifyEnabled() const
+	{
+		return m_spotifyEnabled;
+	}
+	void setSpotifyEnabled(bool enabled);
 	void setDuckingEnabled(bool enabled);
 	void setDuckingPercent(int percent);
 	void setNormalizeLoudness(bool enabled);
@@ -288,4 +294,5 @@ class ConfigModel
 	bool m_normalizeLoudness = true;
 	int m_fadeOutMs = 350;
 	bool m_steadyLevel = true;
+	bool m_spotifyEnabled = false;
 };
