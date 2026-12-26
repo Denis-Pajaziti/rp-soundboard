@@ -213,8 +213,8 @@ void TalkStateManager::suspendAgc(uint64 scHandlerID)
 	if (scHandlerID == 0 || agcSuspendedServerId != 0)
 		return; // already suspended (also: onClientStopsTalking calls us repeatedly)
 
-	// Always switch it off, whatever TeamSpeak answers: it can fail to report AGC as "true" although it is
-	// enabled in the capture profile. The answer only decides about switching it on again.
+	// Always switch it off, whatever TeamSpeak answers (it was seen reporting "false" while the saved capture
+	// profile said "true"). The answer only decides about switching it on again.
 	auto readAgc = [scHandlerID](QString& value) {
 		char* agc = nullptr;
 		unsigned int err = ts3Functions.getPreProcessorConfigValue(scHandlerID, "agc", &agc);

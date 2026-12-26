@@ -281,17 +281,28 @@ void Sampler::updateLevel(int count)
 
 	const float blockSec = float(n) / float(kSampleRate);
 	if (m_musicMs < 0.0)
+	{
+		// New sound. Its target stays fixed: following the voice made the sound louder after every loud word.
 		m_musicMs = ms;
+		m_musicSum = m_musicSumSamples = 0.0;
+		m_targetSpeechDb = m_speechDb;
+	}
 	else
 		m_musicMs += (ms - m_musicMs) * (1.0 - std::exp(-blockSec / 1.5));
 	m_levelWarmup += n;
 
-	const float musicDb = float(10.0 * std::log10(std::max(m_musicMs, 1e-12)));
-	if (musicDb < -55.0f)
-		return; // quiet passage: keep the gain, don't pump up silence
+	if (10.0 * std::log10(std::max(m_musicMs, 1e-12)) < -55.0)
+		return; // silence: keep the gain, don't pump it up
+
+	// Loud parts are turned down right away, but quieter parts don't turn the sound up beyond what fits its average.
+	// Otherwise the next loud part would come in too loud.
+	m_musicSum += ms * n;
+	m_musicSumSamples += n;
+	const double loudness = std::max(m_musicMs, m_musicSum / m_musicSumSamples);
+	const float musicDb = float(10.0 * std::log10(std::max(loudness, 1e-12)));
 
 	// a bit below the voice (the slider can lower it further); listener-side leveling then has nothing to fix
-	const float target = m_speechDb - 1.0f + float(m_remoteSliderOffsetDb);
+	const float target = m_targetSpeechDb - 1.0f + float(m_remoteSliderOffsetDb);
 	const float desired = std::max(-15.0f, std::min(18.0f, target - musicDb));
 	const float tau = m_levelWarmup < kSampleRate ? 0.25f : (desired < m_levelDb ? 0.5f : 2.5f);
 	m_levelDb += (desired - m_levelDb) * (1.0f - std::exp(-blockSec / tau));
@@ -581,7 +592,7 @@ void Sampler::maintain()
 		const double soundDb = 10.0 * std::log10(std::max(m_musicMs, 1e-12));
 		logInfo(
 			"Level: sound %.1f dB, correction %.1f dB, sent %.1f dB, voice %.1f dB, ducking %.2f, steady %i", soundDb,
-			double(m_levelDb), soundDb + double(m_levelDb), double(m_speechDb), double(m_duckGain.load()),
+			double(m_levelDb), soundDb + double(m_levelDb), double(m_targetSpeechDb), double(m_duckGain.load()),
 			int(m_levelEnabled)
 		);
 	}
