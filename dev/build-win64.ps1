@@ -6,7 +6,7 @@
   Builds the plugin and copies it straight into your TeamSpeak 3 plugin folder,
   so testing a change is: run this script, start TeamSpeak.
 
-  One-time requirements (see README "Local development build"):
+  One-time requirements (see docs/BUILDING.md):
     - Visual Studio 2022 Build Tools with "Desktop development with C++"
     - CMake, Python 3, git
     - prebuilt FFmpeg libs: download the "ffmpeg-win64" artifact of any GitHub

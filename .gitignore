@@ -13,3 +13,4 @@ ffmpeg/build/
 
 # local development dependencies (Qt download etc.)
 .deps/
+aqtinstall.log

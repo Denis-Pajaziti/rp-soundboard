@@ -24,7 +24,8 @@
 #include "ConfigModel.h"
 #include "buildinfo.h"
 
-const char* UpdateChecker::kRepo = "Denis-Pajaziti/rp-soundboard";
+const char* UpdateChecker::kRepo = "Denis-Pajaziti/retro-soundboard";
+const char* UpdateChecker::kOldRepo = "Denis-Pajaziti/rp-soundboard";
 UpdateChecker* UpdateChecker::s_instance = nullptr;
 
 namespace
@@ -114,12 +115,17 @@ UpdateInfo UpdateChecker::parseRelease(const QByteArray& json)
 	info.notes = o.value("body").toString();
 	info.pageUrl = o.value("html_url").toString();
 	// only accept downloads from this repository's releases
-	const QString allowed = QString("https://github.com/%1/releases/download/").arg(kRepo);
+	const auto allowed = [](const QString& url) {
+		for (const char* repo : {kRepo, kOldRepo})
+			if (url.startsWith(QString("https://github.com/%1/releases/download/").arg(repo), Qt::CaseInsensitive))
+				return true;
+		return false;
+	};
 	for (const QJsonValue& a : o.value("assets").toArray())
 	{
 		QJsonObject asset = a.toObject();
 		QString url = asset.value("browser_download_url").toString();
-		if (asset.value("name").toString().endsWith(".ts3_plugin", Qt::CaseInsensitive) && url.startsWith(allowed))
+		if (asset.value("name").toString().endsWith(".ts3_plugin", Qt::CaseInsensitive) && allowed(url))
 		{
 			info.assetUrl = url;
 			info.assetSize = (qint64)asset.value("size").toDouble();

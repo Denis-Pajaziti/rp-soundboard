@@ -35,6 +35,7 @@ class UpdateChecker : public QObject
 
   public:
 	static const char* kRepo; // owner/name on github
+	static const char* kOldRepo; // name before the rename, GitHub redirects it
 
 	UpdateChecker(ConfigModel* model, QObject* parent = nullptr);
 	~UpdateChecker() override;
