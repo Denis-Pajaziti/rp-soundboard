@@ -18,47 +18,96 @@
 Install it and it is ready to use: no extra tools, no fiddling with push-to-talk settings. It comes with a few sounds,
 add your own or play them straight from YouTube.
 
-## ✨ What's new
+## ✨ What's new compared to RP Soundboard
+
+[Spotify](#-spotify-in-your-channel) · [YouTube](#-youtube-built-in) · [Share boards](#-share-boards) ·
+[Hotkeys](#-hotkeys-in-one-place) · [Quick search](#-quick-search) · [Player](#-player-with-a-queue) ·
+[Volume](#-volume-that-fits) · [Level meter](#-level-meter) · [Updates](#-one-click-updates) ·
+[Look](#-retro-look-german-and-english)
 
 ### 🎧 Spotify in your channel
-Tick **Spotify** and everybody hears the music from your Spotify app. A separate slider sets how loud it is for the
-others. Your microphone only opens when you talk. [More](#spotify)
+- Tick **Spotify** and everybody hears the music from your Spotify app
+- A separate slider for how loud the others hear it
+- Gets quieter while you talk or while a sound plays
+- Your microphone only opens when you talk
+
+[More about Spotify](#spotify)
+
+### 📺 YouTube built in
+- Search right inside TeamSpeak, with results while you type
+- Double-click plays to the channel right away, *Preview* plays only for you
+- Drag videos onto buttons or drop links from your browser
+- Playlist links work too, and there is a list of recently played videos
+
+[More about YouTube](#youtube)
+
+### 📦 Share boards
+- *Share board...* saves a whole configuration as one `.rsboard` file you can send to friends
+- *Import board...* loads it into the active configuration
+- YouTube sounds are shared as links and download by themselves on your friends' side
+- You can include your own sound files
+
+### 🎹 Hotkeys in one place
+- A window with all actions and only the buttons that have a sound, instead of the long list in TeamSpeak
+- Set the key right there, with a filter to find things quickly
+- Many new hotkeys: last sound, random sound, next / previous configuration, loop, Spotify, quick search, YouTube search
+  and more
+- Switch button hotkeys off with a key, e.g. while typing in a game chat
+
+<p align="center">
+  <img src="docs/images/hotkeys-en.png" alt="Hotkeys window" width="480">
+</p>
+
+[All hotkeys](#hotkeys)
+
+### 🔍 Quick search
+- **Ctrl+K** or your own hotkey, even while you are in a game
+- Type a few letters, Enter plays, **Shift+Enter** adds to the queue
+- Searches all configurations. Nothing found? Continue on YouTube.
+
+<p align="center">
+  <img src="docs/images/search-en.png" alt="Quick search" width="480">
+</p>
+
+### 🎵 Player with a queue
+- Shows what is playing and what comes next, and lets you jump within the sound
+- **Shift+click** on a button plays it after the current sound
+- Loop the current sound or set it per button, plus fade in per button
+- Trim start and end right in the waveform
+
+<p align="center">
+  <img src="docs/images/player-en.png" alt="Now playing bar and trimming in the waveform" width="640">
+</p>
+
+### 🔊 Volume that fits
+- **Steady:** sounds no longer get louder and louder for your listeners
+- **Quieter while I talk:** sounds make room for your voice
+- **Even loudness:** quiet and loud files play at a similar level
+- **Fade out** when stopping instead of cutting off
+
+[More about audio](#audio)
 
 ### 📊 Level meter
-Shows how loud voice, sounds and Spotify together go out, with the last 10 seconds and a warning before it clips.
+Shows how loud voice, sounds and Spotify together go out: with the last 10 seconds and a warning before it clips.
 
 <p align="center">
   <img src="docs/images/spotify-meter-en.png" alt="Spotify slider and level meter" width="600">
 </p>
 
-### 🔊 Steady volume
-Sounds no longer get louder and louder for your listeners. If you like, they get quieter while you talk.
-[More](#audio)
+### 🔄 One-click updates
+The soundboard tells you about new versions and shows what's new. If you want, it closes TeamSpeak and opens the
+installer.
 
-### 🎵 Player with a queue
-Jump within the current sound, loop it and queue others: **Shift+click** plays a button after the current sound. Trim
-start and end right in the waveform.
-
-<p align="center">
-  <img src="docs/images/player-en.png" alt="Now playing bar and trimming in the waveform" width="720">
-</p>
-
-### Also new
-| | |
-|---|---|
-| 🔍 **Quick search** | **Ctrl+K**, type a few letters, Enter: finds sounds in all configurations |
-| ⌨️ **Hotkeys window** | see and set all hotkeys in one place |
-| 📦 **Share boards** | send a whole configuration to friends as one `.rsboard` file |
-| 🔄 **Updates** | install new versions from inside TeamSpeak |
-| 🌍 **German and English** | switch at any time |
+### 🌴 Retro look, German and English
+- Retrowave theme with neon buttons, *Dark* and *Light* are still there
+- Everything in German and English, switch at any time
 
 The [changelog](CHANGELOG.md) lists what came with which version.
 
-## All features
+## And the classics
 - Plays almost any audio or video file (mp3, wav, flac, ogg, mp4, mkv, ...)
-- [YouTube](#youtube): search, preview, play and save to buttons
-- Volume, color, trimming, loop, fade in and hotkey per button
-- Three themes: *Retro*, *Dark* and *Light*
+- Volume, color, trimming and hotkey per button
+- Up to 4 configurations with their own buttons
 
 ## Installation
 

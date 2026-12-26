@@ -18,48 +18,97 @@
 Installieren und loslegen: keine Zusatzprogramme, kein Gefummel an den Push-to-Talk-Einstellungen. Ein paar Sounds sind
 dabei, eigene kannst du hinzufügen oder direkt von YouTube abspielen.
 
-## ✨ Neu
+## ✨ Das ist neu gegenüber RP Soundboard
+
+[Spotify](#-spotify-in-den-channel) · [YouTube](#-youtube-eingebaut) · [Boards teilen](#-boards-teilen) ·
+[Hotkeys](#-hotkeys-an-einem-ort) · [Schnellsuche](#-schnellsuche) · [Player](#-player-mit-warteschlange) ·
+[Lautstärke](#-lautstärke-die-passt) · [Pegelanzeige](#-pegelanzeige) · [Updates](#-updates-mit-einem-klick) ·
+[Look](#-retro-look-deutsch-und-englisch)
 
 ### 🎧 Spotify in den Channel
-Haken bei **Spotify** setzen, und alle hören die Musik aus deiner Spotify-App. Wie laut sie bei den anderen ankommt,
-stellst du mit einem eigenen Regler ein. Dein Mikrofon geht dabei nur auf, wenn du sprichst. [Mehr dazu](#spotify)
+- Haken bei **Spotify** setzen, und alle hören die Musik aus deiner Spotify-App
+- Eigener Regler dafür, wie laut die anderen sie hören
+- Wird leiser, während du redest oder ein Sound läuft
+- Dein Mikrofon geht nur auf, wenn du sprichst
+
+[Mehr zu Spotify](#spotify)
+
+### 📺 YouTube eingebaut
+- Direkt in TeamSpeak suchen, Ergebnisse kommen schon beim Tippen
+- Doppelklick spielt sofort in den Channel, *Vorhören* nur für dich
+- Videos auf Buttons ziehen oder Links aus dem Browser ablegen
+- Auch Playlist-Links, dazu eine Liste mit zuletzt gespielten Videos
+
+[Mehr zu YouTube](#youtube)
+
+### 📦 Boards teilen
+- *Board teilen...* speichert eine ganze Konfiguration als eine `.rsboard`-Datei, die du Freunden schicken kannst
+- *Board importieren...* lädt sie in die aktive Konfiguration
+- YouTube-Sounds werden als Link geteilt und laden sich bei deinen Freunden von selbst
+- Eigene Sound-Dateien kannst du mitschicken
+
+### 🎹 Hotkeys an einem Ort
+- Eigenes Fenster mit allen Aktionen und nur den Buttons, die einen Sound haben, statt der langen Liste in TeamSpeak
+- Taste direkt dort festlegen, mit Filter zum schnellen Finden
+- Viele neue Hotkeys: letzter Sound, zufälliger Sound, nächste / vorherige Konfiguration, Wiederholen, Spotify,
+  Schnellsuche, YouTube-Suche und mehr
+- Button-Hotkeys per Taste abschalten, z. B. solange du im Spiel-Chat tippst
+
+<p align="center">
+  <img src="docs/images/hotkeys-de.png" alt="Hotkey-Fenster" width="480">
+</p>
+
+[Alle Hotkeys](#hotkeys)
+
+### 🔍 Schnellsuche
+- **Strg+K** oder ein eigener Hotkey, auch aus dem Spiel heraus
+- Ein paar Buchstaben tippen, Enter spielt, **Umschalt+Enter** reiht ein
+- Sucht in allen Konfigurationen, nichts dabei? Dann geht es bei YouTube weiter
+
+<p align="center">
+  <img src="docs/images/search-de.png" alt="Schnellsuche" width="480">
+</p>
+
+### 🎵 Player mit Warteschlange
+- Zeigt, was läuft und was danach kommt, und lässt dich im Sound springen
+- **Umschalt+Klick** auf einen Button spielt ihn nach dem aktuellen Sound
+- Wiederholen für den aktuellen Sound oder fest pro Button, dazu Einblenden pro Button
+- Start und Ende direkt in der Wellenform zuschneiden
+
+<p align="center">
+  <img src="docs/images/player-de.png" alt="Player-Leiste und Zuschneiden in der Wellenform" width="640">
+</p>
+
+### 🔊 Lautstärke, die passt
+- **Gleichmäßig:** Sounds werden bei den Zuhörern nicht mehr von selbst immer lauter
+- **Leiser, während ich rede:** Sounds machen Platz für deine Stimme
+- **Angleichen:** leise und laute Dateien klingen ähnlich laut
+- **Ausblenden** beim Stoppen, statt hart abzuschneiden
+
+[Mehr zu Audio](#audio)
 
 ### 📊 Pegelanzeige
-Zeigt, wie laut Stimme, Sounds und Spotify zusammen rausgehen, mit den letzten 10 Sekunden und einer Warnung, bevor es
+Zeigt, wie laut Stimme, Sounds und Spotify zusammen rausgehen: mit den letzten 10 Sekunden und einer Warnung, bevor es
 übersteuert.
 
 <p align="center">
   <img src="docs/images/spotify-meter-de.png" alt="Spotify-Regler und Pegelanzeige" width="600">
 </p>
 
-### 🔊 Gleichmäßige Lautstärke
-Sounds werden bei den Zuhörern nicht mehr von selbst immer lauter. Auf Wunsch werden sie leiser, während du redest.
-[Mehr dazu](#audio)
+### 🔄 Updates mit einem Klick
+Das Soundboard meldet neue Versionen und zeigt, was neu ist. Auf Wunsch schließt es TeamSpeak und öffnet das
+Installationsprogramm.
 
-### 🎵 Player mit Warteschlange
-Im laufenden Sound springen, wiederholen und Sounds einreihen: **Umschalt+Klick** spielt einen Button nach dem aktuellen
-Sound. Start und Ende schneidest du direkt in der Wellenform zu.
-
-<p align="center">
-  <img src="docs/images/player-de.png" alt="Player-Leiste und Zuschneiden in der Wellenform" width="720">
-</p>
-
-### Außerdem neu
-| | |
-|---|---|
-| 🔍 **Schnellsuche** | **Strg+K**, ein paar Buchstaben tippen, Enter: findet Sounds in allen Konfigurationen |
-| ⌨️ **Hotkey-Fenster** | alle Hotkeys an einem Ort sehen und festlegen |
-| 📦 **Boards teilen** | eine ganze Konfiguration als eine `.rsboard`-Datei an Freunde schicken |
-| 🔄 **Updates** | neue Versionen direkt aus TeamSpeak installieren |
-| 🌍 **Deutsch und Englisch** | jederzeit umschaltbar |
+### 🌴 Retro-Look, Deutsch und Englisch
+- Retrowave-Design mit Neon-Buttons, *Dunkel* und *Hell* gibt es weiterhin
+- Alles auf Deutsch und Englisch, jederzeit umschaltbar
 
 Was in welcher Version dazukam, steht in den [Änderungen](CHANGELOG.md) (Englisch).
 
-## Alle Funktionen
+## Und das Bewährte
 - Spielt fast jede Audio- und Videodatei (mp3, wav, flac, ogg, mp4, mkv, ...)
-- [YouTube](#youtube): suchen, vorhören, abspielen und auf Buttons speichern
-- Pro Button Lautstärke, Farbe, Zuschnitt, Wiederholen, Einblenden und Hotkey
-- Drei Designs: *Retro*, *Dunkel* und *Hell*
+- Lautstärke, Farbe, Zuschnitt und Hotkey pro Button
+- Bis zu 4 Konfigurationen mit eigenen Buttons
 
 ## Installation
 
