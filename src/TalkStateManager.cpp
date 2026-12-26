@@ -213,18 +213,28 @@ void TalkStateManager::suspendAgc(uint64 scHandlerID)
 	if (scHandlerID == 0 || agcSuspendedServerId != 0)
 		return; // already suspended (also: onClientStopsTalking calls us repeatedly)
 
-	char* agc = nullptr;
-	if (ts3Functions.getPreProcessorConfigValue(scHandlerID, "agc", &agc) != ERROR_ok || !agc)
-		return;
-	bool enabled = strcmp(agc, "true") == 0;
-	ts3Functions.freeMemory(agc);
-	if (!enabled)
-		return; // user has it off anyway, nothing to restore later
-
-	if (checkError(ts3Functions.setPreProcessorConfigValue(scHandlerID, "agc", "false"), "Error disabling agc"))
+	// Always switch it off, whatever TeamSpeak answers: it can fail to report AGC as "true" although it is
+	// enabled in the capture profile. The answer only decides about switching it on again.
+	auto readAgc = [scHandlerID](QString& value) {
+		char* agc = nullptr;
+		unsigned int err = ts3Functions.getPreProcessorConfigValue(scHandlerID, "agc", &agc);
+		value = err == ERROR_ok && agc ? QString::fromUtf8(agc) : QString("?");
+		if (err == ERROR_ok && agc)
+			ts3Functions.freeMemory(agc);
+		return err;
+	};
+	QString before, after;
+	unsigned int errBefore = readAgc(before);
+	unsigned int errSet = ts3Functions.setPreProcessorConfigValue(scHandlerID, "agc", "false");
+	unsigned int errAfter = readAgc(after);
+	logInfo(
+		"AGC off while playing: before='%s' (error %u), set error %u, after='%s' (error %u)", qPrintable(before),
+		errBefore, errSet, qPrintable(after), errAfter
+	);
+	if (errSet != ERROR_ok)
 		return;
 	agcSuspendedServerId = scHandlerID;
-	logDebug("TSMGR: automatic gain control suspended while playing");
+	agcWasOn = before == "true" || before == "1";
 }
 
 
@@ -234,8 +244,10 @@ void TalkStateManager::restoreAgc()
 		return;
 	uint64 id = agcSuspendedServerId;
 	agcSuspendedServerId = 0;
+	if (!agcWasOn)
+		return;
 	checkError(ts3Functions.setPreProcessorConfigValue(id, "agc", "true"), "Error re-enabling agc");
-	logDebug("TSMGR: automatic gain control restored");
+	logInfo("AGC switched on again");
 }
 
 

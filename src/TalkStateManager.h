@@ -48,6 +48,7 @@ class TalkStateManager : public QObject
 	void suspendAgc(uint64 scHandlerID);
 	void restoreAgc();
 	uint64 agcSuspendedServerId = 0;
+	bool agcWasOn = false; // only then it is switched on again afterwards
 	talk_state_e previousTalkState;
 	talk_state_e defaultTalkState;
 	talk_state_e currentTalkState;

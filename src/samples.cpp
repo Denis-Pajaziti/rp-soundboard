@@ -307,7 +307,8 @@ int Sampler::fetchInputSamples(short* samples, int count, int channels, bool* fi
 	setVolumeDb(steady ? m_soundDbSetting : m_globalDbSettingRemote + m_soundDbSetting);
 
 	const float duckFrom = m_duckGain;
-	if (m_state == ePLAYING && !m_muteMyself)
+	// also without a sound: the voice level has to be known before the first sound starts
+	if (m_state != ePLAYING || !m_muteMyself)
 		detectVoice(samples, count, channels); // measure the voice before the sound gets mixed in
 	else if (m_duckGain < 1.0f)
 		m_duckGain = std::min(1.0f, m_duckGain + float(count) / float(kSampleRate) * 2.0f);
@@ -570,6 +571,19 @@ void Sampler::maintain()
 		if (done)
 			stopPlayback();
 		return;
+	}
+
+	// every 5 seconds: what is really sent, to tell our level apart from changes made after us
+	if (m_state == ePLAYING && ++m_levelLogTicks >= 125)
+	{
+		m_levelLogTicks = 0;
+		std::lock_guard<std::mutex> Lock(m_mutex);
+		const double soundDb = 10.0 * std::log10(std::max(m_musicMs, 1e-12));
+		logInfo(
+			"Level: sound %.1f dB, correction %.1f dB, sent %.1f dB, voice %.1f dB, ducking %.2f, steady %i", soundDb,
+			double(m_levelDb), soundDb + double(m_levelDb), double(m_speechDb), double(m_duckGain.load()),
+			int(m_levelEnabled)
+		);
 	}
 
 	if (m_state != ePLAYING)

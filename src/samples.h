@@ -223,6 +223,7 @@ class Sampler : public QObject
 	float m_levelDb = 0.0f; // correction applied to the sound sent to the channel
 	float m_levelDbLast = 0.0f;
 	double m_musicMs = -1.0; // smoothed mean square of the sent sound, -1 = new sound
+	int m_levelLogTicks = 0;
 	int m_levelWarmup = 0; // samples since the sound started (adapt faster at first)
 	double m_remoteSliderOffsetDb = 0.0; // slider position when steady level is on
 
