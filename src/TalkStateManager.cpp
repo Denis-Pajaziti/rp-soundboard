@@ -38,6 +38,7 @@ void TalkStateManager::onStartPlaying(bool preview, QString filename)
 {
 	if (!preview)
 	{
+		m_soundPlaying = true;
 		playingServerId = activeServerId;
 		setPlayTransMode();
 	}
@@ -46,19 +47,32 @@ void TalkStateManager::onStartPlaying(bool preview, QString filename)
 
 void TalkStateManager::onStopPlaying()
 {
-	setTalkTransMode();
+	m_soundPlaying = false;
+	if (!m_streaming)
+		setTalkTransMode();
 }
 
 
 void TalkStateManager::onPauseSound()
 {
-	setTalkTransMode();
+	onStopPlaying();
 }
 
 
 void TalkStateManager::onUnpauseSound()
 {
+	m_soundPlaying = true;
 	setPlayTransMode();
+}
+
+
+void TalkStateManager::setStreaming(bool streaming)
+{
+	m_streaming = streaming;
+	if (streaming)
+		setPlayTransMode();
+	else if (!m_soundPlaying)
+		setTalkTransMode();
 }
 
 
@@ -77,6 +91,8 @@ void TalkStateManager::setPlayTransMode()
 {
 	suspendAgc(activeServerId);
 	talk_state_e s = getTalkState(activeServerId);
+	if (s == TS_CONT_TRANS && currentTalkState == TS_CONT_TRANS && previousTalkState != TS_INVALID)
+		return; // already open, e.g. a sound on top of a stream: keep the mode to go back to
 	if (defaultTalkState == TS_INVALID)
 		defaultTalkState =
 			s; // Set once at first played file

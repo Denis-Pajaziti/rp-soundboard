@@ -50,6 +50,9 @@ QPixmap playIcon(int size, const QColor& color = Qt::white);
 QPixmap searchIcon(int size, const QColor& color = Qt::white);
 
 /** Outline keyboard icon, for the hotkeys button */
+/** Check box for a button that is switched on and off */
+QPixmap checkIcon(int size, bool checked, const QColor& color = Qt::white);
+
 QPixmap keyboardIcon(int size, const QColor& color = Qt::white);
 
 /** Small YouTube badge (red rounded rect with white triangle) */

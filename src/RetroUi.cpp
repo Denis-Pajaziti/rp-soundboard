@@ -118,6 +118,32 @@ QPixmap searchIcon(int size, const QColor& color)
 }
 
 
+QPixmap checkIcon(int size, bool checked, const QColor& color)
+{
+	const qreal dpr = 2.0;
+	QPixmap pm(int(size * dpr), int(size * dpr));
+	pm.setDevicePixelRatio(dpr);
+	pm.fill(Qt::transparent);
+	QPainter p(&pm);
+	p.setRenderHint(QPainter::Antialiasing);
+	QRectF box(1.5, 1.5, size - 3.0, size - 3.0);
+	p.setPen(QPen(checked ? kGreen : color, 1.5));
+	p.setBrush(checked ? QBrush(kGreen) : QBrush(Qt::NoBrush));
+	p.drawRoundedRect(box, size * 0.2, size * 0.2);
+	if (checked)
+	{
+		p.setPen(QPen(QColor(14, 16, 24), size / 7.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+		QPainterPath tick;
+		tick.moveTo(size * 0.28, size * 0.52);
+		tick.lineTo(size * 0.44, size * 0.68);
+		tick.lineTo(size * 0.73, size * 0.34);
+		p.setBrush(Qt::NoBrush);
+		p.drawPath(tick);
+	}
+	return pm;
+}
+
+
 QPixmap keyboardIcon(int size, const QColor& color)
 {
 	const qreal dpr = 2.0; // draw sharp on high dpi screens
@@ -186,7 +212,7 @@ Header::Header(const QString& subtitle, QWidget* parent) :
 	setStyleSheet(
 		"QPushButton#accentButton {"
 		"  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7C1FD6, stop:0.5 #D9468F, stop:1 #E0601A);"
-		"  border: none; border-radius: 15px; color: #FFFFFF; font-weight: bold; padding: 5px 16px;"
+		"  border: none; border-radius: 15px; color: #FFFFFF; font-weight: bold; padding: 5px 9px;"
 		"}"
 		"QPushButton#accentButton:hover {"
 		"  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #9B2CFF, stop:0.5 #EC4899, stop:1 #FF8A2B);"
@@ -194,9 +220,10 @@ Header::Header(const QString& subtitle, QWidget* parent) :
 		"QPushButton#accentButton:pressed { background-color: #7C1FD6; }"
 		"QPushButton#ghostButton {"
 		"  background-color: rgba(255, 255, 255, 14); border: 1px solid rgba(255, 255, 255, 40);"
-		"  border-radius: 15px; color: #E7E9EE; font-weight: bold; padding: 5px 14px;"
+		"  border-radius: 15px; color: #E7E9EE; font-weight: bold; padding: 5px 8px;"
 		"}"
 		"QPushButton#ghostButton:hover { background-color: rgba(155, 44, 255, 50); border-color: #9B2CFF; }"
+		"QPushButton#ghostButton:checked { background-color: rgba(52, 211, 153, 40); border-color: #34D399; }"
 		"QPushButton#ghostButton:pressed { background-color: rgba(155, 44, 255, 90); }"
 		"QPushButton#themeButton {"
 		"  background-color: rgba(255, 255, 255, 14); border: 1px solid rgba(255, 255, 255, 34);"

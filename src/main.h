@@ -46,6 +46,8 @@ void sb_openYouTube();
 void sb_openHotkeys();
 void sb_checkForUpdates();
 void sb_openQuickSearch();
+void sb_toggleSpotify();
+bool sb_isConnected();
 /** Opens TeamSpeak's "press a key" window for one of our hotkeys and makes sure it is in front */
 void sb_requestHotkeyInput(const QString& keyword, QWidget* parent);
 void sb_openYouTubeSearch(const QString& query);
@@ -74,3 +76,4 @@ void sb_disableHotkeysTemporarily(bool disable);
 #define HOTKEY_QUICK_SEARCH "quick_search"
 #define HOTKEY_TOGGLE_LOOP "toggle_loop"
 #define HOTKEY_DUCKING "toggle_ducking"
+#define HOTKEY_SPOTIFY "toggle_spotify"

@@ -45,11 +45,14 @@ class NowPlayingBar : public QWidget
 
 	QString m_title;
 	QString m_next;
+	QString m_streamText;
 	int m_queueSize = 0;
 	double m_pos = 0.0;
 	double m_dur = 0.0;
 	bool m_paused = false;
 	bool m_preview = false;
+	bool m_stream = false; // no sound, but Spotify is switched on
+	bool m_streamSending = false;
 	bool m_dragging = false;
 	double m_dragPos = 0.0;
 };

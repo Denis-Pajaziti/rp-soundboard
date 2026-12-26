@@ -16,6 +16,7 @@
 
 #include "RetroUi.h"
 #include "samples.h"
+#include "SpotifyStream.h"
 
 namespace
 {
@@ -168,6 +169,38 @@ void NowPlayingBar::poll()
 		return;
 	Sampler::state_e st = m_sampler->getState();
 	bool active = st != Sampler::eSILENT;
+	SpotifyStream* spotify = SpotifyStream::instance();
+	m_stream = !active && spotify && spotify->enabled();
+	if (m_stream)
+	{
+		m_preview = m_paused = m_dragging = false;
+		m_streamSending = spotify->status() == SpotifyStream::Status::Sending;
+		m_title = m_streamSending && !spotify->title().isEmpty() ? spotify->title() : QString("Spotify");
+		m_next.clear();
+		m_queueSize = 0;
+		m_pos = m_dur = 0.0;
+		switch (spotify->status())
+		{
+		case SpotifyStream::Status::Sending:
+			m_streamText = L("Spotify is sent to the channel");
+			break;
+		case SpotifyStream::Status::NoSpotify:
+			m_streamText = L("The Spotify app isn't running");
+			break;
+		case SpotifyStream::Status::Failed:
+			m_streamText = L("Recording Spotify needs Windows 10 (2004) or newer");
+			break;
+		default:
+			m_streamText = L("Waiting for music in Spotify");
+			break;
+		}
+		m_loopButton->hide();
+		m_clearQueueButton->hide();
+		if (!isVisible())
+			show();
+		update();
+		return;
+	}
 	if (!active)
 	{
 		if (isVisible())
@@ -234,6 +267,33 @@ void NowPlayingBar::paintEvent(QPaintEvent* evt)
 	{
 		p.setPen(QPen(QBrush(Retro::sunsetGradient(card.topLeft(), card.topRight(), 160)), 1));
 		p.drawPath(cardPath);
+	}
+
+	if (m_stream)
+	{
+		QRectF area = card.adjusted(12, 0, -12, 0);
+		p.setPen(Qt::NoPen);
+		p.setBrush(m_streamSending ? Retro::kGreen : Retro::kGold);
+		p.drawEllipse(QPointF(area.left() + 4, card.center().y()), 4, 4);
+		area.setLeft(area.left() + 16);
+		QFont font = QApplication::font();
+		font.setBold(true);
+		font.setPixelSize(13);
+		p.setFont(font);
+		p.setPen(text);
+		p.drawText(
+			area.adjusted(0, 4, 0, -area.height() / 2), Qt::AlignVCenter | Qt::AlignLeft,
+			QFontMetrics(font).elidedText(m_title, Qt::ElideRight, int(area.width()))
+		);
+		font.setBold(false);
+		font.setPixelSize(11);
+		p.setFont(font);
+		p.setPen(muted);
+		p.drawText(
+			area.adjusted(0, area.height() / 2, 0, -4), Qt::AlignVCenter | Qt::AlignLeft,
+			QFontMetrics(font).elidedText(m_streamText, Qt::ElideRight, int(area.width()))
+		);
+		return;
 	}
 
 	// left: equalizer-ish state dot + title + queue

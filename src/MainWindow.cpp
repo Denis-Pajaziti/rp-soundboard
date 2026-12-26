@@ -40,6 +40,7 @@
 #include "NowPlayingBar.h"
 #include "BoardIO.h"
 #include "UpdateChecker.h"
+#include "SpotifyStream.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -238,6 +239,22 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	connect(m_hotkeyButton, &QPushButton::clicked, this, &MainWindow::openHotkeys);
 	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_ytButton), m_hotkeyButton);
 
+#ifdef _WIN32
+	if (SpotifyStream* spotify = SpotifyStream::instance())
+	{
+		m_spotifyButton = new QPushButton("Spotify", m_header);
+		m_spotifyButton->setObjectName("ghostButton");
+		m_spotifyButton->setCheckable(true);
+		m_spotifyButton->setIconSize(QSize(16, 16));
+		m_spotifyButton->setMinimumHeight(30);
+		m_spotifyButton->setCursor(Qt::PointingHandCursor);
+		connect(m_spotifyButton, &QPushButton::clicked, spotify, &SpotifyStream::setEnabled);
+		connect(spotify, &SpotifyStream::changed, this, &MainWindow::updateSpotifyButton);
+		m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_hotkeyButton), m_spotifyButton);
+		updateSpotifyButton();
+	}
+#endif
+
 	QPushButton* searchButton = new QPushButton(m_header);
 	searchButton->setObjectName("themeButton"); // same round icon button look
 	searchButton->setFixedSize(30, 30);
@@ -246,7 +263,7 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	searchButton->setCursor(Qt::PointingHandCursor);
 	searchButton->setToolTip(L("Quick search: find and play any sound (Ctrl+K, or set a hotkey for it)"));
 	connect(searchButton, &QPushButton::clicked, this, []() { sb_openQuickSearch(); });
-	m_header->trailingLayout()->insertWidget(m_header->trailingLayout()->indexOf(m_hotkeyButton), searchButton);
+	m_header->trailingLayout()->insertWidget(0, searchButton);
 	QShortcut* quickShortcut = new QShortcut(QKeySequence("Ctrl+K"), this);
 	connect(quickShortcut, &QShortcut::activated, this, []() { sb_openQuickSearch(); });
 
@@ -1662,4 +1679,18 @@ void MainWindow::showUpdateBanner(
 	m_updClose->setVisible(!close.isEmpty());
 	m_updateBanner->setVisible(show);
 	m_updateHolder->setVisible(show);
+}
+
+
+void MainWindow::updateSpotifyButton()
+{
+	SpotifyStream* spotify = SpotifyStream::instance();
+	if (!m_spotifyButton || !spotify)
+		return;
+	const bool on = spotify->enabled();
+	m_spotifyButton->setChecked(on);
+	m_spotifyButton->setIcon(QIcon(Retro::checkIcon(16, on)));
+	m_spotifyButton->setToolTip(
+		L("Sends the music from your Spotify app to the channel while this is ticked. Your microphone only opens when you talk.")
+	);
 }

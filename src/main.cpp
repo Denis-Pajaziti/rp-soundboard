@@ -46,6 +46,7 @@
 #include "QuickSearch.h"
 #include "Lang.h"
 #include "UpdateChecker.h"
+#include "SpotifyStream.h"
 #include <algorithm>
 #include <vector>
 
@@ -69,6 +70,7 @@ bool hotkeysTemporarilyDisabled = false;
 ModelObserver_Prog* modelObserver = nullptr;
 YouTubeManager* ytManager = nullptr;
 static UpdateChecker* updateChecker = nullptr;
+static SpotifyStream* spotifyStream = nullptr;
 std::map<uint64, int> connectionStatusMap;
 typedef std::lock_guard<std::mutex> Lock;
 
@@ -198,6 +200,20 @@ void sb_openQuickSearch()
 }
 
 
+void sb_toggleSpotify()
+{
+	if (spotifyStream)
+		spotifyStream->setEnabled(!spotifyStream->enabled());
+}
+
+
+bool sb_isConnected()
+{
+	auto it = connectionStatusMap.find(activeServerId);
+	return it != connectionStatusMap.end() && it->second == STATUS_CONNECTION_ESTABLISHED;
+}
+
+
 static void playRandomSound()
 {
 	if (!configModel)
@@ -270,6 +286,9 @@ void sb_init()
 				sampler, &Sampler::onUnpausePlaying, tsMgr, &TalkStateManager::onUnpauseSound, Qt::QueuedConnection
 			);
 
+			spotifyStream = new SpotifyStream(sampler);
+			QObject::connect(spotifyStream, &SpotifyStream::sendingChanged, tsMgr, &TalkStateManager::setStreaming);
+
 			ytManager = new YouTubeManager(configModel);
 			updateChecker = new UpdateChecker(configModel);
 
@@ -297,6 +316,11 @@ void sb_kill()
 	modelObserver = nullptr;
 
 	LoudnessAnalyzer::instance().shutdown();
+
+	if (spotifyStream)
+		spotifyStream->setEnabled(false); // stops recording and gives the talk mode back
+	delete spotifyStream;
+	spotifyStream = nullptr;
 
 	if (tsMgr)
 		tsMgr->restoreAudioProcessing(); // don't leave TeamSpeak's gain control switched off
@@ -500,6 +524,10 @@ void sb_onHotkeyPressed(const char* keyword)
 	else if (strcmp(keyword, HOTKEY_DUCKING) == 0)
 	{
 		configModel->setDuckingEnabled(!configModel->getDuckingEnabled());
+	}
+	else if (strcmp(keyword, HOTKEY_SPOTIFY) == 0)
+	{
+		sb_toggleSpotify();
 	}
 	else if (strcmp(keyword, HOTKEY_REPLAY_LAST) == 0)
 	{

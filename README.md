@@ -16,6 +16,9 @@ Retro Soundboard is a fork of [RP Soundboard](https://github.com/MGraefe/RP-Soun
   queues - works across all configurations and falls back to a YouTube search
 - **Now playing** bar with progress you can click or drag to jump, loop toggle and the queue.
   **Shift+click** a button to play it after the current sound
+- **Spotify** (Windows 10 2004 or newer): tick *Spotify* in the header and the music from your Spotify app is sent to
+  the channel, at about the level of your voice. It pauses with Spotify, gets quieter while you talk, and your
+  microphone only opens when you talk. It is off again after every start of Teamspeak.
 - **Share boards**: *Share board...* saves a configuration as one `.rsboard` file - YouTube sounds as links (your
   friends download them automatically on import), local files optionally included
 - **Updates**: the soundboard tells you when a new release is out and installs it with one click

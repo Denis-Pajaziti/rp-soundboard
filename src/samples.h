@@ -11,6 +11,7 @@
 
 #include <QObject>
 
+#include "LiveMixer.h"
 #include "SampleBuffer.h"
 #include "SampleProducerThread.h"
 #include "SoundInfo.h"
@@ -109,6 +110,12 @@ class Sampler : public QObject
 	void setFadeOutMs(int ms)
 	{
 		m_fadeOutMs = ms;
+	}
+
+	/** Running stream (Spotify) that is mixed in next to the sounds */
+	LiveMixer& live()
+	{
+		return m_live;
 	}
 
 	static QString titleOf(const SoundInfo& sound);
@@ -229,6 +236,10 @@ class Sampler : public QObject
 	int m_levelLogTicks = 0;
 	int m_levelWarmup = 0; // samples since the sound started (adapt faster at first)
 	double m_remoteSliderOffsetDb = 0.0; // slider position when steady level is on
+
+	LiveMixer m_live;
+	float m_micDb = -120.0f; // level of the last microphone block
+	float m_liveDuck = 1.0f;
 
 	QTimer* m_maintainTimer = nullptr;
 };

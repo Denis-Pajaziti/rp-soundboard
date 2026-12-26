@@ -233,6 +233,7 @@ void Sampler::detectVoice(const short* samples, int count, int channels)
 	float rms = float(std::sqrt(sum / n) / 32768.0);
 	float db = 20.0f * std::log10(std::max(rms, 1e-6f));
 	float blockSec = float(count) / float(kSampleRate);
+	m_micDb = db;
 
 	// Noise floor follows quiet parts quickly and loud parts very slowly, so it settles on the room/mic noise
 	if (db < m_noiseFloorDb)
@@ -323,6 +324,7 @@ int Sampler::fetchInputSamples(short* samples, int count, int channels, bool* fi
 		detectVoice(samples, count, channels); // measure the voice before the sound gets mixed in
 	else if (m_duckGain < 1.0f)
 		m_duckGain = std::min(1.0f, m_duckGain + float(count) / float(kSampleRate) * 2.0f);
+	m_live.gateMic(samples, count, channels, m_micDb, m_noiseFloorDb, m_speechDb, m_muteMyself);
 
 	float levelFrom = 1.0f, levelTo = 1.0f;
 	if (steady)
@@ -339,6 +341,21 @@ int Sampler::fetchInputSamples(short* samples, int count, int channels, bool* fi
 		m_sbCapture, m_peakMeterCapture, m_envCapture, duckFrom * levelFrom, m_duckGain * levelTo, samples, count,
 		channels, true, 0, 1, m_muteMyself, m_muteMyself
 	);
+
+	if (m_live.active())
+	{
+		// the music makes room for the voice and for sounds that are played on top
+		const float liveDuckFrom = m_liveDuck;
+		const float liveDuckTarget = std::min(m_duckGain.load(), m_state == ePLAYING ? 0.35f : 1.0f);
+		const float tau = liveDuckTarget < m_liveDuck ? 0.06f : 0.6f;
+		m_liveDuck += (liveDuckTarget - m_liveDuck) * (1.0f - std::exp(-float(count) / float(kSampleRate) / tau));
+		const bool audible = m_globalDbSettingRemote > -27.9; // "others" slider at 0: nobody else hears it
+		if (m_live.mix(
+				samples, count, channels, m_speechDb, float(m_remoteSliderOffsetDb), audible ? liveDuckFrom : 0.0f,
+				audible ? m_liveDuck : 0.0f
+			))
+			written = count;
+	}
 
 	if (m_state == ePLAYING && m_inputFile && m_inputFile->done())
 	{

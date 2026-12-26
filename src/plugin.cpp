@@ -331,7 +331,7 @@ extern "C"
 		 * The description is shown in the clients hotkey dialog. */
 		int i;
 		int numKeys = 200;
-		int numExtra = NUM_CONFIGS + 16;
+		int numExtra = NUM_CONFIGS + 17;
 		char kw[PLUGIN_HOTKEY_BUFSZ];
 		char desc[PLUGIN_HOTKEY_BUFSZ];
 
@@ -367,6 +367,7 @@ extern "C"
 		CREATE_HOTKEY(HOTKEY_QUICK_SEARCH, L("Quick search: find and play any sound").toUtf8().constData());
 		CREATE_HOTKEY(HOTKEY_TOGGLE_LOOP, L("Loop the current sound on/off").toUtf8().constData());
 		CREATE_HOTKEY(HOTKEY_DUCKING, L("Ducking (quieter while I talk) on/off").toUtf8().constData());
+		CREATE_HOTKEY(HOTKEY_SPOTIFY, L("Send Spotify to the channel on/off").toUtf8().constData());
 		END_CREATE_HOTKEYS;
 
 		/* The client will call ts3plugin_freeMemory to release all allocated memory */

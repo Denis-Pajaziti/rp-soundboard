@@ -42,6 +42,7 @@ const Action kPlayback[] = {
 	{HOTKEY_PAUSE_ALL, N_("Pause / resume"), N_("Pauses the current sound, press again to continue")},
 	{HOTKEY_REPLAY_LAST, N_("Replay last sound"), N_("Plays the last sound again")},
 	{HOTKEY_PLAY_RANDOM, N_("Play random sound"), N_("Random sound from the active configuration")},
+	{HOTKEY_SPOTIFY, N_("Spotify on/off"), N_("Sends the music from your Spotify app to the channel")},
 	{HOTKEY_TOGGLE_LOOP, N_("Loop on/off"), N_("Repeats the current sound until stopped")},
 };
 

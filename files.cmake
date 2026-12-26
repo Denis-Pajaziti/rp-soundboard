@@ -25,7 +25,13 @@ set(sources
 	src/plugin.cpp
 	src/plugin.h
 	src/qtres.qrc
+	src/LiveMixer.cpp
+	src/LiveMixer.h
 	src/LoudnessAnalyzer.cpp
+	src/ProcessCapture.cpp
+	src/ProcessCapture.h
+	src/SpotifyStream.cpp
+	src/SpotifyStream.h
 	src/LoudnessAnalyzer.h
 	src/NowPlayingBar.cpp
 	src/NowPlayingBar.h

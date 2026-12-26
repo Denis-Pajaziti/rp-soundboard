@@ -27,6 +27,8 @@ class TalkStateManager : public QObject
 	void onStopPlaying();
 	void onPauseSound();
 	void onUnpauseSound();
+	/** A running stream (Spotify) needs the open channel too, independent of single sounds */
+	void setStreaming(bool streaming);
 
   public:
 	void setActiveServerId(uint64 id);
@@ -49,6 +51,8 @@ class TalkStateManager : public QObject
 	void restoreAgc();
 	uint64 agcSuspendedServerId = 0;
 	bool agcWasOn = false; // only then it is switched on again afterwards
+	bool m_soundPlaying = false;
+	bool m_streaming = false;
 	talk_state_e previousTalkState;
 	talk_state_e defaultTalkState;
 	talk_state_e currentTalkState;

@@ -38,6 +38,7 @@ class SoundButton;
 class YouTubeBrowser;
 class HotkeyDialog;
 class NowPlayingBar;
+class QPushButton;
 
 namespace Ui
 {
@@ -166,6 +167,8 @@ class MainWindow : public QWidget
 	QPushButton* m_hotkeyButton;
 	HotkeyDialog* m_hotkeyDialog = nullptr;
 	NowPlayingBar* m_nowPlaying = nullptr;
+	QPushButton* m_spotifyButton = nullptr;
+	void updateSpotifyButton();
 	QComboBox* m_languageCombo = nullptr;
 	// update banner
 	void buildUpdateBanner();
